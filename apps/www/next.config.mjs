@@ -5,18 +5,9 @@ const withMDX = createMDX()
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
-  async rewrites() {
-    return [
-      {
-        source: '/docs/:path*.md',
-        destination: '/llms.mdx/docs/:path*.md',
-      },
-      {
-        source: '/docs/:path*.txt',
-        destination: '/llms.mdx/docs/:path*.txt',
-      },
-    ]
-  },
+  // Static export: the whole site is plain files, served by Cloudflare as static assets.
+  output: 'export',
+  images: { unoptimized: true },
 }
 
 export default withMDX(config)

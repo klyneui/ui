@@ -23,3 +23,6 @@ apps/www/registry/free/lib/importer
 # preview output of scripts/build-oss.sh
 .oss-out
 *.tsbuildinfo
+
+# static export output (apps/www)
+apps/www/out

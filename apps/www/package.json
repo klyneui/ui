@@ -9,7 +9,9 @@
     "start": "next start",
     "registry:build": "shadcn build --output public/r",
     "check-types": "next typegen && tsc --noEmit",
-    "lint": "eslint"
+    "lint": "eslint",
+    "preview": "wrangler dev",
+    "deploy": "cd ../.. && bunx turbo run build --filter=@klyneui/www && cd apps/www && wrangler deploy"
   },
   "dependencies": {
     "@klyneui/core": "workspace:*",
@@ -30,14 +32,15 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.11",
+    "@types/papaparse": "^5.3.16",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "postcss": "^8.5.34",
-    "tailwindcss": "^4.3.5",
-    "typescript": "5.9.3",
     "eslint": "^9.39.4",
     "eslint-config-next": "16.5.0",
-    "@types/papaparse": "^5.3.16",
-    "shadcn": "4.24.1"
+    "postcss": "^8.5.34",
+    "shadcn": "4.24.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9.3",
+    "wrangler": "^4.4.0"
   }
 }

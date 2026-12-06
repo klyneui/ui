@@ -1,6 +1,10 @@
 import { createGetUrl } from 'fumadocs-core/source'
 
 export const appName = 'Klyne UI'
+
+// Public site URL, used for social preview images and canonical links.
+// TODO: set NEXT_PUBLIC_SITE_URL (or change the fallback) once the domain is live.
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com'
 export const docsRoute = '/docs'
 export const docsImageRoute = '/og/docs'
 

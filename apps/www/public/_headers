@@ -1,0 +1,6 @@
+# Cloudflare static asset headers (copied into out/ by next build)
+/api/search
+  Content-Type: application/json; charset=utf-8
+
+/r/*
+  Cache-Control: public, max-age=300
