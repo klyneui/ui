@@ -1,0 +1,10 @@
+node_modules
+.turbo
+.next
+.source
+dist
+coverage
+bun.lock
+apps/www/public/r
+packages/fixtures/files
+.oss-out

@@ -1,0 +1,28 @@
+---
+title: Pro
+description: Install Pro blocks with your licence key.
+---
+
+After purchase you receive a licence key by email. Add it to your environment:
+
+```bash title=".env.local"
+KLYNEUI_LICENSE_KEY=XXXX-XXXX-XXXX-XXXX
+```
+
+Then register the Pro namespace in `components.json`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@klyneui": "https://example.com/r/{name}.json",
+    "@klyneui-pro": {
+      "url": "https://pro.example.com/r/{name}.json",
+      "headers": { "Authorization": "Bearer ${KLYNEUI_LICENSE_KEY}" }
+    }
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @klyneui-pro/import-wizard
+```

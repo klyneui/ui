@@ -1,0 +1,7 @@
+Full name,Email Address,Phone,Signup date
+Ada Lovelace,ada@example.com,+44 20 7946 0000,2024-01-05
+No Email,,555-0100,05/01/2024
+Bad Email,not-an-email,,2024-13-40
+
+,,,
+Grace Hopper,grace@example.com,,2024-02-29

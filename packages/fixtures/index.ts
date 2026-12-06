@@ -1,0 +1,30 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const dir = join(dirname(fileURLToPath(import.meta.url)), 'files')
+
+export const fixtures = {
+  /** UTF-8 BOM + Windows line endings + header variants ("First Name", "E-Mail") */
+  bomCrlf: 'bom-crlf.csv',
+  /** European export: `;` delimiter, decimal commas, accented names */
+  semicolon: 'semicolon.csv',
+  /** Quoted fields containing newlines and escaped quotes */
+  quotedNewlines: 'quoted-newlines.csv',
+  /** Missing required values, invalid email, mixed date formats, blank rows */
+  messyContacts: 'messy-contacts.csv',
+  /** Rows shorter and longer than the header */
+  raggedRows: 'ragged-rows.csv',
+  /** Two columns with the same header */
+  duplicateHeaders: 'duplicate-headers.csv',
+} as const
+
+export type FixtureName = keyof typeof fixtures
+
+export function fixturePath(name: FixtureName): string {
+  return join(dir, fixtures[name])
+}
+
+export function readFixture(name: FixtureName): string {
+  return readFileSync(fixturePath(name), 'utf8')
+}

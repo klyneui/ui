@@ -1,0 +1,16 @@
+---
+title: useCsvImport
+description: Headless hook for the whole import flow.
+---
+
+```bash
+npx shadcn@latest add @klyneui/use-csv-import
+```
+
+```tsx
+const importer = useCsvImport(fields)
+
+<input type="file" onChange={(e) => importer.loadFile(e.target.files![0])} />
+// importer.status: 'idle' | 'parsing' | 'mapping' | 'validating' | 'done' | 'error'
+// importer.table, importer.mapping, importer.confidence, importer.result
+```

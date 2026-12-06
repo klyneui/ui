@@ -1,0 +1,25 @@
+node_modules
+.turbo
+dist
+coverage
+.next
+.source
+next-env.d.ts
+.wrangler
+.dev.vars
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# generated registry output (rebuilt by `bun run registry:build`)
+apps/www/public/r
+
+# generated copy of packages/core (scripts/sync-core.mjs)
+apps/www/registry/free/lib/importer
+
+
+# preview output of scripts/build-oss.sh
+.oss-out
+*.tsbuildinfo

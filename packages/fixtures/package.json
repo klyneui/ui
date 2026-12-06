@@ -1,0 +1,13 @@
+{
+  "name": "@klyneui/fixtures",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Real-world messy files. Every customer bug report becomes a fixture here.",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1"
+  }
+}

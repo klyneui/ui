@@ -1,0 +1,8 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": { "dependsOn": ["^build", "registry:build"] },
+    "check-types": { "dependsOn": ["sync-core"] },
+    "lint": { "dependsOn": ["sync-core"] }
+  }
+}

@@ -1,0 +1,38 @@
+---
+title: Installation
+description: Add the Klyne UI registry to your shadcn project.
+---
+
+## 1. Register the namespace (once)
+
+Add the registry to your `components.json`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@klyneui": "https://example.com/r/{name}.json"
+  }
+}
+```
+
+## 2. Add what you need
+
+```bash
+npx shadcn@latest add @klyneui/column-mapper
+```
+
+This installs `components/column-mapper.tsx`, the engine in `lib/importer/`, and the shadcn
+`table` and `badge` primitives if you don't have them yet.
+
+## Validation
+
+Field schemas accept any [Standard Schema](https://standardschema.dev) library — zod, valibot, arktype:
+
+```ts
+import { z } from 'zod'
+
+const fields = [
+  { key: 'email', label: 'Email', required: true, schema: z.email() },
+  { key: 'qty', label: 'Quantity', schema: z.coerce.number().int() },
+]
+```

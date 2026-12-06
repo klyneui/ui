@@ -1,0 +1,74 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "klyneui",
+  "homepage": "https://example.com",
+  "items": [
+    {
+      "name": "importer-core",
+      "type": "registry:lib",
+      "title": "CSV importer core",
+      "description": "Framework-free engine: CSV parsing, column auto-mapping and Standard Schema validation.",
+      "dependencies": ["papaparse"],
+      "devDependencies": ["@types/papaparse"],
+      "files": [
+        {
+          "path": "registry/free/lib/importer/index.ts",
+          "type": "registry:lib",
+          "target": "lib/importer/index.ts"
+        },
+        {
+          "path": "registry/free/lib/importer/types.ts",
+          "type": "registry:lib",
+          "target": "lib/importer/types.ts"
+        },
+        {
+          "path": "registry/free/lib/importer/standard-schema.ts",
+          "type": "registry:lib",
+          "target": "lib/importer/standard-schema.ts"
+        },
+        {
+          "path": "registry/free/lib/importer/parse-csv.ts",
+          "type": "registry:lib",
+          "target": "lib/importer/parse-csv.ts"
+        },
+        {
+          "path": "registry/free/lib/importer/auto-map.ts",
+          "type": "registry:lib",
+          "target": "lib/importer/auto-map.ts"
+        },
+        {
+          "path": "registry/free/lib/importer/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/importer/validate.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-csv-import",
+      "type": "registry:hook",
+      "title": "useCsvImport",
+      "description": "Headless hook: file \u2192 parse \u2192 auto-map \u2192 validate.",
+      "registryDependencies": ["@klyneui/importer-core"],
+      "files": [
+        {
+          "path": "registry/free/hooks/use-csv-import.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "column-mapper",
+      "type": "registry:component",
+      "title": "Column mapper",
+      "description": "Table UI to confirm or fix which file column feeds each field.",
+      "registryDependencies": ["table", "badge", "@klyneui/importer-core"],
+      "files": [
+        {
+          "path": "registry/free/components/column-mapper.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "dependencies": ["cn"]
+    }
+  ]
+}

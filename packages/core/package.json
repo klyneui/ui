@@ -1,0 +1,29 @@
+{
+  "name": "@klyneui/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Framework-free import engine: parse, auto-map, validate. Copied into user projects via the registry.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "papaparse": "^5.5.3"
+  },
+  "devDependencies": {
+    "@klyneui/config": "workspace:*",
+    "@klyneui/fixtures": "workspace:*",
+    "@types/node": "^24.10.1",
+    "@types/papaparse": "^5.3.16",
+    "eslint": "^9.39.1",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4",
+    "zod": "^4.1.12"
+  }
+}
