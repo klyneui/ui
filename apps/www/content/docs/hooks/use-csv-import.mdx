@@ -13,4 +13,6 @@ const importer = useCsvImport(fields)
 <input type="file" onChange={(e) => importer.loadFile(e.target.files![0])} />
 // importer.status: 'idle' | 'parsing' | 'mapping' | 'validating' | 'done' | 'error'
 // importer.table, importer.mapping, importer.confidence, importer.result
+// importer.setColumn(fieldKey, columnIndex) — changing the mapping clears an old result
+// importer.clearResult() — back from review to mapping; importer.reset() — start over
 ```

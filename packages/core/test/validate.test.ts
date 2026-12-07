@@ -17,17 +17,37 @@ describe('validateRows (end to end on a messy file)', () => {
     const { mapping } = autoMap(table.headers, fields)
     const { valid, errors } = await validateRows(table, mapping, fields)
 
-    expect(valid.map((v) => v.data)).toEqual([
-      { name: 'Ada Lovelace', email: 'ada@example.com', signup: '2024-01-05' },
-      { name: 'Grace Hopper', email: 'grace@example.com', signup: '2024-02-29' },
+    expect(valid).toEqual([
+      {
+        row: 0,
+        line: 2,
+        data: { name: 'Ada Lovelace', email: 'ada@example.com', signup: '2024-01-05' },
+      },
+      // Grace is on line 7 of the file: the blank and ",,," lines before her were dropped
+      {
+        row: 3,
+        line: 7,
+        data: { name: 'Grace Hopper', email: 'grace@example.com', signup: '2024-02-29' },
+      },
     ])
 
     expect(errors).toEqual([
-      { row: 1, field: 'email', message: 'Email is required' },
-      { row: 1, field: 'signup', message: 'Use YYYY-MM-DD' },
-      { row: 2, field: 'email', message: 'Not a valid email' },
-      { row: 2, field: 'signup', message: 'Use YYYY-MM-DD' },
+      { row: 1, line: 3, field: 'email', message: 'Email is required' },
+      { row: 1, line: 3, field: 'signup', message: 'Use YYYY-MM-DD' },
+      { row: 2, line: 4, field: 'email', message: 'Not a valid email' },
+      { row: 2, line: 4, field: 'signup', message: 'Use YYYY-MM-DD' },
     ])
+  })
+
+  it('reports the line where a multi-line row starts', async () => {
+    const table = parseCsv(readFixture('lineNumbers'))
+    const name: TargetField = {
+      key: 'name',
+      label: 'Name',
+      schema: z.string().refine((v) => v !== 'Bob', 'Not Bob'),
+    }
+    const { errors } = await validateRows(table, { name: 0 }, [name])
+    expect(errors).toEqual([{ row: 1, line: 5, field: 'name', message: 'Not Bob' }])
   })
 
   it('uses the schema output, so coercion works', async () => {

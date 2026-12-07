@@ -1,0 +1,35 @@
+---
+title: FileDropzone
+description: Drag-and-drop target that is also a file picker.
+---
+
+```bash
+npx shadcn@latest add @klyneui/file-dropzone
+```
+
+```tsx
+import { FileDropzone } from '@/components/file-dropzone'
+
+;<FileDropzone
+  onFile={(file) => importer.loadFile(file)}
+  onReject={(message) => toast.error(message)}
+  maxSize={20 * 1024 * 1024}
+/>
+```
+
+Users can drop a file or click to choose one. The real `<input type="file">` stays in the tab
+order, so the native picker works from the keyboard and with screen readers. While a file is
+dragged over it, the dashed border moves like a spreadsheet copy marquee (not when the user
+prefers reduced motion).
+
+| Prop       | Type                                    | Default                    |
+| ---------- | --------------------------------------- | -------------------------- |
+| `onFile`   | `(file: File) => void`                  | required                   |
+| `onReject` | `(message: string, file: File) => void` |                            |
+| `accept`   | `string[]` of extensions                | `['.csv', '.tsv', '.txt']` |
+| `maxSize`  | `number` (bytes)                        | no limit                   |
+| `hint`     | `ReactNode`                             | built from the props       |
+| `disabled` | `boolean`                               | `false`                    |
+
+`onReject` gets a message that is ready to show, such as
+"report.pdf isn't a supported file. Use .csv, .tsv or .txt."

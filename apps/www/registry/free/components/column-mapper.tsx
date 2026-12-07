@@ -4,6 +4,13 @@ import * as React from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
   Table,
   TableBody,
   TableCell,
@@ -22,6 +29,9 @@ export interface ColumnMapperProps {
   onChange: (fieldKey: string, column: number | null) => void
   className?: string
 }
+
+/** Radix Select can't use "" as an item value, so "Don't import" gets its own token. */
+const UNMAPPED = '__unmapped__'
 
 /** Lets the user confirm or fix which file column feeds each field. */
 export function ColumnMapper({
@@ -59,21 +69,34 @@ export function ColumnMapper({
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <select
-                    id={selectId}
-                    className="border-input bg-background focus-visible:ring-ring h-9 w-56 rounded-md border px-2 text-sm outline-none focus-visible:ring-2"
-                    value={column ?? ''}
-                    onChange={(e) =>
-                      onChange(field.key, e.target.value === '' ? null : Number(e.target.value))
+                  <Select
+                    value={column === null ? UNMAPPED : String(column)}
+                    onValueChange={(value) =>
+                      onChange(field.key, value === UNMAPPED ? null : Number(value))
                     }
                   >
-                    <option value="">— Don&apos;t import —</option>
-                    {table.headers.map((header, i) => (
-                      <option key={i} value={i} disabled={used.has(i) && i !== column}>
-                        {header}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger
+                      id={selectId}
+                      className="w-56"
+                      aria-invalid={(field.required && column === null) || undefined}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={UNMAPPED}>
+                        <span className="text-muted-foreground">Don&apos;t import</span>
+                      </SelectItem>
+                      {table.headers.map((header, i) => (
+                        <SelectItem
+                          key={i}
+                          value={String(i)}
+                          disabled={used.has(i) && i !== column}
+                        >
+                          {header}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   {score !== undefined && score < 1 && <Badge variant="secondary">Suggested</Badge>}
                   {field.required && column === null && (
                     <Badge variant="destructive">Required</Badge>

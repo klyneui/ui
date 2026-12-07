@@ -17,6 +17,8 @@ export const fixtures = {
   raggedRows: 'ragged-rows.csv',
   /** Two columns with the same header */
   duplicateHeaders: 'duplicate-headers.csv',
+  /** Leading blank line, blank + whitespace-only lines between rows, a 3-line quoted field */
+  lineNumbers: 'line-numbers.csv',
 } as const
 
 export type FixtureName = keyof typeof fixtures

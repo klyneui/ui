@@ -48,6 +48,9 @@ export function useCsvImport<T = Record<string, unknown>>(fields: TargetField[])
 
   const setColumn = React.useCallback((fieldKey: string, column: number | null) => {
     setMapping((m) => ({ ...m, [fieldKey]: column }))
+    // A result computed with the old mapping is stale; make the user validate again.
+    setResult(null)
+    setStatus((s) => (s === 'done' ? 'mapping' : s))
   }, [])
 
   const validate = React.useCallback(async () => {
@@ -59,6 +62,12 @@ export function useCsvImport<T = Record<string, unknown>>(fields: TargetField[])
     return r
   }, [table, mapping, fields])
 
+  /** Drop the validation result and go back to the mapping step (e.g. a "Back" button). */
+  const clearResult = React.useCallback(() => {
+    setResult(null)
+    setStatus((s) => (s === 'done' ? 'mapping' : s))
+  }, [])
+
   const reset = React.useCallback(() => {
     setStatus('idle')
     setTable(null)
@@ -68,5 +77,17 @@ export function useCsvImport<T = Record<string, unknown>>(fields: TargetField[])
     setError(null)
   }, [])
 
-  return { status, table, mapping, confidence, result, error, loadFile, setColumn, validate, reset }
+  return {
+    status,
+    table,
+    mapping,
+    confidence,
+    result,
+    error,
+    loadFile,
+    setColumn,
+    validate,
+    clearResult,
+    reset,
+  }
 }

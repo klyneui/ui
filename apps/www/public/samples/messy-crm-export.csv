@@ -1,0 +1,13 @@
+Customer,E-mail,Mobile,Signed up,Plan
+Ada Lovelace,ada@example.com,+44 20 7946 0000,2024-01-05,Pro
+Grace Hopper,grace@example.com,+1 202 555 0143,2024-02-29,Free
+"Hamilton, Margaret",margaret@example,+1 617 555 0199,2024-03-11,Pro
+Alan Turing,alan@example.com,,05/04/2024,Free
+,katherine@example.com,+1 757 555 0110,2024-04-18,Team
+
+Radia Perlman,radia@example.com,+1 408 555 0175,2024-05-02,Pro
+Linus Torvalds,linus@@example.com,,2024-05-09,Free
+Barbara Liskov,barbara@example.com,+1 617 555 0123,2024-06-31,Team
+Tim Berners-Lee,tim@example.com,+44 20 7946 0111,2024-07-01,Pro
+"Frances ""Fran"" Allen",fran@example.com,,2024-07-15,Free
+Ken Thompson,ken@example.com,+1 908 555 0101,2024-08-03,Pro

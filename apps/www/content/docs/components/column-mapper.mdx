@@ -1,0 +1,22 @@
+---
+title: ColumnMapper
+description: Lets users confirm or fix which file column feeds each field.
+---
+
+```bash
+npx shadcn@latest add @klyneui/column-mapper
+```
+
+```tsx
+<ColumnMapper
+  table={importer.table}
+  fields={fields}
+  mapping={importer.mapping}
+  confidence={importer.confidence}
+  onChange={importer.setColumn}
+/>
+```
+
+Each field gets a select listing the file's columns, plus a sample value from the first row.
+Fuzzy matches are marked "Suggested", and required fields with no column are flagged. A column
+already used by another field is disabled in the other selects.

@@ -1,3 +1,11 @@
 {
-  "pages": ["index", "installation", "pro", "---Hooks---", "...hooks"]
+  "pages": [
+    "index",
+    "installation",
+    "pro",
+    "---Components---",
+    "...components",
+    "---Hooks---",
+    "...hooks"
+  ]
 }

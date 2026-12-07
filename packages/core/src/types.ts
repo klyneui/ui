@@ -17,6 +17,12 @@ export interface TargetField {
 export interface ParsedTable {
   headers: string[]
   rows: string[][]
+  /**
+   * For each entry in `rows`, the 1-based line in the original file where that row starts
+   * (what a user sees in a text editor). Accounts for the header, skipped blank lines and
+   * quoted fields that span several lines. Always the same length as `rows`.
+   */
+  rowNumbers: number[]
   /** Delimiter that was detected, e.g. "," or ";". */
   delimiter: string
 }
@@ -33,11 +39,21 @@ export interface MappingSuggestion {
 export interface CellError {
   /** 0-based index into ParsedTable.rows */
   row: number
+  /** 1-based line in the original file (ParsedTable.rowNumbers[row]). Show this to users. */
+  line: number
   field: string
   message: string
 }
 
+export interface ValidRow<T = Record<string, unknown>> {
+  /** 0-based index into ParsedTable.rows */
+  row: number
+  /** 1-based line in the original file (ParsedTable.rowNumbers[row]). */
+  line: number
+  data: T
+}
+
 export interface ValidationResult<T = Record<string, unknown>> {
-  valid: { row: number; data: T }[]
+  valid: ValidRow<T>[]
   errors: CellError[]
 }

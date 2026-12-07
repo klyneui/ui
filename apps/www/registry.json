@@ -7,7 +7,7 @@
       "name": "importer-core",
       "type": "registry:lib",
       "title": "CSV importer core",
-      "description": "Framework-free engine: CSV parsing, column auto-mapping and Standard Schema validation.",
+      "description": "Framework-free engine: CSV parsing, column auto-mapping, Standard Schema validation and clean/rejected CSV export.",
       "dependencies": ["papaparse"],
       "devDependencies": ["@types/papaparse"],
       "files": [
@@ -40,6 +40,11 @@
           "path": "registry/free/lib/importer/validate.ts",
           "type": "registry:lib",
           "target": "lib/importer/validate.ts"
+        },
+        {
+          "path": "registry/free/lib/importer/export-csv.ts",
+          "type": "registry:lib",
+          "target": "lib/importer/export-csv.ts"
         }
       ]
     },
@@ -61,7 +66,7 @@
       "type": "registry:component",
       "title": "Column mapper",
       "description": "Table UI to confirm or fix which file column feeds each field.",
-      "registryDependencies": ["table", "badge", "@klyneui/importer-core"],
+      "registryDependencies": ["table", "badge", "select", "@klyneui/importer-core"],
       "files": [
         {
           "path": "registry/free/components/column-mapper.tsx",
@@ -69,6 +74,19 @@
         }
       ],
       "dependencies": ["cn"]
+    },
+    {
+      "name": "file-dropzone",
+      "type": "registry:component",
+      "title": "File dropzone",
+      "description": "Drag-and-drop target and file picker with type and size checks. Keyboard accessible.",
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/file-dropzone.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

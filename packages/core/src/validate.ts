@@ -16,6 +16,8 @@ export async function validateRows<T = Record<string, unknown>>(
 
   for (let row = 0; row < table.rows.length; row++) {
     const source = table.rows[row] ?? []
+    // Fallback only matters for hand-built tables without rowNumbers: assume a header line.
+    const line = table.rowNumbers?.[row] ?? row + 2
     const record: Record<string, unknown> = {}
     const rowErrors: CellError[] = []
 
@@ -25,7 +27,7 @@ export async function validateRows<T = Record<string, unknown>>(
 
       if (raw === '') {
         if (field.required) {
-          rowErrors.push({ row, field: field.key, message: `${field.label} is required` })
+          rowErrors.push({ row, line, field: field.key, message: `${field.label} is required` })
         }
         continue
       }
@@ -39,6 +41,7 @@ export async function validateRows<T = Record<string, unknown>>(
       if (result.issues) {
         rowErrors.push({
           row,
+          line,
           field: field.key,
           message: result.issues[0]?.message ?? 'Invalid value',
         })
@@ -48,7 +51,7 @@ export async function validateRows<T = Record<string, unknown>>(
     }
 
     if (rowErrors.length) errors.push(...rowErrors)
-    else valid.push({ row, data: record as T })
+    else valid.push({ row, line, data: record as T })
   }
 
   return { valid, errors }
