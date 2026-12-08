@@ -17,7 +17,12 @@ export const noProImports = {
       {
         patterns: [
           {
-            group: ['**/pro/**', '@klyneui/registry/pro*'],
+            group: [
+              '**/pro/**',
+              '@klyneui/registry/pro*',
+              '@klyneui/core-pro',
+              '@klyneui/core-pro/*',
+            ],
             message: 'Free code must not import Pro code (it is mirrored to a public repo).',
           },
         ],
@@ -27,7 +32,16 @@ export const noProImports = {
 }
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/.next/**', '**/.source/**', '**/coverage/**', '**/public/r/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/.next/**',
+      '**/.source/**',
+      '**/coverage/**',
+      '**/public/r/**',
+      '**/.wrangler/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

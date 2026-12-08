@@ -27,6 +27,11 @@
           "target": "lib/importer/standard-schema.ts"
         },
         {
+          "path": "registry/free/lib/importer/build-table.ts",
+          "type": "registry:lib",
+          "target": "lib/importer/build-table.ts"
+        },
+        {
           "path": "registry/free/lib/importer/parse-csv.ts",
           "type": "registry:lib",
           "target": "lib/importer/parse-csv.ts"
@@ -52,7 +57,7 @@
       "name": "use-csv-import",
       "type": "registry:hook",
       "title": "useCsvImport",
-      "description": "Headless hook: file \u2192 parse \u2192 auto-map \u2192 validate.",
+      "description": "Headless hook: file → parse → auto-map → validate.",
       "registryDependencies": ["@klyneui/importer-core"],
       "files": [
         {
@@ -84,6 +89,20 @@
       "files": [
         {
           "path": "registry/free/components/file-dropzone.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "validation-preview",
+      "type": "registry:component",
+      "title": "Validation preview",
+      "description": "Every row as it will be imported, with invalid cells marked and their errors in tooltips. Filter to rows with errors.",
+      "registryDependencies": ["table", "tabs", "tooltip", "scroll-area", "@klyneui/importer-core"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/validation-preview.tsx",
           "type": "registry:component"
         }
       ]

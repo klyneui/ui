@@ -14,11 +14,23 @@ import {
 
 type Status = 'idle' | 'parsing' | 'mapping' | 'validating' | 'done' | 'error'
 
+export interface UseCsvImportOptions {
+  /**
+   * Turns the picked file into a table. Default: `parseCsvFile`. Pass your own to accept other
+   * formats, e.g. `parseSpreadsheetFile` (Pro) for CSV and Excel. A thrown Error's message is
+   * shown as `importer.error`.
+   */
+  parse?: (file: File) => Promise<ParsedTable>
+}
+
 /**
  * Headless state machine for a CSV import: file → parse → auto-map → validate.
  * Bring your own UI, or use <ColumnMapper /> from the registry.
  */
-export function useCsvImport<T = Record<string, unknown>>(fields: TargetField[]) {
+export function useCsvImport<T = Record<string, unknown>>(
+  fields: TargetField[],
+  options: UseCsvImportOptions = {},
+) {
   const [status, setStatus] = React.useState<Status>('idle')
   const [table, setTable] = React.useState<ParsedTable | null>(null)
   const [mapping, setMapping] = React.useState<ColumnMapping>({})
@@ -26,13 +38,19 @@ export function useCsvImport<T = Record<string, unknown>>(fields: TargetField[])
   const [result, setResult] = React.useState<ValidationResult<T> | null>(null)
   const [error, setError] = React.useState<string | null>(null)
 
+  // Callers usually pass an inline function; keep the latest one without re-creating loadFile.
+  const parseRef = React.useRef(options.parse ?? parseCsvFile)
+  React.useEffect(() => {
+    parseRef.current = options.parse ?? parseCsvFile
+  })
+
   const loadFile = React.useCallback(
     async (file: File) => {
       setStatus('parsing')
       setError(null)
       setResult(null)
       try {
-        const parsed = await parseCsvFile(file)
+        const parsed = await parseRef.current(file)
         const suggestion = autoMap(parsed.headers, fields)
         setTable(parsed)
         setMapping(suggestion.mapping)

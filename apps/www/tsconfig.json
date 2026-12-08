@@ -1,8 +1,11 @@
 {
   "compilerOptions": {
-    "target": "ESNext",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "skipLibCheck": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
@@ -13,25 +16,33 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
-    "incremental": true,
+    "types": [
+      "vite/client"
+    ],
     "paths": {
-      "@/lib/importer": ["./registry/free/lib/importer"],
-      "@/hooks/*": ["./registry/free/hooks/*"],
-      "@/components/*": ["./components/*", "./registry/free/components/*"],
-      "@/*": ["./*"]
-    },
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ]
+      "@/lib/importer": [
+        "./registry/free/lib/importer"
+      ],
+      "@/hooks/*": [
+        "./registry/free/hooks/*"
+      ],
+      "@/components/*": [
+        "./components/*",
+        "./registry/free/components/*"
+      ],
+      "@/*": [
+        "./*"
+      ]
+    }
   },
   "include": [
-    "next-env.d.ts",
     "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    "**/*.tsx"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".source",
+    ".tanstack"
+  ]
 }

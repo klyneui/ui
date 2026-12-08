@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+/* Klyne colours and tokens (shared with the private preview app). After Fumadocs so they win. */
+@import './theme.css';
+
+/* Scan registry source so demo components get their Tailwind classes */
+@source '../../registry';
+
+/* Self-hosted via @fontsource-variable (imported in src/routes/__root.tsx) */
+:root {
+  --font-instrument-sans: 'Instrument Sans Variable';
+  --font-geist-mono: 'Geist Mono Variable';
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}

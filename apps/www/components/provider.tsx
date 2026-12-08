@@ -1,6 +1,4 @@
-'use client'
-
-import { RootProvider } from 'fumadocs-ui/provider/next'
+import { RootProvider } from 'fumadocs-ui/provider/tanstack'
 import type { ReactNode } from 'react'
 
 import StaticSearchDialog from '@/components/search'

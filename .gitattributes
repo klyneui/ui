@@ -1,3 +1,6 @@
 * text=auto eol=lf
 # Test fixtures must keep their exact bytes (BOM, CRLF, encodings)
 packages/fixtures/files/** -text
+
+# Excel fixtures are zip files: never touch their bytes
+*.xlsx binary

@@ -1,5 +1,3 @@
-'use client'
-
 import { useStaticSearch } from 'fumadocs-core/search/client'
 import {
   SearchDialog,
@@ -15,7 +13,7 @@ import {
 
 /**
  * Search for the static site: downloads the index built at build time
- * (app/api/search/route.ts → /api/search) and searches it in the browser.
+ * (src/routes/api/search.ts → /api/search) and searches it in the browser.
  */
 export default function StaticSearchDialog(props: SharedProps) {
   const search = useStaticSearch()

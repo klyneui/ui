@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from 'fumadocs-core/link'
 
 import { CopyButton } from '@/components/home/copy-button'
 import { Button } from '@/components/ui/button'

@@ -8,4 +8,6 @@ bun.lock
 apps/www/public/r
 packages/fixtures/files
 .oss-out
-apps/www/out
+**/out
+**/public/samples
+**/routeTree.gen.ts

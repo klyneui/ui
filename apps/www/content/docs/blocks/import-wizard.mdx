@@ -1,0 +1,53 @@
+---
+title: Import wizard
+description: Upload → match columns → review → import, in one Pro block. CSV and Excel files.
+---
+
+The complete import flow in one component: drop a file, confirm the column matches, review what
+passes validation, and hand the valid rows to your app. Accepts CSV, TSV and Excel (`.xlsx`).
+
+<ProEmbed path="/importer-wizard" title="Import wizard — live Pro preview" />
+
+## Installation
+
+Pro blocks install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @klyneui-pro/import-wizard
+```
+
+## Usage
+
+```tsx
+import { z } from 'zod'
+
+import { ImportWizard } from '@/components/import-wizard'
+
+const fields = [
+  { key: 'name', label: 'Full name', required: true },
+  { key: 'email', label: 'Email', required: true, schema: z.email() },
+]
+
+export function ImportContacts() {
+  return <ImportWizard fields={fields} onImport={async (rows) => saveContacts(rows)} />
+}
+```
+
+`onImport` receives only the rows that passed validation, already typed by your schemas.
+
+Visitors can also paste a range of cells copied from Excel or Google Sheets. Rows with errors are
+left out of `onImport`; the review step offers them as `rejected.csv` to fix and upload again. If
+`onImport` throws, its message is shown and the wizard stays on the review step, so the visitor
+can try again.
+
+## Props
+
+| Prop        | Type                                   | Default           |
+| ----------- | -------------------------------------- | ----------------- |
+| `fields`    | `TargetField[]`                        | required          |
+| `onImport`  | `(rows: T[]) => Promise<void> \| void` | required          |
+| `title`     | `string` (heading of the upload step)  | `'Import a file'` |
+| `maxSize`   | `number` (bytes)                       | 20 MB             |
+| `className` | `string`                               |                   |
+
+Excel support comes from [`importer-xlsx`](/docs/excel), which installs with the wizard.

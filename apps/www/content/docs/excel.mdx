@@ -1,0 +1,144 @@
+---
+title: Excel files (Pro)
+description: Read .xlsx workbooks into the same table as CSV files, with parseXlsx.
+---
+
+<Callout title="Pro">
+  `parseXlsx` is part of Klyne UI Pro: set up the Pro namespace with your licence key (see
+  [Pro](/docs/pro)). To try it before buying, drop a workbook into the [import wizard
+  demo](/docs/blocks/import-wizard).
+</Callout>
+
+```bash
+npx shadcn@latest add @klyneui-pro/importer-xlsx
+```
+
+This installs `lib/importer-xlsx/` and the [`fflate`](https://github.com/101arrowz/fflate) package
+(about 8 KB, used to unzip the workbook). It also installs the free engine in `lib/importer/` if
+you don't have it yet.
+
+## Usage
+
+The [import wizard](/docs/blocks/import-wizard) accepts Excel files as soon as `importer-xlsx` is installed. In
+your own flow, use `parseSpreadsheetFile`: it reads CSV and Excel files, and recognises a
+workbook by its content even when the file name says otherwise.
+
+With the [`useCsvImport`](/docs/hooks/use-csv-import) hook:
+
+```tsx
+import { FileDropzone } from '@/components/file-dropzone'
+import { useCsvImport } from '@/hooks/use-csv-import'
+import { parseSpreadsheetFile } from '@/lib/importer-xlsx'
+
+const importer = useCsvImport(fields, { parse: parseSpreadsheetFile })
+
+<FileDropzone accept={['.csv', '.tsv', '.xlsx']} onFile={importer.loadFile} />
+```
+
+`<FileDropzone />` only accepts CSV, TSV and text files by default, hence the `accept` list.
+
+Without the hook, the parsed table works with everything in the free engine, because it has the
+same shape as a CSV table:
+
+```ts
+import { autoMap, validateRows, type TargetField } from '@/lib/importer'
+import { parseSpreadsheetFile } from '@/lib/importer-xlsx'
+
+const fields: TargetField[] = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'email', label: 'Email' },
+]
+
+export async function importFile(file: File) {
+  const table = await parseSpreadsheetFile(file)
+  const { mapping } = autoMap(table.headers, fields)
+  return validateRows(table, mapping, fields)
+}
+```
+
+To use a different sheet than the first visible one, pass its name:
+
+```ts
+const table = await parseSpreadsheetFile(file, { sheet: 'Customers' })
+```
+
+## API
+
+```ts
+parseSpreadsheetFile(file: Blob, options?: ParseSpreadsheetOptions): Promise<ParsedTable>
+parseXlsxFile(file: Blob, options?: ParseXlsxOptions): Promise<ParsedTable>
+parseXlsx(data: ArrayBuffer | Uint8Array, options?: ParseXlsxOptions): ParsedTable
+```
+
+`parseSpreadsheetFile` reads Excel files with `parseXlsx` and everything else with the free
+`parseCsvFile`. It also accepts `parseCsvFile`'s `delimiter` option, which applies to CSV files.
+
+| Option       | Type      | Default                                    |
+| ------------ | --------- | ------------------------------------------ |
+| `sheet`      | `string`  | the first visible sheet                    |
+| `hasHeaders` | `boolean` | `true` (first non-empty row is the header) |
+
+A hidden sheet is only read when you ask for it by name. `delimiter` on the returned table is
+always `""`.
+
+## What the cells become
+
+Every cell comes out as a string, like a CSV value. Cells hold the value a user would type to
+get the same cell, not the formatted text Excel displays. That way the same schema validates CSV
+and Excel files alike: `z.coerce.number()` works on `"0.25"` but not on `"25%"`.
+
+| In Excel                      | You get                                                       |
+| ----------------------------- | ------------------------------------------------------------- |
+| `12`, `4.1`, `12345678901234` | `"12"`, `"4.1"`, `"12345678901234"`                           |
+| `25%`, `$1,200.00`            | `"0.25"`, `"1200"`                                            |
+| A date, in any date format    | `"2024-03-15"`                                                |
+| A date and time               | `"2024-03-15T10:30:00"`                                       |
+| A time on its own             | `"10:30:00"`                                                  |
+| `TRUE` / `FALSE`              | `"TRUE"` / `"FALSE"`                                          |
+| A formula                     | its last calculated result, e.g. `"24"`                       |
+| An error such as `#N/A`       | `"#N/A"`                                                      |
+| Text, including `02134`       | the text as typed: leading zeros, line breaks and spaces kept |
+| An empty cell                 | `""`                                                          |
+
+Numbers are rounded to the 15 significant digits Excel shows, so a value stored as
+`4.0999999999999996` comes out as `"4.1"`. Dates are read correctly from both the 1900 and the
+1904 (older Mac) date systems. Dates and times have no time zone, as in Excel.
+
+## Row numbers
+
+`table.rowNumbers` holds the Excel row number of each row, the number users see at the left
+of the sheet. Validation errors report it as `line`, so a message like "Row 7: invalid email"
+points to the right place in the workbook. Empty rows, and rows that only have formatting, are
+skipped.
+
+## Errors
+
+`parseXlsx` throws an `Error` whose message you can show to users as is:
+
+- "This is not an .xlsx file." for anything that isn't a workbook, such as a CSV renamed to
+  `.xlsx`
+- "This looks like an old .xls file or a password-protected workbook. Open it in Excel and
+  save it as an .xlsx workbook without a password, then try again."
+- `Sheet "Customers" not found. Sheets in this file: Orders, Archive.` when the `sheet` option
+  doesn't match
+
+## Limits
+
+- `.xls` (Excel 97–2003), `.xlsb` and `.ods` files aren't supported. Users can save them as
+  `.xlsx` from Excel, Numbers or LibreOffice.
+- Formulas give the result saved in the file. Some programs that create spreadsheets don't
+  calculate formulas, so those cells come out empty until the file is opened and saved in Excel.
+- A merged cell's value is in its top-left cell only; the other cells of the merge are empty.
+- Hidden rows and columns are read like visible ones.
+- Parsing runs on the main thread: about 1 second for 100,000 rows on a laptop, during which
+  the page doesn't respond. Parsing large files in a Web Worker is coming to Pro.
+
+## Updating from an earlier version
+
+Excel support relies on two additions to free files, made in the same release: `buildTable` in
+the engine (`lib/importer/`) and the `parse` option of `useCsvImport`. If you installed either
+before, let the CLI overwrite them when it asks, or add them again:
+
+```bash
+npx shadcn@latest add @klyneui/importer-core @klyneui/use-csv-import --overwrite
+```

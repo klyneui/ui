@@ -16,3 +16,17 @@ const importer = useCsvImport(fields)
 // importer.setColumn(fieldKey, columnIndex) — changing the mapping clears an old result
 // importer.clearResult() — back from review to mapping; importer.reset() — start over
 ```
+
+## Other file formats
+
+The hook parses files with `parseCsvFile`. To accept other formats, pass a `parse` function that
+turns the picked file into a `ParsedTable`. Mapping, validation and errors then work the same:
+
+```tsx
+import { parseSpreadsheetFile } from '@/lib/importer-xlsx' // Pro: CSV and Excel
+
+const importer = useCsvImport(fields, { parse: parseSpreadsheetFile })
+```
+
+If `parse` throws, the hook moves to `status: 'error'` and `importer.error` holds the message.
+See [Excel files](/docs/excel) for the Pro parser.

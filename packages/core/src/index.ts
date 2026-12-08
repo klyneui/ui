@@ -1,3 +1,4 @@
+export { buildTable, type BuildTableOptions } from './build-table'
 export { autoMap, normalizeHeader, similarity, type AutoMapOptions } from './auto-map'
 export { toCleanCsv, toCsv, toRejectedCsv } from './export-csv'
 export { parseCsv, parseCsvFile, type ParseCsvOptions } from './parse-csv'

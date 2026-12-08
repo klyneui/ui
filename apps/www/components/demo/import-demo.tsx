@@ -13,10 +13,10 @@ import {
   RotateCcwIcon,
   UploadIcon,
 } from 'lucide-react'
+import Link from 'fumadocs-core/link'
 import * as React from 'react'
 import { z } from 'zod'
 
-import { ValidationPreview } from '@/components/demo/validation-preview'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils'
 import { ColumnMapper } from '@/registry/free/components/column-mapper'
 import { FileDropzone } from '@/registry/free/components/file-dropzone'
 import { useCsvImport } from '@/registry/free/hooks/use-csv-import'
+import { ValidationPreview } from '@/registry/free/components/validation-preview'
 
 const fields: TargetField[] = [
   { key: 'name', label: 'Full name', required: true, aliases: ['name', 'customer'] },
@@ -244,6 +245,17 @@ export function ImportDemo() {
                   ? 'Every cell passed validation.'
                   : `${invalidRows} ${invalidRows === 1 ? 'row has' : 'rows have'} errors. Import the valid rows now, and download the rest as rejected.csv to fix and upload again.`}
               </p>
+              {invalidRows > 0 && (
+                <p className="text-sm">
+                  Need Excel files or the whole flow in one component?{' '}
+                  <Link
+                    href="/docs/blocks/import-wizard"
+                    className="text-primary font-medium underline-offset-4 hover:underline"
+                  >
+                    Try the Pro import wizard →
+                  </Link>
+                </p>
+              )}
             </div>
             <ValidationPreview table={table} fields={fields} mapping={mapping} result={result} />
           </>

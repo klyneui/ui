@@ -1,0 +1,33 @@
+---
+title: ValidationPreview
+description: Every row as it will be imported, with invalid cells marked.
+---
+
+```bash
+npx shadcn@latest add @klyneui/validation-preview
+```
+
+```tsx
+import { ValidationPreview } from '@/components/validation-preview'
+
+const result = await importer.validate()
+
+;<ValidationPreview
+  table={importer.table}
+  fields={fields}
+  mapping={importer.mapping}
+  result={result}
+/>
+```
+
+Shows each mapped field as a column and each row with its line number from the file. Invalid
+cells are red; hovering or focusing one shows its error, so keyboard and screen reader users
+can read errors too. A filter switches between all rows and rows with errors. The header stays
+visible while the table scrolls.
+
+| Prop      | Type                        |
+| --------- | --------------------------- |
+| `table`   | `ParsedTable`               |
+| `fields`  | `TargetField[]`             |
+| `mapping` | `ColumnMapping`             |
+| `result`  | `ValidationResult<unknown>` |

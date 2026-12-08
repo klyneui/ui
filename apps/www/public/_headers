@@ -1,4 +1,4 @@
-# Cloudflare static asset headers (copied into out/ by next build)
+# Cloudflare static asset headers (copied into dist/client/ by vite build)
 /api/search
   Content-Type: application/json; charset=utf-8
 

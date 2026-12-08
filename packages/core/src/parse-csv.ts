@@ -1,5 +1,6 @@
 import Papa from 'papaparse'
 
+import { buildTable } from './build-table'
 import type { ParsedTable } from './types'
 
 export interface ParseCsvOptions {
@@ -25,35 +26,18 @@ export function parseCsv(text: string, options: ParseCsvOptions = {}): ParsedTab
   const delimiter = options.delimiter ?? detectDelimiter(input)
 
   // Keep empty lines here (skipEmptyLines: false) so every record can be traced back to its
-  // line; blank and all-empty records are dropped below instead.
+  // line; buildTable drops blank and all-empty records afterwards.
   const { data } = Papa.parse<string[]>(input, { delimiter, skipEmptyLines: false })
 
-  const records: string[][] = []
   const lines: number[] = []
   let line = 1
   for (const record of data) {
-    if (!isBlank(record)) {
-      records.push(record)
-      lines.push(line)
-    }
+    lines.push(line)
     // A record covers one line plus one per line break inside its (quoted) fields.
     line += 1 + countLineBreaks(record)
   }
 
-  if (records.length === 0) {
-    return { headers: [], rows: [], rowNumbers: [], delimiter }
-  }
-
-  const width = Math.max(...records.map((r) => r.length))
-  const headers = hasHeaders
-    ? normalizeHeaders(records[0] ?? [], width)
-    : Array.from({ length: width }, (_, i) => `Column ${i + 1}`)
-
-  const start = hasHeaders ? 1 : 0
-  const rows = records.slice(start).map((r) => padRow(r, headers.length))
-  const rowNumbers = lines.slice(start)
-
-  return { headers, rows, rowNumbers, delimiter }
+  return buildTable(data, lines, { hasHeaders, delimiter })
 }
 
 /** Read a browser File/Blob and parse it. */
@@ -71,11 +55,6 @@ function detectDelimiter(input: string): string {
   }).meta.delimiter
 }
 
-/** Same rule as Papa's `skipEmptyLines: 'greedy'`: nothing but whitespace. */
-function isBlank(record: string[]): boolean {
-  return record.every((field) => field.trim() === '')
-}
-
 function countLineBreaks(record: string[]): number {
   let count = 0
   for (const field of record) count += field.match(LINE_BREAK)?.length ?? 0
@@ -83,21 +62,4 @@ function countLineBreaks(record: string[]): number {
   // its last field. That is part of the row terminator, not an extra line.
   if (record.at(-1)?.endsWith('\r')) count -= 1
   return count
-}
-
-function normalizeHeaders(raw: string[], width: number): string[] {
-  const seen = new Map<string, number>()
-  return Array.from({ length: width }, (_, i) => {
-    const base = (raw[i] ?? '').trim() || `Column ${i + 1}`
-    const count = seen.get(base) ?? 0
-    seen.set(base, count + 1)
-    // de-duplicate: "Email", "Email (2)"
-    return count === 0 ? base : `${base} (${count + 1})`
-  })
-}
-
-function padRow(row: string[], width: number): string[] {
-  if (row.length === width) return row
-  if (row.length > width) return row.slice(0, width)
-  return [...row, ...Array<string>(width - row.length).fill('')]
 }

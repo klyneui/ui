@@ -4,7 +4,7 @@ import { docsRoute } from './shared'
 import { defineDocs } from 'fumadocs-mdx/macro'
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema'
 
-const docs = defineDocs({
+export const docs = defineDocs({
   dir: 'content/docs',
   docs: {
     schema: pageSchema,
