@@ -12,4 +12,5 @@ export type {
   ValidationResult,
   ValidRow,
 } from './types'
-export { validateRows } from './validate'
+export { omitRows, replaceRowResult } from './result'
+export { validateRow, validateRows, type RowResult } from './validate'

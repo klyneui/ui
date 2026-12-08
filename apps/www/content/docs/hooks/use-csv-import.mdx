@@ -18,6 +18,28 @@ const importer = useCsvImport(fields)
 // importer.cancel() — stop parsing the current file and go back to idle
 ```
 
+## Fixing errors
+
+After validating, the hook can edit and remove rows without parsing the file again. `table` reflects
+your edits (it is copied on write, so a new object each time); the uploaded file itself is never
+touched.
+
+```tsx
+await importer.editCell(row, column, 'fixed@example.com') // 0-based indexes into table.rows
+importer.removeRow(row) // leave a row out of the import
+importer.restoreRows() // bring every removed row back and check them again
+
+importer.edited // ReadonlySet<string> of "row:column" keys of edited cells
+importer.removed // ReadonlySet<number> of removed row indexes
+importer.checking // true while edited or restored rows are being checked
+```
+
+`editCell` checks only that row again and updates `importer.result`. It does nothing until the
+rows were validated, for a removed row, or while a full `validate()` is running. `validate()`
+skips removed rows. Loading another file or calling `reset()` forgets all edits and removals.
+Wait for `checking` to be false before importing. The Pro
+[fix-errors grid](/docs/components/fix-errors-grid) is the editing UI for these.
+
 ## Other file formats
 
 The hook parses files with `parseCsvFile`. To accept other formats, pass a `parse` function that

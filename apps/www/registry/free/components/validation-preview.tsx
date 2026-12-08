@@ -14,6 +14,8 @@ interface ValidationPreviewProps {
   fields: TargetField[]
   mapping: ColumnMapping
   result: ValidationResult<unknown>
+  /** Table row indexes to leave out (soft-deleted rows). They are not drawn or counted. */
+  removed?: ReadonlySet<number>
 }
 
 type Filter = 'all' | 'errors'
@@ -25,25 +27,38 @@ type Filter = 'all' | 'errors'
 const MAX_ROWS = 500
 
 /** Every row as it will be imported; invalid cells are red, with the error in a tooltip. */
-export function ValidationPreview({ table, fields, mapping, result }: ValidationPreviewProps) {
+export function ValidationPreview({
+  table,
+  fields,
+  mapping,
+  result,
+  removed,
+}: ValidationPreviewProps) {
   const [filter, setFilter] = React.useState<Filter>('all')
   const cellErrors = React.useMemo(() => {
     const map = new Map<string, string>()
     for (const e of result.errors) map.set(`${e.row}:${e.field}`, e.message)
     return map
   }, [result])
-  const invalidRows = React.useMemo(() => new Set(result.errors.map((e) => e.row)), [result])
-  const visible = React.useMemo(() => {
+  const invalidRows = React.useMemo(
+    () => new Set(result.errors.map((e) => e.row).filter((row) => !removed?.has(row))),
+    [result, removed],
+  )
+  const kept = React.useMemo(() => {
     const all = table.rows.map((_, row) => row)
-    return filter === 'errors' ? all.filter((row) => invalidRows.has(row)) : all
-  }, [table, filter, invalidRows])
+    return removed && removed.size > 0 ? all.filter((row) => !removed.has(row)) : all
+  }, [table, removed])
+  const visible = React.useMemo(
+    () => (filter === 'errors' ? kept.filter((row) => invalidRows.has(row)) : kept),
+    [kept, filter, invalidRows],
+  )
 
   return (
     <TooltipProvider delayDuration={150}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList>
-            <TabsTrigger value="all">All rows ({table.rows.length})</TabsTrigger>
+            <TabsTrigger value="all">All rows ({kept.length})</TabsTrigger>
             <TabsTrigger value="errors" disabled={invalidRows.size === 0}>
               With errors ({invalidRows.size})
             </TabsTrigger>

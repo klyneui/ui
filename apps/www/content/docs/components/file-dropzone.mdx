@@ -1,5 +1,5 @@
 ---
-title: FileDropzone
+title: File dropzone
 description: Drag-and-drop target that is also a file picker.
 ---
 
@@ -10,11 +10,15 @@ npx shadcn@latest add @klyneui/file-dropzone
 ```tsx
 import { FileDropzone } from '@/components/file-dropzone'
 
-;<FileDropzone
-  onFile={(file) => importer.loadFile(file)}
-  onReject={(message) => toast.error(message)}
-  maxSize={20 * 1024 * 1024}
-/>
+export function Upload() {
+  return (
+    <FileDropzone
+      onFile={(file) => importer.loadFile(file)}
+      onReject={(message) => toast.error(message)}
+      maxSize={20 * 1024 * 1024}
+    />
+  )
+}
 ```
 
 Users can drop a file or click to choose one. The real `<input type="file">` stays in the tab

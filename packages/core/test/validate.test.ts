@@ -2,7 +2,15 @@ import { readFixture } from '@klyneui/fixtures'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-import { autoMap, parseCsv, validateRows, type TargetField } from '../src'
+import {
+  autoMap,
+  parseCsv,
+  validateRow,
+  validateRows,
+  type CellError,
+  type TargetField,
+  type ValidRow,
+} from '../src'
 
 // zod v4 implements Standard Schema, so it plugs in directly.
 const fields: TargetField[] = [
@@ -55,6 +63,48 @@ describe('validateRows (end to end on a messy file)', () => {
     const qty: TargetField = { key: 'qty', label: 'Qty', schema: z.coerce.number().int() }
     const { valid } = await validateRows(table, { qty: 0 }, [qty])
     expect(valid[0]?.data).toEqual({ qty: 42 })
+  })
+})
+
+describe('validateRow', () => {
+  const mapping = { name: 0, email: 1 }
+
+  it('returns the typed record for a valid row', async () => {
+    const t = parseCsv('Name,Email\nAda,ada@example.com')
+    expect(await validateRow(t, 0, mapping, fields)).toEqual({
+      valid: { row: 0, line: 2, data: { name: 'Ada', email: 'ada@example.com' } },
+      errors: [],
+    })
+  })
+
+  it('returns every error of an invalid row and no record', async () => {
+    const t = parseCsv('Name,Email\n,nope')
+    const result = await validateRow(t, 0, mapping, fields)
+    expect(result.valid).toBeUndefined()
+    expect(result.errors).toEqual([
+      { row: 0, line: 2, field: 'name', message: 'Full name is required' },
+      { row: 0, line: 2, field: 'email', message: 'Not a valid email' },
+    ])
+  })
+
+  it('treats a whitespace-only required cell as missing', async () => {
+    const t = parseCsv('Name,Email\n"   ",a@b.co')
+    const result = await validateRow(t, 0, mapping, fields)
+    expect(result.errors).toEqual([
+      { row: 0, line: 2, field: 'name', message: 'Full name is required' },
+    ])
+  })
+
+  it('validateRows gives the same result as validateRow on every row', async () => {
+    const table = parseCsv(readFixture('messyContacts'))
+    const { mapping: m } = autoMap(table.headers, fields)
+    const expected = { valid: [] as ValidRow[], errors: [] as CellError[] }
+    for (let row = 0; row < table.rows.length; row++) {
+      const r = await validateRow(table, row, m, fields)
+      if (r.valid) expected.valid.push(r.valid)
+      expected.errors.push(...r.errors)
+    }
+    expect(await validateRows(table, m, fields)).toEqual(expected)
   })
 })
 

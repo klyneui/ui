@@ -40,6 +40,14 @@ left out of `onImport`; the review step offers them as `rejected.csv` to fix and
 `onImport` throws, its message is shown and the wizard stays on the review step, so the visitor
 can try again.
 
+The review step is an editable grid ([`FixErrorsGrid`](/docs/components/fix-errors-grid)): fix
+invalid cells in place, jump between problems with Next error, and remove rows you don't want.
+Counts update live as you edit. While edited rows are being checked, Import and the downloads
+are disabled.
+
+"Check N rows" stays disabled until every required field is mapped to a column; the wizard says
+"Map a column to ... to continue" listing every field still missing.
+
 Files are read in a Web Worker, so files with hundreds of thousands of rows don't freeze the page,
 and a Cancel button stops reading. See [Large files](/docs/large-files).
 

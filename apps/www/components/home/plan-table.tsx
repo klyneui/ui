@@ -33,7 +33,7 @@ const rows: { feature: string; detail?: string; free: Cell; pro: Cell }[] = [
   { feature: 'Import wizard block', free: 'no', pro: 'yes' },
   { feature: 'Excel (.xlsx) files', free: 'no', pro: 'yes' },
   { feature: 'Large files (100k+ rows) without freezing the page', free: 'no', pro: 'yes' },
-  { feature: 'Fix errors in an editable grid', free: 'no', pro: 'soon' },
+  { feature: 'Fix errors in an editable grid', free: 'no', pro: 'yes' },
   { feature: 'Find and merge duplicate rows', free: 'no', pro: 'soon' },
   {
     feature: 'Backend adapters',

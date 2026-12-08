@@ -1,4 +1,17 @@
-import type { CellError, ColumnMapping, ParsedTable, TargetField, ValidationResult } from './types'
+import type {
+  CellError,
+  ColumnMapping,
+  ParsedTable,
+  TargetField,
+  ValidationResult,
+  ValidRow,
+} from './types'
+
+/** Outcome of checking one row: the typed record when it is clean, otherwise its errors. */
+export interface RowResult<T = Record<string, unknown>> {
+  valid?: ValidRow<T>
+  errors: CellError[]
+}
 
 /**
  * Turn mapped rows into objects and validate each cell.
@@ -22,46 +35,60 @@ export async function validateRows<T = Record<string, unknown>>(
       await nextTask()
       sliceStart = now()
     }
-    const source = table.rows[row] ?? []
-    // Fallback only matters for hand-built tables without rowNumbers: assume a header line.
-    const line = table.rowNumbers?.[row] ?? row + 2
-    const record: Record<string, unknown> = {}
-    const rowErrors: CellError[] = []
-
-    for (const field of fields) {
-      const column = mapping[field.key]
-      const raw = column == null ? '' : (source[column] ?? '').trim()
-
-      if (raw === '') {
-        if (field.required) {
-          rowErrors.push({ row, line, field: field.key, message: `${field.label} is required` })
-        }
-        continue
-      }
-
-      if (!field.schema) {
-        record[field.key] = raw
-        continue
-      }
-
-      const result = await field.schema['~standard'].validate(raw)
-      if (result.issues) {
-        rowErrors.push({
-          row,
-          line,
-          field: field.key,
-          message: result.issues[0]?.message ?? 'Invalid value',
-        })
-      } else {
-        record[field.key] = result.value
-      }
-    }
-
-    if (rowErrors.length) errors.push(...rowErrors)
-    else valid.push({ row, line, data: record as T })
+    const result = await validateRow<T>(table, row, mapping, fields)
+    if (result.valid) valid.push(result.valid)
+    errors.push(...result.errors)
   }
 
   return { valid, errors }
+}
+
+/**
+ * Validate a single row (0-based index into `table.rows`). Same rules as `validateRows`; use it
+ * to re-check a row after an edit.
+ */
+export async function validateRow<T = Record<string, unknown>>(
+  table: ParsedTable,
+  row: number,
+  mapping: ColumnMapping,
+  fields: TargetField[],
+): Promise<RowResult<T>> {
+  const source = table.rows[row] ?? []
+  // Fallback only matters for hand-built tables without rowNumbers: assume a header line.
+  const line = table.rowNumbers?.[row] ?? row + 2
+  const record: Record<string, unknown> = {}
+  const errors: CellError[] = []
+
+  for (const field of fields) {
+    const column = mapping[field.key]
+    const raw = column == null ? '' : (source[column] ?? '').trim()
+
+    if (raw === '') {
+      if (field.required) {
+        errors.push({ row, line, field: field.key, message: `${field.label} is required` })
+      }
+      continue
+    }
+
+    if (!field.schema) {
+      record[field.key] = raw
+      continue
+    }
+
+    const result = await field.schema['~standard'].validate(raw)
+    if (result.issues) {
+      errors.push({
+        row,
+        line,
+        field: field.key,
+        message: result.issues[0]?.message ?? 'Invalid value',
+      })
+    } else {
+      record[field.key] = result.value
+    }
+  }
+
+  return errors.length ? { errors } : { valid: { row, line, data: record as T }, errors }
 }
 
 const FRAME_MS = 16

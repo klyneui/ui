@@ -1,0 +1,83 @@
+---
+title: Fix-errors grid (Pro)
+description: An editable, keyboard-driven grid to fix invalid cells before importing.
+---
+
+<Callout title="Pro">
+  `FixErrorsGrid` is part of Klyne UI Pro: set up the Pro namespace with your licence key (see
+  [Pro](/docs/pro)). To try it before buying, pick the `large-200k.csv` sample in the [import wizard
+  demo](/docs/blocks/import-wizard) and fix a cell on the review step: 200,000 rows, generated in
+  your browser.
+</Callout>
+
+```bash
+npx shadcn@latest add @klyneui-pro/fix-errors-grid
+```
+
+Shows every row of a file as a grid, marks invalid cells, and lets the visitor correct them in
+place instead of downloading, fixing and uploading again. Edited rows are checked again as soon
+as the edit is committed. It is virtualised, so files with 200,000 rows scroll smoothly.
+
+## Usage
+
+It is controlled by [`useCsvImport`](/docs/hooks/use-csv-import), which holds the edits:
+
+```tsx
+import { FixErrorsGrid } from '@/components/fix-errors-grid'
+import { useCsvImport } from '@/hooks/use-csv-import'
+
+const importer = useCsvImport(fields)
+
+// after importer.validate() has produced importer.result
+{
+  importer.table && importer.result && (
+    <FixErrorsGrid
+      table={importer.table}
+      fields={fields}
+      mapping={importer.mapping}
+      result={importer.result}
+      edited={importer.edited}
+      removed={importer.removed}
+      onEditCell={importer.editCell}
+      onRemoveRow={importer.removeRow}
+      onRestoreRows={importer.restoreRows}
+    />
+  )
+}
+```
+
+The toolbar has an "All rows" and a "With errors" tab, each with a count, a "Next error" button,
+and, once rows were removed, "N removed · Restore". Rows you fix stay visible in the errors tab
+until you switch tabs, so they don't jump away while you work. Edited cells are marked.
+
+## Keyboard
+
+| Key                        | Action                                                |
+| -------------------------- | ----------------------------------------------------- |
+| Arrow keys                 | Move between cells (not while editing)                |
+| Enter, F2, or start typing | Edit the cell; typing replaces its content            |
+| Enter                      | Save the edit and move down                           |
+| Tab / Shift+Tab            | Save the edit and move right / left                   |
+| Escape                     | Cancel the edit                                       |
+| Clicking elsewhere (blur)  | Save the edit                                         |
+| Next error                 | Jump to the next invalid cell, wrapping around at end |
+
+## Props
+
+| Prop            | Type                                                        |
+| --------------- | ----------------------------------------------------------- |
+| `table`         | `ParsedTable`                                               |
+| `fields`        | `TargetField[]`                                             |
+| `mapping`       | `ColumnMapping`                                             |
+| `result`        | `ValidationResult`                                          |
+| `edited`        | `ReadonlySet<string>` (`"row:column"` keys of edited cells) |
+| `removed`       | `ReadonlySet<number>` (indexes of removed rows)             |
+| `onEditCell`    | `(row: number, column: number, value: string) => void`      |
+| `onRemoveRow`   | `(row: number) => void`                                     |
+| `onRestoreRows` | `() => void`                                                |
+| `readOnly`      | `boolean` (optional): turns off editing, Remove and Restore |
+
+`onEditCell` may return a Promise, so `importer.editCell` from `useCsvImport` can be passed as is.
+Set `readOnly` while the rows are being imported so the table can't change underneath the import.
+
+The [import wizard](/docs/blocks/import-wizard) already uses it on its review step.
