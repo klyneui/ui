@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs'
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -18,6 +19,11 @@ function docsUrls(dir = 'content/docs'): string[] {
       return slug ? `/docs/${slug}` : '/docs'
     })
 }
+
+// Prerendering fetches pages from a temporary server in this same process. While it renders a
+// batch of pages, a new connection can wait longer than Node's 250 ms per-address limit for
+// "localhost"; Node then tries 127.0.0.1, where nothing listens, and the build fails at random.
+setDefaultAutoSelectFamilyAttemptTimeout(10_000)
 
 export default defineConfig({
   server: { port: 3000, strictPort: true },
