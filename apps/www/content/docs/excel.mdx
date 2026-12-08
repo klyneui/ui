@@ -35,7 +35,9 @@ const importer = useCsvImport(fields, { parse: parseSpreadsheetFile })
 <FileDropzone accept={['.csv', '.tsv', '.xlsx']} onFile={importer.loadFile} />
 ```
 
-`<FileDropzone />` only accepts CSV, TSV and text files by default, hence the `accept` list.
+`<FileDropzone />` only accepts CSV, TSV and text files by default, hence the `accept` list. For
+large files, use `parseFileInWorker` instead: same result, parsed in a Web Worker (see
+[Large files](/docs/large-files)).
 
 Without the hook, the parsed table works with everything in the free engine, because it has the
 same shape as a CSV table:

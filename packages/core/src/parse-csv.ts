@@ -8,6 +8,8 @@ export interface ParseCsvOptions {
   hasHeaders?: boolean
   /** Force a delimiter instead of auto-detecting. */
   delimiter?: string
+  /** parseCsvFile: stop with an AbortError instead of parsing once this has aborted. */
+  signal?: AbortSignal
 }
 
 const BOM = '﻿'
@@ -42,7 +44,10 @@ export function parseCsv(text: string, options: ParseCsvOptions = {}): ParsedTab
 
 /** Read a browser File/Blob and parse it. */
 export async function parseCsvFile(file: Blob, options?: ParseCsvOptions): Promise<ParsedTable> {
-  return parseCsv(await file.text(), options)
+  const text = await file.text()
+  // Reading can take a while for a large file: skip the parse if it's no longer wanted.
+  options?.signal?.throwIfAborted()
+  return parseCsv(text, options)
 }
 
 /** Papa's guesser only looks at the first rows, so a 1-row preview parse is enough. */

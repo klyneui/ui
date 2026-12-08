@@ -57,3 +57,40 @@ describe('validateRows (end to end on a messy file)', () => {
     expect(valid[0]?.data).toEqual({ qty: 42 })
   })
 })
+
+describe('validateRows on large files', () => {
+  // A schema that takes ~1 ms per value, like a real one on a slow phone.
+  const slow: TargetField = {
+    key: 'name',
+    label: 'Name',
+    schema: {
+      '~standard': {
+        version: 1,
+        vendor: 'test',
+        validate: (value: unknown) => {
+          const end = performance.now() + 1
+          while (performance.now() < end) {
+            // busy: block the thread like real validation work does
+          }
+          return { value }
+        },
+      },
+    },
+  }
+
+  it('lets the browser run timers (and repaint) while it works', async () => {
+    const table = {
+      headers: ['Name'],
+      rows: Array.from({ length: 100 }, (_, i) => [`Person ${i}`]),
+      rowNumbers: Array.from({ length: 100 }, (_, i) => i + 2),
+      delimiter: ',',
+    }
+    let timerFired = false
+    setTimeout(() => (timerFired = true), 0)
+
+    let firedBeforeEnd = false
+    await validateRows(table, { name: 0 }, [slow]).then(() => (firedBeforeEnd = timerFired))
+
+    expect(firedBeforeEnd).toBe(true)
+  })
+})

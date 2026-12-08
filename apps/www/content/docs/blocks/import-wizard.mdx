@@ -40,14 +40,19 @@ left out of `onImport`; the review step offers them as `rejected.csv` to fix and
 `onImport` throws, its message is shown and the wizard stays on the review step, so the visitor
 can try again.
 
+Files are read in a Web Worker, so files with hundreds of thousands of rows don't freeze the page,
+and a Cancel button stops reading. See [Large files](/docs/large-files).
+
 ## Props
 
-| Prop        | Type                                   | Default           |
-| ----------- | -------------------------------------- | ----------------- |
-| `fields`    | `TargetField[]`                        | required          |
-| `onImport`  | `(rows: T[]) => Promise<void> \| void` | required          |
-| `title`     | `string` (heading of the upload step)  | `'Import a file'` |
-| `maxSize`   | `number` (bytes)                       | 20 MB             |
-| `className` | `string`                               |                   |
+| Prop          | Type                                      | Default           |
+| ------------- | ----------------------------------------- | ----------------- |
+| `fields`      | `TargetField[]`                           | required          |
+| `onImport`    | `(rows: T[]) => Promise<void> \| void`    | required          |
+| `title`       | `string` (heading of the upload step)     | `'Import a file'` |
+| `maxSize`     | `number` (bytes)                          | 100 MB            |
+| `uploadExtra` | `ReactNode` (shown under the upload tabs) |                   |
+| `className`   | `string`                                  |                   |
 
-Excel support comes from [`importer-xlsx`](/docs/excel), which installs with the wizard.
+Excel support and the worker come from [`importer-xlsx`](/docs/excel), which installs with the
+wizard.

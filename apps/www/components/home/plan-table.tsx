@@ -32,7 +32,7 @@ const rows: { feature: string; detail?: string; free: Cell; pro: Cell }[] = [
   { feature: 'Drag-and-drop file dropzone', free: 'yes', pro: 'yes' },
   { feature: 'Import wizard block', free: 'no', pro: 'yes' },
   { feature: 'Excel (.xlsx) files', free: 'no', pro: 'yes' },
-  { feature: 'Large files (100k+ rows) without freezing the page', free: 'no', pro: 'soon' },
+  { feature: 'Large files (100k+ rows) without freezing the page', free: 'no', pro: 'yes' },
   { feature: 'Fix errors in an editable grid', free: 'no', pro: 'soon' },
   { feature: 'Find and merge duplicate rows', free: 'no', pro: 'soon' },
   {

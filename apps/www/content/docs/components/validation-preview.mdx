@@ -25,6 +25,9 @@ cells are red; hovering or focusing one shows its error, so keyboard and screen 
 can read errors too. A filter switches between all rows and rows with errors. The header stays
 visible while the table scrolls.
 
+To keep large files fast, it draws the first 500 rows of the current filter and says how many
+there are ("Showing the first 500 of 120,000 rows."). Every row is still validated and imported.
+
 | Prop      | Type                        |
 | --------- | --------------------------- |
 | `table`   | `ParsedTable`               |

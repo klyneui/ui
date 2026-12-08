@@ -1,7 +1,7 @@
 import { readFixture } from '@klyneui/fixtures'
 import { describe, expect, it } from 'vitest'
 
-import { parseCsv } from '../src'
+import { parseCsv, parseCsvFile } from '../src'
 
 describe('parseCsv', () => {
   it('strips the UTF-8 BOM and handles CRLF', () => {
@@ -86,5 +86,14 @@ describe('parseCsv rowNumbers (1-based line in the original file where each row 
     const t = parseCsv('a|b\n\n1|2', { delimiter: '|' })
     expect(t.rows).toEqual([['1', '2']])
     expect(t.rowNumbers).toEqual([3])
+  })
+})
+
+describe('parseCsvFile with an AbortSignal', () => {
+  it('rejects with an AbortError instead of parsing when the signal has aborted', async () => {
+    const file = new File(['Name\nAda\n'], 'people.csv')
+    await expect(parseCsvFile(file, { signal: AbortSignal.abort() })).rejects.toMatchObject({
+      name: 'AbortError',
+    })
   })
 })

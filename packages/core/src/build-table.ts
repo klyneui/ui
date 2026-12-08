@@ -34,7 +34,9 @@ export function buildTable(
     return { headers: [], rows: [], rowNumbers: [], delimiter }
   }
 
-  const width = Math.max(...kept.map((r) => r.length))
+  // A loop, not Math.max(...): spreading one argument per row overflows V8's stack past ~120k rows.
+  let width = 0
+  for (const record of kept) width = Math.max(width, record.length)
   const headers = hasHeaders
     ? normalizeHeaders(kept[0] ?? [], width)
     : Array.from({ length: width }, (_, i) => `Column ${i + 1}`)

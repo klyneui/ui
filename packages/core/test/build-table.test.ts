@@ -64,4 +64,17 @@ describe('buildTable (shared by every parser: records + source lines → ParsedT
       delimiter: '',
     })
   })
+
+  // Math.max(...rows) passes one argument per row, and V8 (Chrome, Node) has an argument
+  // limit: tables over ~120k rows crashed with "Maximum call stack size exceeded".
+  it('handles 200,000 rows without overflowing the call stack', () => {
+    const records = [['Name', 'Email']]
+    for (let i = 0; i < 200_000; i++) records.push([`Person ${i}`, `p${i}@example.com`])
+    const lines = records.map((_, i) => i + 1)
+
+    const t = buildTable(records, lines, { delimiter: ',' })
+
+    expect(t.rows).toHaveLength(200_000)
+    expect(t.rows.at(-1)).toEqual(['Person 199999', 'p199999@example.com'])
+  })
 })

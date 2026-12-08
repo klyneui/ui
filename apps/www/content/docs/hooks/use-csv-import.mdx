@@ -15,6 +15,7 @@ const importer = useCsvImport(fields)
 // importer.table, importer.mapping, importer.confidence, importer.result
 // importer.setColumn(fieldKey, columnIndex) — changing the mapping clears an old result
 // importer.clearResult() — back from review to mapping; importer.reset() — start over
+// importer.cancel() — stop parsing the current file and go back to idle
 ```
 
 ## Other file formats
@@ -30,3 +31,8 @@ const importer = useCsvImport(fields, { parse: parseSpreadsheetFile })
 
 If `parse` throws, the hook moves to `status: 'error'` and `importer.error` holds the message.
 See [Excel files](/docs/excel) for the Pro parser.
+
+`parse` also receives `{ signal }`, an `AbortSignal` that aborts when the file is no longer
+wanted: another file was loaded, `cancel()` or `reset()` was called, or the component unmounted.
+Stopping work when it fires is optional; a result that arrives too late is ignored. For files
+with hundreds of thousands of rows, see [Large files](/docs/large-files).

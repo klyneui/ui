@@ -1,0 +1,84 @@
+---
+title: Large files (Pro)
+description: Import files with hundreds of thousands of rows without freezing the page.
+---
+
+<Callout title="Pro">
+  `parseFileInWorker` is part of Klyne UI Pro: set up the Pro namespace with your licence key (see
+  [Pro](/docs/pro)). To try it before buying, pick the `large-200k.csv` sample in the [import wizard
+  demo](/docs/blocks/import-wizard): 200,000 rows, generated in your browser.
+</Callout>
+
+```bash
+npx shadcn@latest add @klyneui-pro/importer-xlsx
+```
+
+Parsing a file runs on the page's main thread by default. On a laptop, a CSV with 100,000 rows
+takes about 0.1 s to parse and one with 500,000 rows about 0.4 s; the page can't respond or
+repaint meanwhile, and slower phones take several times longer.
+`parseFileInWorker` parses CSV, TSV and Excel files in a
+[Web Worker](https://developer.mozilla.org/docs/Web/API/Web_Workers_API) instead, so the page
+stays responsive and can show a spinner and a Cancel button.
+
+## Usage
+
+Pass it to [`useCsvImport`](/docs/hooks/use-csv-import) as the `parse` function:
+
+```tsx
+import { FileDropzone } from '@/components/file-dropzone'
+import { useCsvImport } from '@/hooks/use-csv-import'
+import { parseFileInWorker } from '@/lib/importer-xlsx'
+
+const importer = useCsvImport(fields, { parse: parseFileInWorker })
+
+{
+  importer.status === 'parsing' ? (
+    <button onClick={importer.cancel}>Cancel</button>
+  ) : (
+    <FileDropzone
+      accept={['.csv', '.tsv', '.xlsx']}
+      maxSize={100 * 1024 * 1024}
+      onFile={importer.loadFile}
+    />
+  )
+}
+```
+
+Loading another file, `importer.cancel()`, `importer.reset()` and unmounting all stop the
+worker. `<FileDropzone />` rejects files over 20 MB by default, hence `maxSize`.
+
+Without the hook, it takes the same options as
+[`parseSpreadsheetFile`](/docs/excel), plus an `AbortSignal`:
+
+```ts
+import { parseFileInWorker } from '@/lib/importer-xlsx'
+
+const controller = new AbortController()
+const table = await parseFileInWorker(file, { signal: controller.signal })
+// controller.abort() stops the worker; the promise rejects with an AbortError
+```
+
+The result is the same `ParsedTable` as `parseSpreadsheetFile` returns. Each call starts its own
+worker and stops it when done. Where Web Workers aren't available, such as during server
+rendering, it parses on the current thread instead.
+
+## Bundlers
+
+The worker is created with `new Worker(new URL('./spreadsheet.worker.ts', import.meta.url))`,
+the form Vite, webpack 5 (Next.js), Turbopack and Rspack bundle without any configuration. Keep
+`spreadsheet.worker.ts` next to `parse-in-worker.ts` in `lib/importer-xlsx/`.
+
+## The rest of the import
+
+The free engine is built for large files too:
+
+- `validateRows` pauses about once a frame, so the page can repaint while it checks every row.
+- [`<ValidationPreview />`](/docs/components/validation-preview) draws the first 500 rows of the
+  current filter and says how many there are. Every row is still validated and imported.
+
+## Limits
+
+- The whole file and its parsed table are held in memory, which takes several times the file's
+  size. The [import wizard](/docs/blocks/import-wizard) accepts files up to 100 MB by default.
+- Sending the parsed table back to the page takes about 0.35 s for 500,000 rows, during which the
+  page is busy.

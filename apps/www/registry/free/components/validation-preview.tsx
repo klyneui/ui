@@ -18,6 +18,12 @@ interface ValidationPreviewProps {
 
 type Filter = 'all' | 'errors'
 
+/**
+ * Rows drawn at once. A large file has hundreds of thousands: drawing them all would freeze the
+ * page for seconds. Every row is still validated and imported; this only limits the preview.
+ */
+const MAX_ROWS = 500
+
 /** Every row as it will be imported; invalid cells are red, with the error in a tooltip. */
 export function ValidationPreview({ table, fields, mapping, result }: ValidationPreviewProps) {
   const [filter, setFilter] = React.useState<Filter>('all')
@@ -76,7 +82,7 @@ export function ValidationPreview({ table, fields, mapping, result }: Validation
             </TableRow>
           </TableHeader>
           <TableBody>
-            {visible.map((row) => {
+            {visible.slice(0, MAX_ROWS).map((row) => {
               const source = table.rows[row] ?? []
               const invalid = invalidRows.has(row)
               return (
@@ -136,6 +142,11 @@ export function ValidationPreview({ table, fields, mapping, result }: Validation
         </table>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
+      {visible.length > MAX_ROWS && (
+        <p className="text-muted-foreground text-xs">
+          Showing the first {MAX_ROWS.toLocaleString()} of {visible.length.toLocaleString()} rows.
+        </p>
+      )}
     </TooltipProvider>
   )
 }
