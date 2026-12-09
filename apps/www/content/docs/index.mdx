@@ -1,14 +1,75 @@
 ---
 title: Introduction
-description: Spreadsheet import for shadcn apps — components you own.
+description: Production-ready components, blocks and templates for shadcn apps.
 ---
 
-Klyne UI is a collection of production-ready components for the hard parts of data-heavy apps.
-Everything installs with the shadcn CLI and lands in your codebase.
+Klyne UI is a growing library of components, blocks and templates for shadcn apps, built for the
+parts that take weeks to get right: data-heavy screens, real-world files and edge cases your users
+will find on day one.
 
-The first product is the **CSV Importer**: parse → auto-map columns → validate → fix errors.
+Everything installs with the shadcn CLI. The code lands in your project, styled with your theme and
+yours to change. There is no runtime package to update and no service in between.
+
+## Principles
+
+- **You own the code.** Every item is plain React and TypeScript in your repository, built on
+  shadcn/ui and Tailwind CSS.
+- **Built for real data.** Messy files, hundreds of thousands of rows, slow networks and partial
+  failures are handled, not left as an exercise.
+- **Accessible by default.** Keyboard navigation, focus management and labelled controls come with
+  every component.
+- **Headless where it matters.** The logic lives in hooks and framework-free engines, so you can
+  build your own UI on top when the components don't fit.
+
+## Products
+
+### Spreadsheet importer
+
+Let people bring their data into your app: upload a CSV or Excel file, match its columns to your
+fields, validate every row, fix what's wrong and save the result to your database.
 
 <Cards>
-  <Card title="Installation" href="/docs/installation" />
-  <Card title="useCsvImport" href="/docs/hooks/use-csv-import" />
+  <Card
+    title="useCsvImport"
+    href="/docs/hooks/use-csv-import"
+    description="Headless hook for the whole import flow: parse, auto-map, validate, edit."
+  />
+  <Card
+    title="Import wizard (Pro)"
+    href="/docs/blocks/import-wizard"
+    description="Upload, match columns, review and import in one block, with a live demo."
+  />
+  <Card
+    title="Components"
+    href="/docs/components/file-dropzone"
+    description="File dropzone, column mapper, validation preview and the fix-errors grid."
+  />
+  <Card
+    title="Saving rows (Pro)"
+    href="/docs/saving-rows"
+    description="Batches with progress and retry for Server Actions, Prisma, Drizzle and Supabase."
+  />
+</Cards>
+
+More components, blocks and templates for shadcn apps are on the way. They will install the same
+way and follow the same principles.
+
+## Free and Pro
+
+The **free** components are MIT licensed and cover the core of each product: the engine, the hooks
+and the building-block UI.
+
+**[Pro](/docs/pro)** adds complete blocks and the harder features, such as Excel files, large files
+in a Web Worker, the fix-errors grid, duplicate merging and backend adapters. Pro is a one-time
+licence and installs with the same CLI, using your licence key.
+
+## Get started
+
+<Cards>
+  <Card
+    title="Installation"
+    href="/docs/installation"
+    description="Add the Klyne UI registry to your shadcn project."
+  />
+  <Card title="Pro" href="/docs/pro" description="Install Pro items with your licence key." />
 </Cards>
