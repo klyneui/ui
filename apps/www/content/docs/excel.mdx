@@ -132,8 +132,9 @@ skipped.
   calculate formulas, so those cells come out empty until the file is opened and saved in Excel.
 - A merged cell's value is in its top-left cell only; the other cells of the merge are empty.
 - Hidden rows and columns are read like visible ones.
-- Parsing runs on the main thread: about 1 second for 100,000 rows on a laptop, during which
-  the page doesn't respond. Parsing large files in a Web Worker is coming to Pro.
+- `parseXlsx` runs on the main thread: about 1 second for 100,000 rows on a laptop, during which
+  the page doesn't respond. `parseFileInWorker` (used by the import wizard) reads the file in a
+  Web Worker instead; see [Large files](/docs/large-files).
 
 ## Updating from an earlier version
 

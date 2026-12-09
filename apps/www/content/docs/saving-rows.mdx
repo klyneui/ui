@@ -1,0 +1,196 @@
+---
+title: Saving rows (Pro)
+description: Save imported rows to your database in batches, with progress, retry and clear error messages. Server Actions, Prisma, Drizzle and Supabase.
+---
+
+<Callout title="Pro">
+  Backend adapters are part of Klyne UI Pro: set up the Pro namespace with your licence key (see
+  [Pro](/docs/pro)). To see the result screens before buying, pick the `large-200k.csv` sample in
+  the demo below.
+</Callout>
+
+The [import wizard](/docs/blocks/import-wizard) can send rows to your backend in batches instead of
+one big `onImport` call. It shows progress and a Cancel button, then an honest result: how many rows
+were saved, which ones failed and why, with **Retry failed rows** and a `failed.csv` download. You
+write only which table and which columns.
+
+<ProEmbed path="/importer-wizard" title="Saving rows in batches — live Pro preview" />
+
+This also fixes a hard limit: a Next.js Server Action refuses request bodies over 1 MB by default,
+so a large file can't go through one call. Batches stay well under it (at most 1,000 rows and about
+800,000 bytes of JSON each, counted in UTF-8 bytes, so Bengali, Arabic or CJK text counts fully).
+
+## Prisma in a Next.js Server Action
+
+```bash
+npx shadcn@latest add @klyneui-pro/import-batch @klyneui-pro/import-batch-prisma
+```
+
+Each helper installs on its own. They don't import Prisma, Drizzle or Supabase, so there is no
+extra dependency and no tie to a library version.
+
+```ts
+// app/contacts/actions.ts
+'use server'
+
+import { batchAction } from '@/lib/import-batch'
+import { prismaBatch } from '@/lib/import-batch/prisma'
+import { prisma } from '@/lib/prisma'
+import { requireUser } from '@/lib/auth'
+
+type ContactRow = { name: string; email: string; phone?: string }
+
+export const saveContacts = batchAction(async (rows: ContactRow[]) => {
+  // A Server Action is a public endpoint: check the session first.
+  const user = await requireUser()
+  return prismaBatch(prisma.contact, {
+    skipDuplicates: true,
+    map: (row: ContactRow) => ({ ...row, ownerId: user.id }),
+  })(rows)
+})
+```
+
+Then pass the action to the wizard:
+
+```tsx
+import { ImportWizard } from '@/components/import-wizard'
+import { saveContacts } from './actions'
+
+export function ImportContacts() {
+  return <ImportWizard fields={fields} onImportBatch={saveContacts} />
+}
+```
+
+`batchAction` catches errors and returns them as a value. In production, Next.js redacts the message
+of an error thrown from a Server Action, so the wizard couldn't tell the person what went wrong.
+Known database errors become messages such as "A row with this email already exists". Anything
+unknown is logged with `console.error` on the server and shown as "The rows could not be saved."
+Table names, SQL and stack traces are not sent to the browser. (The Supabase helper, when run in the
+browser, logs only the error's `code` and `message` to the person's own console.)
+
+Field keys are used as column names. Pass `map(row)` when your columns are named differently or you
+need extra values, like `ownerId` above.
+
+## Drizzle
+
+```bash
+npx shadcn@latest add @klyneui-pro/import-batch @klyneui-pro/import-batch-drizzle
+```
+
+```ts
+// app/contacts/actions.ts
+'use server'
+
+import { batchAction } from '@/lib/import-batch'
+import { drizzleBatch } from '@/lib/import-batch/drizzle'
+import { db } from '@/db'
+import { contacts } from '@/db/schema'
+import { requireUser } from '@/lib/auth'
+
+type ContactRow = { name: string; email: string }
+
+export const saveContacts = batchAction(async (rows: ContactRow[]) => {
+  await requireUser()
+  return drizzleBatch(db, contacts, { skipDuplicates: true })(rows)
+})
+```
+
+`drizzleBatch` runs `insert(...).values(...)` inside one transaction, so a batch is saved whole or
+not at all. It splits large batches so rows times columns stays under Postgres's limit of 65,535
+parameters per statement. Postgres only.
+
+## Supabase
+
+```bash
+npx shadcn@latest add @klyneui-pro/import-batch @klyneui-pro/import-batch-supabase
+```
+
+On the server, wrap it like the others:
+
+```ts
+// app/contacts/actions.ts
+'use server'
+
+import { batchAction } from '@/lib/import-batch'
+import { supabaseBatch } from '@/lib/import-batch/supabase'
+import { createClient } from '@/lib/supabase/server'
+
+export const saveContacts = batchAction(async (rows: { name: string; email: string }[]) => {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  if (!data.user) return { ok: false, error: 'Sign in to import.' }
+  return supabaseBatch(supabase.from('contacts'), { onConflict: 'email' })(rows)
+})
+```
+
+In the browser, if your tables use row-level security, call it directly. No Server Action is
+involved and `supabaseBatch` never throws:
+
+```tsx
+import { ImportWizard } from '@/components/import-wizard'
+import { supabaseBatch } from '@/lib/import-batch/supabase'
+import { supabase } from '@/lib/supabase'
+
+const saveContacts = supabaseBatch(supabase.from('contacts'), { onConflict: 'email' })
+
+export function ImportContacts() {
+  return <ImportWizard fields={fields} onImportBatch={saveContacts} />
+}
+```
+
+Row-level security does the access check there, so make sure your policies allow the insert.
+
+## Write your own
+
+`onImportBatch` takes any function with this shape:
+
+```ts
+type BatchOutcome = { ok: true; saved?: number } | { ok: false; error: string; retryable?: boolean }
+type ImportBatch<T> = (rows: T[]) => Promise<BatchOutcome | void>
+```
+
+- A batch is saved whole or fails whole, with one message.
+- Returning nothing means success. A throw is treated like a network failure: the wizard retries
+  the batch (after 1 s, then 3 s), then fails the whole batch with the thrown message, without
+  splitting it. For data errors, return `{ ok: false, error }` instead of throwing, so the wizard
+  can narrow the batch down to the bad rows and won't retry.
+- The `error` message, whether you return it or throw it, is shown on screen as written. Don't pass
+  raw database errors through; write a message a person can act on.
+- `retryable: true` marks failures where sending the same rows again may work (network, timeout,
+  connection). The wizard retries those up to two more times by itself. Leave it out for failures
+  caused by the data.
+- `saved` is how many rows were really written. When it is lower than the batch size, the wizard
+  says "N rows already existed and were skipped". Without it, the whole batch counts as saved.
+
+```ts
+import type { ImportBatch } from '@/lib/importer-xlsx'
+
+const saveToApi: ImportBatch<{ name: string; email: string }> = async (rows) => {
+  const res = await fetch('/api/contacts', { method: 'POST', body: JSON.stringify(rows) })
+  if (res.ok) return { ok: true }
+  return { ok: false, error: 'The server rejected these rows.', retryable: res.status >= 500 }
+}
+```
+
+When a batch fails with a data error that isn't retryable, the wizard splits it in half and sends
+each half again, down to single rows, so one bad row costs one row and not a thousand. Each batch
+gets up to 64 extra requests for this (`splitBudget`), and a whole import up to 2,000
+(`maxSplitSends`). Past either limit, the rows still unchecked are reported failed whole, with the
+message "Not checked row by row. This batch failed: ...".
+
+## Things to know
+
+- **Batches that were saved stay saved.** There is no transaction across batches. If a later batch
+  fails or the person presses Cancel, earlier rows are already in your database. The result screen
+  says exactly how many were saved, and **Import the rest** sends only what wasn't sent.
+- **A Server Action needs its own session check.** It can be called by anyone who finds it. Check
+  the user inside the action, before saving, as the examples do.
+- **Skipping existing rows.** `skipDuplicates` (Prisma, Drizzle) and `onConflict` (Supabase) skip
+  rows that conflict with an existing unique value instead of failing them. Skipped rows are counted
+  but not listed; databases don't say which ones they skipped.
+- **Prisma `skipDuplicates` isn't supported on every database.** Prisma's docs list MongoDB,
+  SQL Server and (in some versions) SQLite as unsupported. Leave it out there and
+  rows that conflict fail with a message instead.
+- **Rows are locked once sending starts.** After the first batch the grid is read-only and there is
+  no Back to review, so saved rows are never sent twice.
+- With `duplicates` and `blockDuplicates`, the duplicates check runs before the first batch.

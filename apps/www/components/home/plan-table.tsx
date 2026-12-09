@@ -39,7 +39,7 @@ const rows: { feature: string; detail?: string; free: Cell; pro: Cell }[] = [
     feature: 'Backend adapters',
     detail: 'Server Actions, Supabase, Prisma, Drizzle',
     free: 'no',
-    pro: 'soon',
+    pro: 'yes',
   },
 ]
 
