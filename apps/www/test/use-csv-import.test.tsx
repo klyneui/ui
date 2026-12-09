@@ -465,6 +465,19 @@ describe('useCsvImport', () => {
       expect(result.current.result?.errors.map((e) => e.row)).toEqual([1])
     })
 
+    it('restores only the listed rows', async () => {
+      const { result } = await loaded()
+
+      act(() => result.current.removeRow(0))
+      act(() => result.current.removeRow(1))
+      expect(result.current.removed).toEqual(new Set([0, 1]))
+
+      await act(async () => result.current.restoreRows([1]))
+      expect(result.current.removed).toEqual(new Set([0]))
+      expect(result.current.result?.errors.map((e) => e.row)).toEqual([1])
+      expect(result.current.result?.valid).toEqual([])
+    })
+
     it('does not edit a removed row', async () => {
       const { result } = await loaded()
       act(() => result.current.removeRow(1))

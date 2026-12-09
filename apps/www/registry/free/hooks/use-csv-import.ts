@@ -245,14 +245,25 @@ export function useCsvImport<T = Record<string, unknown>>(
     [commitRemoved, commitResult],
   )
 
-  /** Bring every removed row back and check them again. */
-  const restoreRows = React.useCallback(() => {
-    const rows = [...removedRef.current]
-    if (rows.length === 0 || validatingEpoch.current === checkEpoch.current) return
-    commitRemoved(new Set())
-    if (!resultRef.current) return
-    for (const row of rows) void checkRow(row)
-  }, [commitRemoved, checkRow])
+  /**
+   * Bring removed rows back and check them again. With no argument every removed row comes back;
+   * with `rows`, only those indexes come back and the others stay removed. Rows that are not
+   * removed are ignored.
+   */
+  const restoreRows = React.useCallback(
+    (rows?: number[]) => {
+      const removed = removedRef.current
+      // Anything that is not an array (e.g. a click event passed straight from onClick) means "all".
+      const targets = Array.isArray(rows) ? rows.filter((row) => removed.has(row)) : [...removed]
+      if (targets.length === 0 || validatingEpoch.current === checkEpoch.current) return
+      const next = new Set(removed)
+      for (const row of targets) next.delete(row)
+      commitRemoved(next)
+      if (!resultRef.current) return
+      for (const row of targets) void checkRow(row)
+    },
+    [commitRemoved, checkRow],
+  )
 
   const reset = React.useCallback(() => {
     abortParse()

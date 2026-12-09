@@ -53,14 +53,19 @@ and a Cancel button stops reading. See [Large files](/docs/large-files).
 
 ## Props
 
-| Prop          | Type                                      | Default           |
-| ------------- | ----------------------------------------- | ----------------- |
-| `fields`      | `TargetField[]`                           | required          |
-| `onImport`    | `(rows: T[]) => Promise<void> \| void`    | required          |
-| `title`       | `string` (heading of the upload step)     | `'Import a file'` |
-| `maxSize`     | `number` (bytes)                          | 100 MB            |
-| `uploadExtra` | `ReactNode` (shown under the upload tabs) |                   |
-| `className`   | `string`                                  |                   |
+| Prop              | Type                                                           | Default           |
+| ----------------- | -------------------------------------------------------------- | ----------------- |
+| `fields`          | `TargetField[]`                                                | required          |
+| `onImport`        | `(rows: T[]) => Promise<void> \| void`                         | required          |
+| `title`           | `string` (heading of the upload step)                          | `'Import a file'` |
+| `maxSize`         | `number` (bytes)                                               | 100 MB            |
+| `uploadExtra`     | `ReactNode` (shown under the upload tabs)                      |                   |
+| `duplicates`      | `DuplicateKey[]` (fields that identify a record)               | off               |
+| `blockDuplicates` | `boolean` (disable Import until duplicate groups are resolved) | `false`           |
+| `className`       | `string`                                                       |                   |
+
+With `duplicates`, the review step also finds rows that are the same record and offers to merge
+them. See [Duplicates](/docs/duplicates).
 
 Excel support and the worker come from [`importer-xlsx`](/docs/excel), which installs with the
 wizard.

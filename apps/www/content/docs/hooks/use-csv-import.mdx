@@ -34,6 +34,9 @@ importer.removed // ReadonlySet<number> of removed row indexes
 importer.checking // true while edited or restored rows are being checked
 ```
 
+`restoreRows(rows?)` takes an optional array of row indexes; when you pass one, only those removed rows come back and the rest stay removed.
+In an event handler, call `() => importer.restoreRows()` rather than passing `importer.restoreRows`
+directly: the optional parameter is typed `number[]`, so a click event wouldn't fit.
 `editCell` checks only that row again and updates `importer.result`. It does nothing until the
 rows were validated, for a removed row, or while a full `validate()` is running. `validate()`
 skips removed rows. Loading another file or calling `reset()` forgets all edits and removals.

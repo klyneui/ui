@@ -64,18 +64,20 @@ until you switch tabs, so they don't jump away while you work. Edited cells are 
 
 ## Props
 
-| Prop            | Type                                                        |
-| --------------- | ----------------------------------------------------------- |
-| `table`         | `ParsedTable`                                               |
-| `fields`        | `TargetField[]`                                             |
-| `mapping`       | `ColumnMapping`                                             |
-| `result`        | `ValidationResult`                                          |
-| `edited`        | `ReadonlySet<string>` (`"row:column"` keys of edited cells) |
-| `removed`       | `ReadonlySet<number>` (indexes of removed rows)             |
-| `onEditCell`    | `(row: number, column: number, value: string) => void`      |
-| `onRemoveRow`   | `(row: number) => void`                                     |
-| `onRestoreRows` | `() => void`                                                |
-| `readOnly`      | `boolean` (optional): turns off editing, Remove and Restore |
+| Prop            | Type                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `table`         | `ParsedTable`                                                                                                               |
+| `fields`        | `TargetField[]`                                                                                                             |
+| `mapping`       | `ColumnMapping`                                                                                                             |
+| `result`        | `ValidationResult`                                                                                                          |
+| `edited`        | `ReadonlySet<string>` (`"row:column"` keys of edited cells)                                                                 |
+| `removed`       | `ReadonlySet<number>` (indexes of removed rows)                                                                             |
+| `onEditCell`    | `(row: number, column: number, value: string) => void`                                                                      |
+| `onRemoveRow`   | `(row: number) => void`                                                                                                     |
+| `onRestoreRows` | `() => void`                                                                                                                |
+| `readOnly`      | `boolean` (optional): turns off editing, Remove and Restore                                                                 |
+| `extraTab`      | `{ value: string; label: string; content: ReactNode }` (optional): a third tab; while selected, `content` replaces the rows |
+| `onTabChange`   | `(value: string) => void` (optional): called with `"all"`, `"errors"` or the extra tab's value                              |
 
 `onEditCell` may return a Promise, so `importer.editCell` from `useCsvImport` can be passed as is.
 Set `readOnly` while the rows are being imported so the table can't change underneath the import.

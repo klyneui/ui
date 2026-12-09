@@ -34,7 +34,7 @@ const rows: { feature: string; detail?: string; free: Cell; pro: Cell }[] = [
   { feature: 'Excel (.xlsx) files', free: 'no', pro: 'yes' },
   { feature: 'Large files (100k+ rows) without freezing the page', free: 'no', pro: 'yes' },
   { feature: 'Fix errors in an editable grid', free: 'no', pro: 'yes' },
-  { feature: 'Find and merge duplicate rows', free: 'no', pro: 'soon' },
+  { feature: 'Find and merge duplicate rows', free: 'no', pro: 'yes' },
   {
     feature: 'Backend adapters',
     detail: 'Server Actions, Supabase, Prisma, Drizzle',

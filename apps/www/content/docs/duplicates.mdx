@@ -1,0 +1,106 @@
+---
+title: Duplicates (Pro)
+description: Find rows that are the same record and merge or drop them before importing.
+---
+
+<Callout title="Pro">
+  Duplicate detection is part of Klyne UI Pro: set up the Pro namespace with your licence key (see
+  [Pro](/docs/pro)). To try it before buying, pick the `messy-crm-export.csv` sample in the [import
+  wizard demo](/docs/blocks/import-wizard) and open the Duplicates tab on the review step.
+</Callout>
+
+```bash
+npx shadcn@latest add @klyneui-pro/import-wizard
+```
+
+This also installs the duplicate panel and the `useDuplicates` hook. If you already have the wizard,
+add it again with `--overwrite` to get them.
+
+A contact list often has the same person twice. The [import wizard](/docs/blocks/import-wizard)
+finds those rows inside the uploaded file, shows them as groups on the review step, and lets the
+visitor resolve each group before anything reaches your app.
+
+## Turn it on
+
+Tell the wizard which fields identify a record:
+
+```tsx
+import { ImportWizard } from '@/components/import-wizard'
+
+export function ImportContacts() {
+  return (
+    <ImportWizard
+      fields={fields}
+      onImport={save}
+      duplicates={['email', ['firstName', 'lastName'], { fields: ['phone'], match: 'digits' }]}
+    />
+  )
+}
+```
+
+Each entry of `duplicates` is a key:
+
+- a string is one field, such as `'email'`;
+- an array is several fields that must all match together;
+- `{ fields, match }` sets how values are compared: `'text'` (the default) or `'digits'`.
+
+Without `duplicates`, or with an empty list, nothing is checked and there is no Duplicates tab.
+A key is skipped when its fields aren't all mapped to a column.
+
+## What counts as a duplicate
+
+Two rows are duplicates when they have the same value for a key after tidying:
+
+- `text` trims the value, collapses runs of spaces into one and lowercases it, so
+  `Ada  Lovelace` and `ada lovelace` match.
+- `digits` keeps only the characters 0 to 9, so `+44 20 7946 0000` and `442079460000` match.
+
+A key with an empty part never matches: two rows without an email are not duplicates of each other.
+When a key has several fields, every one of them must match.
+
+A row can match through different keys: the same email as one row and the same name as another.
+All of them end up in one group, so a row is never in two groups. Removed rows are ignored.
+Matching is exact, not fuzzy; near-misses such as typos can be fixed in the grid.
+
+## Resolving a group
+
+The review step gets a third tab, "Duplicates (N groups)". Each group shows its rows and three
+actions:
+
+- **Merge** keeps the first row of the group and fills each field with the first non-empty value
+  in the group. Where rows disagree, the merged preview has a picker to choose which value to
+  keep. The other rows are removed.
+- **Keep first** keeps the first row and removes the others.
+- **Keep all** dismisses the group and changes nothing.
+
+Resolved groups move to a list below, each with an Undo button that puts the rows and values
+back. Merging and removing use the same edits and removals as the
+[fix-errors grid](/docs/components/fix-errors-grid), so counts, `onImport`, `clean.csv` and
+`rejected.csv` all reflect them, and the merged row is checked again.
+
+Nothing happens on its own. By default duplicates are a warning: the review summary says
+"2 groups of possible duplicates" and Import still works.
+
+## Block the import
+
+Set `blockDuplicates` to require every group to be resolved first:
+
+```tsx
+<ImportWizard fields={fields} onImport={save} duplicates={['email']} blockDuplicates />
+```
+
+Import is then disabled with "Resolve 2 groups of duplicates to import". "Keep all" counts as
+resolved.
+
+## Props
+
+These are added to the [import wizard](/docs/blocks/import-wizard):
+
+| Prop              | Type             | Default |
+| ----------------- | ---------------- | ------- |
+| `duplicates`      | `DuplicateKey[]` | off     |
+| `blockDuplicates` | `boolean`        | `false` |
+
+```ts
+type DuplicateKey = string | string[] | { fields: string[]; match?: 'text' | 'digits' }
+```
