@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
-/* Klyne colours and tokens (shared with the private preview app). After Fumadocs so they win. */
+/* Verde colours and tokens (shared with the private preview app). After Fumadocs so they win. */
 @import './theme.css';
 
 /* Scan registry source so demo components get their Tailwind classes */

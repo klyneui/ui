@@ -4,13 +4,13 @@ description: Read .xlsx workbooks into the same table as CSV files, with parseXl
 ---
 
 <Callout title="Pro">
-  `parseXlsx` is part of Klyne UI Pro: set up the Pro namespace with your licence key (see
+  `parseXlsx` is part of Verde UI Pro: set up the Pro namespace with your licence key (see
   [Pro](/docs/pro)). To try it before buying, drop a workbook into the [import wizard
   demo](/docs/blocks/import-wizard).
 </Callout>
 
 ```bash
-npx shadcn@latest add @klyneui-pro/importer-xlsx
+npx shadcn@latest add @verdeui-pro/importer-xlsx
 ```
 
 This installs `lib/importer-xlsx/` and the [`fflate`](https://github.com/101arrowz/fflate) package
@@ -143,5 +143,5 @@ the engine (`lib/importer/`) and the `parse` option of `useCsvImport`. If you in
 before, let the CLI overwrite them when it asks, or add them again:
 
 ```bash
-npx shadcn@latest add @klyneui/importer-core @klyneui/use-csv-import --overwrite
+npx shadcn@latest add @verdeui/importer-core @verdeui/use-csv-import --overwrite
 ```

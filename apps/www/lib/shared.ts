@@ -1,6 +1,6 @@
 import { createGetUrl } from 'fumadocs-core/source'
 
-export const appName = 'Klyne UI'
+export const appName = 'Verde UI'
 
 // Public site URL, used for social preview images and canonical links.
 // TODO: set VITE_SITE_URL (or change the fallback) once the domain is live.
@@ -15,7 +15,7 @@ export const docsImageRoute = '/og/docs'
 
 // fill this with your actual GitHub info, for example:
 export const gitConfig = {
-  user: 'klyneui', // GitHub organisation
+  user: 'verdeui', // GitHub organisation
   repo: 'ui', // the PUBLIC mirror
   branch: 'main',
 }

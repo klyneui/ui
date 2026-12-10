@@ -3,7 +3,7 @@ import Link from 'fumadocs-core/link'
 import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 
-const INSTALL = 'npx shadcn@latest add @klyneui/column-mapper'
+const INSTALL = 'npx shadcn@latest add @verdeui/column-mapper'
 const COLUMNS = 'ABCDEFGHIJKLMNOP'.split('')
 const ROWS = Array.from({ length: 18 }, (_, i) => i + 1)
 

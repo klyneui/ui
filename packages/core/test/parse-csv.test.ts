@@ -1,4 +1,4 @@
-import { readFixture } from '@klyneui/fixtures'
+import { readFixture } from '@verdeui/fixtures'
 import { describe, expect, it } from 'vitest'
 
 import { parseCsv, parseCsvFile } from '../src'

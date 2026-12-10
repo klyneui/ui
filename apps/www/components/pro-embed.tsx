@@ -30,7 +30,7 @@ export function ProEmbed({
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== frameRef.current?.contentWindow) return
       const data = event.data as { type?: unknown; height?: unknown } | null
-      if (data?.type !== 'klyneui:preview-height' || typeof data.height !== 'number') return
+      if (data?.type !== 'verdeui:preview-height' || typeof data.height !== 'number') return
       if (Number.isFinite(data.height) && data.height > 0) setContentHeight(Math.ceil(data.height))
     }
     window.addEventListener('message', onMessage)

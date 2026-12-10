@@ -1,8 +1,8 @@
-/* Klyne UI design tokens, shared by the docs site and the private preview app: change colours here. */
+/* Verde UI design tokens, shared by the docs site and the private preview app: change colours here. */
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Klyne "ledger" palette. One set of tokens drives the shadcn components (registry + demo)
+ * Verde "ledger" palette. One set of tokens drives the shadcn components (registry + demo)
  * and Fumadocs (--color-fd-*), so the docs and the landing page read as one product.
  *   paper   #fbfcfb   ink     #15201b   gridline #e1e7e3
  *   ledger  #1d6b4f   (brand, and "valid")      brick #c2362b (errors)

@@ -1,4 +1,4 @@
-import config from '@klyneui/config/eslint'
+import config from '@verdeui/config/eslint'
 
 export default [
   ...config,
@@ -26,8 +26,8 @@ export default [
               group: [
                 '**/registry/pro/**',
                 '@/registry/pro/**',
-                '@klyneui/core-pro',
-                '@klyneui/core-pro/*',
+                '@verdeui/core-pro',
+                '@verdeui/core-pro/*',
               ],
               message: 'Public code must not import Pro code (it is mirrored to a public repo).',
             },

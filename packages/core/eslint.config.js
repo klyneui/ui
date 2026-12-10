@@ -1,1 +1,1 @@
-export { default } from '@klyneui/config/eslint'
+export { default } from '@verdeui/config/eslint'

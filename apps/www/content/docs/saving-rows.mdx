@@ -4,7 +4,7 @@ description: Save imported rows to your database in batches, with progress, retr
 ---
 
 <Callout title="Pro">
-  Backend adapters are part of Klyne UI Pro: set up the Pro namespace with your licence key (see
+  Backend adapters are part of Verde UI Pro: set up the Pro namespace with your licence key (see
   [Pro](/docs/pro)). To see the result screens before buying, pick the `large-200k.csv` sample in
   the demo below.
 </Callout>
@@ -23,7 +23,7 @@ so a large file can't go through one call. Batches stay well under it (at most 1
 ## Prisma in a Next.js Server Action
 
 ```bash
-npx shadcn@latest add @klyneui-pro/import-batch @klyneui-pro/import-batch-prisma
+npx shadcn@latest add @verdeui-pro/import-batch @verdeui-pro/import-batch-prisma
 ```
 
 Each helper installs on its own. They don't import Prisma, Drizzle or Supabase, so there is no
@@ -74,7 +74,7 @@ need extra values, like `ownerId` above.
 ## Drizzle
 
 ```bash
-npx shadcn@latest add @klyneui-pro/import-batch @klyneui-pro/import-batch-drizzle
+npx shadcn@latest add @verdeui-pro/import-batch @verdeui-pro/import-batch-drizzle
 ```
 
 ```ts
@@ -102,7 +102,7 @@ parameters per statement. Postgres only.
 ## Supabase
 
 ```bash
-npx shadcn@latest add @klyneui-pro/import-batch @klyneui-pro/import-batch-supabase
+npx shadcn@latest add @verdeui-pro/import-batch @verdeui-pro/import-batch-supabase
 ```
 
 On the server, wrap it like the others:

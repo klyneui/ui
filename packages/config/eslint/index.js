@@ -19,9 +19,9 @@ export const noProImports = {
           {
             group: [
               '**/pro/**',
-              '@klyneui/registry/pro*',
-              '@klyneui/core-pro',
-              '@klyneui/core-pro/*',
+              '@verdeui/registry/pro*',
+              '@verdeui/core-pro',
+              '@verdeui/core-pro/*',
             ],
             message: 'Free code must not import Pro code (it is mirrored to a public repo).',
           },

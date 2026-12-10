@@ -1,6 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "klyneui",
+  "name": "verdeui",
   "homepage": "https://example.com",
   "items": [
     {
@@ -58,7 +58,7 @@
       "type": "registry:hook",
       "title": "useCsvImport",
       "description": "Headless hook: file → parse → auto-map → validate.",
-      "registryDependencies": ["@klyneui/importer-core"],
+      "registryDependencies": ["@verdeui/importer-core"],
       "files": [
         {
           "path": "registry/free/hooks/use-csv-import.ts",
@@ -71,7 +71,7 @@
       "type": "registry:component",
       "title": "Column mapper",
       "description": "Table UI to confirm or fix which file column feeds each field.",
-      "registryDependencies": ["table", "badge", "select", "@klyneui/importer-core"],
+      "registryDependencies": ["table", "badge", "select", "@verdeui/importer-core"],
       "files": [
         {
           "path": "registry/free/components/column-mapper.tsx",
@@ -127,7 +127,7 @@
       "type": "registry:component",
       "title": "JSON viewer",
       "description": "Collapsible, searchable JSON tree with counts, keyboard navigation, and copy value or path on every row.",
-      "registryDependencies": ["button", "input", "@klyneui/copy-button"],
+      "registryDependencies": ["button", "input", "@verdeui/copy-button"],
       "dependencies": ["cn", "lucide-react"],
       "files": [
         {
@@ -158,7 +158,7 @@
       "type": "registry:component",
       "title": "Upload queue",
       "description": "Several files at once with per-file progress, retry, cancel and remove. A headless hook plus a multi-file dropzone view.",
-      "registryDependencies": ["progress", "button", "@klyneui/file-dropzone"],
+      "registryDependencies": ["progress", "button", "@verdeui/file-dropzone"],
       "dependencies": ["cn", "lucide-react"],
       "files": [
         {
@@ -230,7 +230,7 @@
       "type": "registry:component",
       "title": "Key-value list",
       "description": "Label and value pairs with optional copy buttons, side by side or stacked.",
-      "registryDependencies": ["@klyneui/copy-button"],
+      "registryDependencies": ["@verdeui/copy-button"],
       "dependencies": ["cn"],
       "files": [
         {
@@ -271,7 +271,7 @@
       "type": "registry:component",
       "title": "Validation preview",
       "description": "Every row as it will be imported, with invalid cells marked and their errors in tooltips. Filter to rows with errors.",
-      "registryDependencies": ["table", "tabs", "tooltip", "scroll-area", "@klyneui/importer-core"],
+      "registryDependencies": ["table", "tabs", "tooltip", "scroll-area", "@verdeui/importer-core"],
       "dependencies": ["lucide-react"],
       "files": [
         {

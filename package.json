@@ -1,5 +1,5 @@
 {
-  "name": "klyneui",
+  "name": "verdeui",
   "private": true,
   "scripts": {
     "dev": "turbo run dev",

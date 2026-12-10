@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Static site: no Worker code runs. Cloudflare serves the files in dist/client/ directly
   // (free and unlimited on every plan).
-  "name": "klyneui-www",
+  "name": "verdeui-www",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist/client",
