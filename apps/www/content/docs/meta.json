@@ -13,6 +13,7 @@
     "components/validation-preview",
     "components/fix-errors-grid",
     "---General components---",
+    "components/column-picker",
     "components/copy-button",
     "components/error-cell",
     "components/expandable-text",

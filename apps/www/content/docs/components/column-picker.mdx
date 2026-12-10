@@ -1,0 +1,103 @@
+---
+title: Column picker
+description: Choose and reorder columns by drag, keyboard or buttons, inline or in a popover.
+---
+
+<ComponentPreview name="column-picker-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/column-picker
+```
+
+```tsx
+import * as React from 'react'
+
+import { ColumnPicker, type ColumnState } from '@/components/column-picker'
+
+const columns = [
+  { id: 'name', label: 'Name', required: true },
+  { id: 'email', label: 'Email' },
+  { id: 'phone', label: 'Phone' },
+]
+
+export function ExportColumns() {
+  const [value, setValue] = React.useState<ColumnState[]>([])
+  return <ColumnPicker columns={columns} value={value} onChange={setValue} />
+}
+```
+
+`value` lists every column in display order with its visibility. You can start from `[]`: missing
+columns are added at the end as visible, duplicate and unknown ids are dropped (a repeated id in `columns` keeps its first entry), and required columns
+are always visible. `normalizeColumns(columns, value)` returns that cleaned state if you need it
+outside the component.
+
+## In a popover
+
+`ColumnPickerPopover` puts the same list behind a **Columns 4/12** button, for table toolbars.
+
+<ComponentPreview name="column-picker-popover-demo" />
+
+## With TanStack Table
+
+Derive the table's column order and visibility from `value`, so the table matches the picker from
+the first render. Columns the picker doesn't list, such as a row-select or actions column, keep
+their place when you add them to `columnOrder` yourself.
+
+```tsx
+import * as React from 'react'
+import { getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
+
+import {
+  ColumnPickerPopover,
+  normalizeColumns,
+  type ColumnOption,
+  type ColumnState,
+} from '@/components/column-picker'
+
+export function useColumnPicker<T>(
+  data: T[],
+  tableColumns: ColumnDef<T>[],
+  options: ColumnOption[],
+) {
+  const [value, setValue] = React.useState<ColumnState[]>(() => normalizeColumns(options, []))
+  const table = useReactTable({
+    data,
+    columns: tableColumns,
+    getCoreRowModel: getCoreRowModel(),
+    state: {
+      columnOrder: ['select', ...value.map((c) => c.id), 'actions'],
+      columnVisibility: Object.fromEntries(value.map((c) => [c.id, c.visible])),
+    },
+  })
+  const picker = <ColumnPickerPopover columns={options} value={value} onChange={setValue} />
+  return { table, picker }
+}
+```
+
+## Props
+
+| Prop           | Type                            | Default              |
+| -------------- | ------------------------------- | -------------------- |
+| `columns`      | `ColumnOption[]`                | required             |
+| `value`        | `ColumnState[]`                 | required             |
+| `onChange`     | `(next: ColumnState[]) => void` | required             |
+| `defaultValue` | `ColumnState[]`                 | shows Reset when set |
+| `reorderable`  | `boolean`                       | `true`               |
+| `searchable`   | `boolean`                       | on above 8 columns   |
+| `minVisible`   | `number`                        | `1`                  |
+| `label`        | `string`                        | `'Columns'`          |
+| `className`    | `string`                        |                      |
+
+`ColumnOption` is `{ id, label, description?, required? }` and `ColumnState` is `{ id, visible }`.
+`ColumnPickerPopover` takes the same props plus `triggerLabel` (default `'Columns'`) and `align`
+(`'start' | 'center' | 'end'`, default `'end'`); its `className` styles the trigger button.
+
+Select all and Clear act on the columns that match the search. Clear keeps required columns and
+never goes below `minVisible`; unchecking the last allowed column shows a message instead.
+
+## Accessibility
+
+Each column is a real checkbox with a label; descriptions are linked with `aria-describedby`.
+Reorder with the up and down buttons, with Alt+↑ and Alt+↓ (Option on macOS) on any focused row, or by dragging the
+handle. Each move is announced, for example "Email moved to position 3 of 12". Reordering is off
+while a search is active, because positions in a filtered list would be misleading.

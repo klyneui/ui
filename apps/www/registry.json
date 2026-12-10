@@ -254,6 +254,20 @@
       ]
     },
     {
+      "name": "column-picker",
+      "type": "registry:component",
+      "title": "Column picker",
+      "description": "Choose and reorder columns by drag, keyboard or buttons, inline or in a popover.",
+      "registryDependencies": ["checkbox", "popover", "button", "input"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/column-picker.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "file-dropzone",
       "type": "registry:component",
       "title": "File dropzone",
