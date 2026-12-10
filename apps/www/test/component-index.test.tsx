@@ -14,11 +14,11 @@ const tree: PageTree.Root = {
   name: 'Docs',
   children: [
     page('Introduction', '/docs'),
-    page('Components', '/docs/components'),
-    { type: 'separator', name: 'Importer components' },
+    page('All components', '/docs/components'),
+    { type: 'separator', name: 'CSV Importer' },
     page('Column mapper', '/docs/components/column-mapper'),
     page('Fix-errors grid (Pro)', '/docs/components/fix-errors-grid'),
-    { type: 'separator', name: 'General components' },
+    { type: 'separator', name: 'Components' },
     page('Copy button', '/docs/components/copy-button'),
     page('JSON viewer', '/docs/components/json-viewer'),
     { type: 'separator', name: 'Blocks (Pro)' },
@@ -43,7 +43,7 @@ function renderIndex() {
 describe('ComponentIndex', () => {
   it('groups component pages under their sidebar sections', () => {
     renderIndex()
-    const general = screen.getByRole('region', { name: 'General components' })
+    const general = screen.getByRole('region', { name: 'Components' })
     expect(
       within(general)
         .getAllByRole('link')
@@ -52,7 +52,7 @@ describe('ComponentIndex', () => {
     expect(within(general).getByRole('link', { name: 'JSON viewer' }).getAttribute('href')).toBe(
       '/docs/components/json-viewer',
     )
-    expect(screen.getByRole('region', { name: 'Importer components' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'CSV Importer' })).toBeTruthy()
   })
 
   it('leaves out the overview page itself and sections without components', () => {

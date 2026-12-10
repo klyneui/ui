@@ -15,7 +15,7 @@ interface Section {
 
 /**
  * Every component page, grouped under the same sidebar sections as in content/docs/meta.json
- * ("Importer components", "General components"). Read from the page tree, so a page added to the
+ * ("CSV Importer", "Components"). Read from the page tree, so a page added to the
  * sidebar shows up here too.
  */
 export function ComponentIndex() {
