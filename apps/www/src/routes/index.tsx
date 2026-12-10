@@ -49,7 +49,13 @@ export const Route = createFileRoute('/')({ component: HomePage })
 
 function HomePage() {
   return (
-    <HomeLayout {...baseOptions()}>
+    <HomeLayout
+      {...baseOptions()}
+      links={[
+        { text: 'Docs', url: '/docs' },
+        { text: 'Components', url: '/docs/components' },
+      ]}
+    >
       <main className="flex flex-1 flex-col">
         <SheetHero />
 
