@@ -1,0 +1,53 @@
+---
+title: Tags input
+description: Type or paste values as removable chips; splits pasted lists.
+---
+
+<ComponentPreview name="tags-input-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/tags-input
+```
+
+```tsx
+import * as React from 'react'
+
+import { TagsInput } from '@/components/tags-input'
+
+export function InviteField() {
+  const [emails, setEmails] = React.useState<string[]>([])
+  return (
+    <TagsInput
+      label="Invite by email"
+      value={emails}
+      onChange={setEmails}
+      validate={(tag) => (tag.includes('@') ? undefined : 'Enter an email address')}
+    />
+  )
+}
+```
+
+Press Enter or type a separator (a comma, semicolon or Tab by default) to turn the text into a chip. Pasting a list
+splits it on the separators and on new lines, so a column copied from a spreadsheet becomes one chip
+per row.
+
+| Prop              | Type                                   | Default                  |
+| ----------------- | -------------------------------------- | ------------------------ |
+| `value`           | `string[]`                             | required                 |
+| `onChange`        | `(next: string[]) => void`             | required                 |
+| `label`           | `string`                               | required                 |
+| `placeholder`     | `string`                               |                          |
+| `validate`        | `(tag: string) => string \| undefined` |                          |
+| `max`             | `number`                               |                          |
+| `allowDuplicates` | `boolean`                              | `false`                  |
+| `separators`      | `string[]`                             | `[',', '\n', '\t', ';']` |
+| `className`       | `string`                               |                          |
+
+Tags are trimmed. A tag that fails `validate`, repeats an existing one or goes past `max` is not
+added: it stays in the input and a message appears under the field. When you paste a mix, the valid
+parts are added and the rest stay in the input.
+
+The field is a group named by `label`, and the input shares that name. Messages use `role="alert"`
+and are linked with `aria-describedby`; the input is marked `aria-invalid` while one shows. Each chip
+has a real button named `Remove <tag>`. Backspace in an empty input moves focus to the last chip, and
+Backspace or Delete on a chip removes it. Enter is ignored while an input method editor is composing.

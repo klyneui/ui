@@ -81,6 +81,179 @@
       "dependencies": ["cn"]
     },
     {
+      "name": "copy-button",
+      "type": "registry:component",
+      "title": "Copy button",
+      "description": "Icon button that copies text to the clipboard, with success and failure states announced to screen readers.",
+      "registryDependencies": ["button"],
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/copy-button.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "inline-edit",
+      "type": "registry:component",
+      "title": "Inline edit",
+      "description": "Click-to-edit text with save, cancel, validation and async save errors.",
+      "registryDependencies": ["input", "button"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/inline-edit.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tags-input",
+      "type": "registry:component",
+      "title": "Tags input",
+      "description": "Type or paste values as removable chips; splits pasted lists, with validation and a limit.",
+      "registryDependencies": ["input", "badge"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/tags-input.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "json-viewer",
+      "type": "registry:component",
+      "title": "JSON viewer",
+      "description": "Collapsible, searchable JSON tree with counts, keyboard navigation, and copy value or path on every row.",
+      "registryDependencies": ["button", "input", "@klyneui/copy-button"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/json-viewer.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "unsaved-changes-guard",
+      "type": "registry:component",
+      "title": "Unsaved changes guard",
+      "description": "Warns before leaving a page with unsaved edits: a beforeunload hook and a confirm dialog for any router.",
+      "registryDependencies": ["alert-dialog"],
+      "files": [
+        {
+          "path": "registry/free/components/unsaved-changes-dialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/free/hooks/use-unsaved-changes.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "upload-queue",
+      "type": "registry:component",
+      "title": "Upload queue",
+      "description": "Several files at once with per-file progress, retry, cancel and remove. A headless hook plus a multi-file dropzone view.",
+      "registryDependencies": ["progress", "button", "@klyneui/file-dropzone"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/upload-queue.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/free/hooks/use-upload-queue.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "status-dot",
+      "type": "registry:component",
+      "title": "Status dot",
+      "description": "Coloured status indicator with a text label: online, offline, syncing, failed, warning.",
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/status-dot.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:component",
+      "title": "Stepper",
+      "description": "Step indicator for multi-step flows, with done, current and upcoming states.",
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/stepper.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "usage-meter",
+      "type": "registry:component",
+      "title": "Usage meter",
+      "description": "A used-of-limit meter with warning and over-limit states.",
+      "registryDependencies": ["progress"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/usage-meter.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "error-cell",
+      "type": "registry:component",
+      "title": "Error cell",
+      "description": "Table cell content that shows a value and its validation errors in a tooltip.",
+      "registryDependencies": ["tooltip"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/error-cell.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "key-value-list",
+      "type": "registry:component",
+      "title": "Key-value list",
+      "description": "Label and value pairs with optional copy buttons, side by side or stacked.",
+      "registryDependencies": ["@klyneui/copy-button"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/key-value-list.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "expandable-text",
+      "type": "registry:component",
+      "title": "Expandable text",
+      "description": "Clamps long text to N lines and shows a Show more button only when it overflows.",
+      "registryDependencies": ["button"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/expandable-text.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "file-dropzone",
       "type": "registry:component",
       "title": "File dropzone",

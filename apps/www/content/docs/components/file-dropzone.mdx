@@ -3,6 +3,8 @@ title: File dropzone
 description: Drag-and-drop target that is also a file picker.
 ---
 
+<ComponentPreview name="file-dropzone-demo" />
+
 ```bash
 npx shadcn@latest add @klyneui/file-dropzone
 ```
@@ -28,12 +30,40 @@ prefers reduced motion).
 
 | Prop       | Type                                    | Default                    |
 | ---------- | --------------------------------------- | -------------------------- |
-| `onFile`   | `(file: File) => void`                  | required                   |
+| `onFile`   | `(file: File) => void`                  |                            |
+| `onFiles`  | `(files: File[]) => void`               |                            |
 | `onReject` | `(message: string, file: File) => void` |                            |
-| `accept`   | `string[]` of extensions                | `['.csv', '.tsv', '.txt']` |
+| `accept`   | `string[]` of extensions, or `'*'`      | `['.csv', '.tsv', '.txt']` |
 | `maxSize`  | `number` (bytes)                        | no limit                   |
+| `multiple` | `boolean`                               | `false`                    |
 | `hint`     | `ReactNode`                             | built from the props       |
 | `disabled` | `boolean`                               | `false`                    |
 
-`onReject` gets a message that is ready to show, such as
+Pass `onFile`, `onFiles` or both. `onFile` is called for each accepted file, and `onFiles` once per
+pick or drop with all of them (only when at least one passed).
+
+`onReject` is called once for each refused file, with a message that is ready to show, such as
 "report.pdf isn't a supported file. Use .csv, .tsv or .txt."
+
+## Several files
+
+By default only the first file of a drop is used. With `multiple`, the picker lets users choose
+several files, every file is checked, and `onFiles` gets the ones that passed. Set `accept="*"` to
+take any type; the icon and hint then stop talking about spreadsheets ("Any file type, up to 20
+MB"). For a list with progress, retry and cancel, see the [upload queue](/docs/components/upload-queue).
+
+```tsx
+import { FileDropzone } from '@/components/file-dropzone'
+
+export function Attachments() {
+  return (
+    <FileDropzone
+      multiple
+      accept="*"
+      maxSize={20 * 1024 * 1024}
+      onFiles={(files) => upload(files)}
+      onReject={(message) => toast.error(message)}
+    />
+  )
+}
+```

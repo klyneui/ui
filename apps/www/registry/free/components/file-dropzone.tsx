@@ -1,17 +1,21 @@
 'use client'
 
-import { FileSpreadsheetIcon } from 'lucide-react'
+import { FileSpreadsheetIcon, UploadIcon } from 'lucide-react'
 import * as React from 'react'
 
 import { cn } from 'cn'
 
 export interface FileDropzoneProps {
-  /** Called with the file once it passes the `accept` and `maxSize` checks. */
-  onFile: (file: File) => void
-  /** Called instead of `onFile` when a file is refused; the message is ready to show users. */
+  /** Called with each file that passes the `accept` and `maxSize` checks. */
+  onFile?: (file: File) => void
+  /** Called once per pick or drop with every accepted file (only when at least one passed). */
+  onFiles?: (files: File[]) => void
+  /** Called instead of `onFile` when a file is refused, once per file; the message is ready to show users. */
   onReject?: (message: string, file: File) => void
-  /** Allowed extensions, lower case with the dot. Default: .csv, .tsv, .txt */
-  accept?: string[]
+  /** Allowed extensions, lower case with the dot, or `'*'` for any file. Default: .csv, .tsv, .txt */
+  accept?: string[] | '*'
+  /** Take several files at once. Default: false (only the first file is used). */
+  multiple?: boolean
   /** Largest accepted file in bytes. Default: no limit. */
   maxSize?: number
   disabled?: boolean
@@ -29,9 +33,11 @@ const DEFAULT_ACCEPT = ['.csv', '.tsv', '.txt']
  */
 export function FileDropzone({
   onFile,
+  onFiles,
   onReject,
   accept = DEFAULT_ACCEPT,
   maxSize,
+  multiple = false,
   disabled = false,
   hint,
   className,
@@ -42,23 +48,32 @@ export function FileDropzone({
   const depth = React.useRef(0)
   const [dragging, setDragging] = React.useState(false)
 
-  const handle = (file: File | undefined) => {
-    if (!file || disabled) return
+  const anyType = accept === '*'
+
+  const check = (file: File) => {
     const ext = file.name.includes('.')
       ? file.name.slice(file.name.lastIndexOf('.')).toLowerCase()
       : ''
-    if (accept.length > 0 && !accept.includes(ext)) {
+    if (accept !== '*' && accept.length > 0 && !accept.includes(ext)) {
       onReject?.(`${file.name} isn't a supported file. Use ${formatList(accept)}.`, file)
-      return
+      return false
     }
     if (maxSize !== undefined && file.size > maxSize) {
       onReject?.(
         `${file.name} is ${formatBytes(file.size)}. The limit is ${formatBytes(maxSize)}.`,
         file,
       )
-      return
+      return false
     }
-    onFile(file)
+    return true
+  }
+
+  const handle = (list: FileList | File[] | null | undefined) => {
+    if (!list || disabled) return
+    const picked = multiple ? Array.from(list) : Array.from(list).slice(0, 1)
+    const accepted = picked.filter(check)
+    for (const file of accepted) onFile?.(file)
+    if (accepted.length > 0) onFiles?.(accepted)
   }
 
   return (
@@ -84,7 +99,7 @@ export function FileDropzone({
         e.preventDefault()
         depth.current = 0
         setDragging(false)
-        handle(e.dataTransfer.files[0])
+        handle(e.dataTransfer.files)
       }}
       className={cn(
         'group/dropzone text-muted-foreground relative flex min-h-48 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg px-6 py-10 text-center transition-colors',
@@ -97,11 +112,19 @@ export function FileDropzone({
       <Marquee active={dragging} />
 
       <span className="bg-muted text-foreground group-data-dragging/dropzone:bg-primary group-data-dragging/dropzone:text-primary-foreground flex size-11 items-center justify-center rounded-md transition-colors">
-        <FileSpreadsheetIcon className="size-5" aria-hidden />
+        {anyType ? (
+          <UploadIcon className="size-5" aria-hidden />
+        ) : (
+          <FileSpreadsheetIcon className="size-5" aria-hidden />
+        )}
       </span>
       <span className="space-y-1">
         <span className="text-foreground block text-sm font-medium">
-          {dragging ? 'Release to upload' : 'Drop a file here, or click to choose one'}
+          {dragging
+            ? 'Release to upload'
+            : multiple
+              ? 'Drop files here, or click to choose them'
+              : 'Drop a file here, or click to choose one'}
         </span>
         <span id={hintId} className="block text-xs">
           {hint ?? defaultHint(accept, maxSize)}
@@ -112,11 +135,12 @@ export function FileDropzone({
         id={inputId}
         type="file"
         className="sr-only"
-        accept={accept.join(',')}
+        accept={anyType ? undefined : accept.join(',')}
+        multiple={multiple}
         disabled={disabled}
         aria-describedby={hintId}
         onChange={(e) => {
-          handle(e.target.files?.[0])
+          handle(e.target.files)
           // Allow picking the same file again after a reset.
           e.target.value = ''
         }}
@@ -176,8 +200,9 @@ function usePrefersReducedMotion() {
   )
 }
 
-function defaultHint(accept: string[], maxSize?: number) {
-  const types = formatList(accept.map((ext) => ext.slice(1).toUpperCase()))
+function defaultHint(accept: string[] | '*', maxSize?: number) {
+  const types =
+    accept === '*' ? 'Any file type' : formatList(accept.map((ext) => ext.slice(1).toUpperCase()))
   return maxSize === undefined ? types : `${types}, up to ${formatBytes(maxSize)}`
 }
 

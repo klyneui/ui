@@ -1,6 +1,6 @@
 import Link from 'fumadocs-core/link'
 
-import { CopyButton } from '@/components/home/copy-button'
+import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 
 const INSTALL = 'npx shadcn@latest add @klyneui/column-mapper'

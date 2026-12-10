@@ -26,13 +26,25 @@ Then add what you need:
 npx shadcn@latest add @klyneui/use-csv-import @klyneui/file-dropzone @klyneui/column-mapper @klyneui/validation-preview
 ```
 
-| Item                          | What it is                                                                                     |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- |
-| `@klyneui/importer-core`      | Framework-free engine: CSV parsing, column auto-mapping, validation, clean/rejected CSV export |
-| `@klyneui/use-csv-import`     | Headless React hook: file → parse → auto-map → validate, with row editing and removal          |
-| `@klyneui/file-dropzone`      | Drag-and-drop target and file picker with type and size checks. Keyboard accessible            |
-| `@klyneui/column-mapper`      | Table UI to confirm or fix which file column feeds each field                                  |
-| `@klyneui/validation-preview` | Every row as it will be imported, invalid cells marked with their errors                       |
+| Item                             | What it is                                                                                                              |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `@klyneui/importer-core`         | Framework-free engine: CSV parsing, column auto-mapping, validation, clean/rejected CSV export                          |
+| `@klyneui/use-csv-import`        | Headless React hook: file → parse → auto-map → validate, with row editing and removal                                   |
+| `@klyneui/file-dropzone`         | Drag-and-drop target and file picker with type and size checks. Keyboard accessible                                     |
+| `@klyneui/column-mapper`         | Table UI to confirm or fix which file column feeds each field                                                           |
+| `@klyneui/validation-preview`    | Every row as it will be imported, invalid cells marked with their errors                                                |
+| `@klyneui/copy-button`           | Icon button that copies text to the clipboard, with success and failure states announced to screen readers              |
+| `@klyneui/status-dot`            | Coloured status indicator with a text label: online, offline, syncing, failed, warning                                  |
+| `@klyneui/expandable-text`       | Clamps long text to N lines and shows a Show more button only when it overflows                                         |
+| `@klyneui/stepper`               | Step indicator for multi-step flows, with done, current and upcoming states                                             |
+| `@klyneui/key-value-list`        | Label and value pairs with optional copy buttons, side by side or stacked                                               |
+| `@klyneui/usage-meter`           | A used-of-limit meter with warning and over-limit states                                                                |
+| `@klyneui/error-cell`            | Table cell content that shows a value and its validation errors in a tooltip                                            |
+| `@klyneui/inline-edit`           | Click-to-edit text with save, cancel, validation and async save errors                                                  |
+| `@klyneui/tags-input`            | Type or paste values as removable chips; splits pasted lists, with validation and a limit                               |
+| `@klyneui/json-viewer`           | Collapsible, searchable JSON tree with counts, keyboard navigation, and copy value or path on every row                 |
+| `@klyneui/unsaved-changes-guard` | Warns before leaving a page with unsaved edits: a beforeunload hook and a confirm dialog for any router                 |
+| `@klyneui/upload-queue`          | Several files at once with per-file progress, retry, cancel and remove. A headless hook plus a multi-file dropzone view |
 
 - ⚡ Handles real-world files: BOM, `;` and tab delimiters, quoted newlines, ragged rows,
   duplicate headers

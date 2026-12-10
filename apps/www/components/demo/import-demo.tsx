@@ -25,9 +25,9 @@ import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { toCleanCsv, toRejectedCsv, type TargetField, type ValidationResult } from '@/lib/importer'
-import { cn } from '@/lib/utils'
 import { ColumnMapper } from '@/registry/free/components/column-mapper'
 import { FileDropzone } from '@/registry/free/components/file-dropzone'
+import { Stepper } from '@/registry/free/components/stepper'
 import { useCsvImport } from '@/registry/free/hooks/use-csv-import'
 import { ValidationPreview } from '@/registry/free/components/validation-preview'
 
@@ -108,7 +108,12 @@ export function ImportDemo() {
   return (
     <Card className="w-full gap-0 overflow-hidden py-0 text-left shadow-lg shadow-black/5">
       <CardHeader className="bg-muted/40 border-b px-4 py-3 sm:px-6 [.border-b]:pb-3">
-        <Stepper current={step} />
+        <Stepper
+          steps={steps}
+          current={step}
+          complete={step === 'done'}
+          aria-label="Import progress"
+        />
       </CardHeader>
 
       <CardContent className="space-y-5 px-4 py-6 sm:px-6">
@@ -363,51 +368,6 @@ export function ImportDemo() {
         )}
       </CardFooter>
     </Card>
-  )
-}
-
-function Stepper({ current }: { current: Step }) {
-  const currentIndex = steps.findIndex((s) => s.id === current)
-  return (
-    <ol className="flex items-center gap-2 text-sm" aria-label="Import progress">
-      {steps.map((s, i) => {
-        const done = i < currentIndex || current === 'done'
-        const active = i === currentIndex && current !== 'done'
-        return (
-          <li
-            key={s.id}
-            aria-current={active ? 'step' : undefined}
-            className="flex items-center gap-2"
-          >
-            {i > 0 && (
-              <span
-                aria-hidden
-                className={cn('h-px w-4 sm:w-8', i <= currentIndex ? 'bg-primary' : 'bg-border')}
-              />
-            )}
-            <span
-              className={cn(
-                'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums transition-colors',
-                done && 'border-primary bg-primary text-primary-foreground',
-                active && 'border-primary text-primary',
-                !done && !active && 'text-muted-foreground',
-              )}
-            >
-              {done ? <CheckIcon className="size-3.5" /> : i + 1}
-            </span>
-            <span
-              className={cn(
-                'hidden sm:inline',
-                active ? 'text-foreground font-medium' : 'text-muted-foreground',
-              )}
-            >
-              {s.label}
-            </span>
-            {active && <span className="sr-only sm:hidden">{s.label}</span>}
-          </li>
-        )
-      })}
-    </ol>
   )
 }
 

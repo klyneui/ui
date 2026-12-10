@@ -1,0 +1,38 @@
+---
+title: Key-value list
+description: Label and value pairs with optional copy buttons.
+---
+
+<ComponentPreview name="key-value-list-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/key-value-list
+```
+
+```tsx
+import { KeyValueList } from '@/components/key-value-list'
+
+export function Credentials() {
+  return (
+    <KeyValueList
+      items={[
+        { label: 'Client ID', value: 'abc123', copyValue: 'abc123' },
+        { label: 'Region', value: 'eu-west-1' },
+      ]}
+    />
+  )
+}
+```
+
+| Prop        | Type                                                           | Default          |
+| ----------- | -------------------------------------------------------------- | ---------------- |
+| `items`     | `{ label: ReactNode; value: ReactNode; copyValue?: string }[]` | required         |
+| `layout`    | `'side-by-side' \| 'stacked'`                                  | `'side-by-side'` |
+| `className` | `string`                                                       |                  |
+
+Items with `copyValue` get a copy button. It is named "Copy" followed by the label when the label
+is a string, otherwise "Copy value". The value shown can differ from the value copied, for example
+to mask a secret.
+
+The list is a `<dl>` with a `<dt>` and `<dd>` per item. Side-by-side uses a container query, so it
+stacks when the list itself is narrow, whatever the screen size.

@@ -1,0 +1,31 @@
+---
+title: Expandable text
+description: Clamps long text to a few lines with a Show more button.
+---
+
+<ComponentPreview name="expandable-text-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/expandable-text
+```
+
+```tsx
+import { ExpandableText } from '@/components/expandable-text'
+
+export function Note({ note }: { note: string }) {
+  return <ExpandableText lines={2}>{note}</ExpandableText>
+}
+```
+
+| Prop        | Type        | Default       |
+| ----------- | ----------- | ------------- |
+| `children`  | `ReactNode` | required      |
+| `lines`     | `number`    | `3`           |
+| `moreLabel` | `string`    | `'Show more'` |
+| `lessLabel` | `string`    | `'Show less'` |
+| `className` | `string`    |               |
+
+The button only appears when the text really overflows. It is measured after mount and again
+whenever the box resizes. The button is a real `<button>` with `aria-expanded` and `aria-controls`
+pointing at the text. The clamp is an inline style, so any `lines` value works without Tailwind
+configuration.

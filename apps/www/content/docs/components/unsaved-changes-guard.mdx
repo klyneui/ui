@@ -1,0 +1,124 @@
+---
+title: Unsaved changes guard
+description: Warns before leaving a page with unsaved edits. A hook for closing the tab and a confirm dialog for in-app navigation.
+---
+
+<ComponentPreview name="unsaved-changes-guard-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/unsaved-changes-guard
+```
+
+It has two parts and no router dependency. `useUnsavedChanges(dirty)` asks the browser to confirm
+when the tab is closed, reloaded or navigated away. `UnsavedChangesDialog` is the confirm dialog
+you show when your router is about to change page.
+
+```tsx
+import { UnsavedChangesDialog } from '@/components/unsaved-changes-dialog'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
+
+export function EditorGuard({ dirty }: { dirty: boolean }) {
+  useUnsavedChanges(dirty)
+  return <UnsavedChangesDialog open={false} onStay={() => {}} onLeave={() => {}} />
+}
+```
+
+| Prop          | Type         | Default                                                          |
+| ------------- | ------------ | ---------------------------------------------------------------- |
+| `open`        | `boolean`    | required                                                         |
+| `onStay`      | `() => void` | required                                                         |
+| `onLeave`     | `() => void` | required                                                         |
+| `title`       | `string`     | `Leave without saving?`                                          |
+| `description` | `string`     | `You have unsaved changes. If you leave now, they will be lost.` |
+
+`useUnsavedChanges(dirty: boolean)` takes one argument and returns nothing. The listener exists only
+while `dirty` is true and is removed when it turns false or the component unmounts. Browsers show
+their own wording for the tab prompt; it can't be customised.
+
+## TanStack Router
+
+`useBlocker` with `withResolver: true` gives you a `status` of `blocked` or `idle`, plus `proceed`
+and `reset`. `useBlocker` also adds its own `beforeunload` prompt, so turn that off to avoid
+registering it twice.
+
+```tsx
+import { useBlocker } from '@tanstack/react-router'
+
+import { UnsavedChangesDialog } from '@/components/unsaved-changes-dialog'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
+
+export function EditorGuard({ dirty }: { dirty: boolean }) {
+  useUnsavedChanges(dirty)
+  const blocker = useBlocker({
+    shouldBlockFn: () => dirty,
+    enableBeforeUnload: false,
+    withResolver: true,
+  })
+
+  return (
+    <UnsavedChangesDialog
+      open={blocker.status === 'blocked'}
+      onStay={() => blocker.reset?.()}
+      onLeave={() => blocker.proceed?.()}
+    />
+  )
+}
+```
+
+## Next.js App Router
+
+Next.js has no official API for blocking navigation. The usual workaround is to catch clicks on
+internal links, hold the destination, and call `router.push` when the user chooses Leave. This does
+not catch the browser's Back button. Modifier-clicks, `target="_blank"`, downloads and links to
+other origins are deliberately left alone: `beforeunload` covers leaving the site.
+
+```tsx
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+
+import { UnsavedChangesDialog } from '@/components/unsaved-changes-dialog'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
+
+export function EditorGuard({ dirty }: { dirty: boolean }) {
+  const router = useRouter()
+  const [target, setTarget] = useState<string | null>(null)
+  useUnsavedChanges(dirty)
+
+  useEffect(() => {
+    if (!dirty) return
+    function onClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0) return
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = (event.target as Element).closest('a')
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin) return
+      event.preventDefault()
+      event.stopPropagation()
+      setTarget(url.pathname + url.search + url.hash)
+    }
+    // Capture phase, so it runs before Next's own link handler.
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [dirty])
+
+  return (
+    <UnsavedChangesDialog
+      open={target !== null}
+      onStay={() => setTarget(null)}
+      onLeave={() => {
+        const to = target
+        setTarget(null)
+        if (to) router.push(to)
+      }}
+    />
+  )
+}
+```
+
+The dialog is an alert dialog: focus starts on Stay, Escape and clicking Stay both call `onStay`, and
+the page behind is inert while it is open. Leave is styled as a destructive action. Both buttons are
+real buttons, and `open` is controlled by you, so Leave doesn't close the dialog by itself; set
+`open` to false in `onLeave` (or let the navigation unmount it).

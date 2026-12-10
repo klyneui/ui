@@ -1,0 +1,81 @@
+---
+title: Upload queue
+description: Several files at once with per-file progress, retry, cancel and remove.
+---
+
+<ComponentPreview name="upload-queue-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/upload-queue
+```
+
+It has two parts. `useUploadQueue` is a headless hook that runs your `upload` function for each
+file, a few at a time. `UploadQueue` is the view: a multi-file dropzone with the list of files under
+it. You can use the hook on its own and build your own list.
+
+```tsx
+import { UploadQueue } from '@/components/upload-queue'
+import { useUploadQueue } from '@/hooks/use-upload-queue'
+
+export function Attachments() {
+  const queue = useUploadQueue({
+    upload: async (file, { signal, onProgress }) => {
+      const body = new FormData()
+      body.append('file', file)
+      const res = await fetch('/api/upload', { method: 'POST', body, signal })
+      if (!res.ok) throw new Error(`Upload failed (${res.status})`)
+      onProgress(1)
+    },
+  })
+
+  return <UploadQueue queue={queue} accept={['.pdf', '.png', '.jpg']} maxSize={10 * 1024 * 1024} />
+}
+```
+
+`fetch` can't report upload progress. For a moving bar, use `XMLHttpRequest` (its
+`upload.onprogress`) or your storage SDK's progress callback, and pass the fraction to
+`onProgress`.
+
+## useUploadQueue
+
+| Option        | Type                                                                                                  | Default  |
+| ------------- | ----------------------------------------------------------------------------------------------------- | -------- |
+| `upload`      | `(file: File, ctx: { signal: AbortSignal; onProgress: (fraction: number) => void }) => Promise<void>` | required |
+| `concurrency` | `number`                                                                                              | `3`      |
+| `autoStart`   | `boolean`                                                                                             | `true`   |
+
+It returns `{ items, add(files), start(), retry(id), cancel(id), remove(id), clear() }`. Each item is
+`{ id, file, status, progress, error? }`, where `status` is `queued`, `uploading`, `done`, `failed`
+or `cancelled` and `progress` goes from 0 to 1.
+
+- `add` puts files at the end of the queue. With `autoStart: false` they stay `queued` until you call
+  `start()`; files added after that wait for the next `start()`. Switching `autoStart` from false to
+  true doesn't release files that are already held: call `start()`.
+- At most `concurrency` files upload at once. When one finishes, fails or is cancelled, the next
+  queued file starts.
+- If `upload` rejects or throws, the item is `failed` and `error` is the error's message (or
+  "Upload failed"). `retry` puts a failed or cancelled item back in the queue.
+- `cancel` aborts `signal` and marks the item `cancelled`. Progress or a result that arrives after
+  that is ignored, so pass `signal` to `fetch` or your SDK to stop the request too.
+- `remove` cancels the item first if it's still running, then takes it out of the list. `clear`
+  removes every `done`, `failed` and `cancelled` item and keeps the active ones.
+- `upload` can be a new function on every render; the queue always calls the latest one.
+  Unmounting aborts every running upload.
+
+## UploadQueue
+
+| Prop        | Type                                   | Default  |
+| ----------- | -------------------------------------- | -------- |
+| `queue`     | the value returned by `useUploadQueue` | required |
+| `accept`    | `string[]` of extensions, or `'*'`     | `'*'`    |
+| `maxSize`   | `number` (bytes)                       | no limit |
+| `className` | `string`                               |          |
+
+Files that fail the `accept` or `maxSize` check never enter the queue. Their messages show above
+the list in an alert, so screen readers announce them, and the next pick or drop replaces them.
+
+Each row shows the file name, its size, a progress bar and the status in words ("Queued",
+"Uploading 42%", "Done", "Failed: …", "Cancelled"), so state never depends on colour. Actions are
+real buttons named after the file: "Cancel report.pdf" while it's queued or uploading, "Retry
+report.pdf" when it failed, and "Remove report.pdf" once it's finished. "Clear finished" removes
+every finished row at once.

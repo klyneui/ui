@@ -1,0 +1,39 @@
+---
+title: Stepper
+description: Step indicator for multi-step flows.
+---
+
+<ComponentPreview name="stepper-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/stepper
+```
+
+```tsx
+import { Stepper } from '@/components/stepper'
+
+const steps = [
+  { id: 'upload', label: 'Upload' },
+  { id: 'review', label: 'Review' },
+  { id: 'import', label: 'Import' },
+]
+
+export function Progress() {
+  return <Stepper steps={steps} current="review" aria-label="Import progress" />
+}
+```
+
+Steps before `current` show a check, the current step is highlighted. Set `complete` once the flow
+is finished to mark every step done.
+
+| Prop         | Type                                 | Default      |
+| ------------ | ------------------------------------ | ------------ |
+| `steps`      | `{ id: string; label: ReactNode }[]` | required     |
+| `current`    | `string`                             | required     |
+| `complete`   | `boolean`                            | `false`      |
+| `aria-label` | `string`                             | `'Progress'` |
+| `className`  | `string`                             |              |
+
+The stepper is an ordered list and the current step has `aria-current="step"`. Below the `sm`
+breakpoint the labels are hidden to save space, but the current step's label stays available to
+screen readers. State is shown with a check mark and a number, not colour alone.

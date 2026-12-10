@@ -1,0 +1,40 @@
+---
+title: Usage meter
+description: A used-of-limit meter with warning and over-limit states.
+---
+
+<ComponentPreview name="usage-meter-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/usage-meter
+```
+
+```tsx
+import { UsageMeter } from '@/components/usage-meter'
+
+export function RowsThisMonth() {
+  return <UsageMeter label="Rows this month" used={8200} limit={10000} unit="rows" />
+}
+```
+
+| Prop        | Type                    | Default                |
+| ----------- | ----------------------- | ---------------------- |
+| `label`     | `ReactNode`             | required               |
+| `used`      | `number`                | required               |
+| `limit`     | `number`                | required, 0 = no limit |
+| `unit`      | `string`                |                        |
+| `warnAt`    | `number`                | `0.8`                  |
+| `format`    | `(n: number) => string` | `Intl.NumberFormat`    |
+| `className` | `string`                |                        |
+
+The meter has three states, set as `data-state` on the root: `normal`, `warning` (from `warnAt` of
+the limit) and `over`. The state is also written out, as "Nearly at your limit" or "1,200 over
+limit", so it never relies on colour. The bar is capped at 100%.
+
+With `limit={0}` the meter is unlimited: it shows the used amount and no bar. The bar is a
+shadcn `Progress`, labelled by `label`. The warning colour uses `--warning` if your theme defines
+it, and amber otherwise.
+
+In server-rendered apps, pass `format` with a fixed locale (for example
+`(n) => n.toLocaleString('en-US')`) so the server and the browser print the same numbers. The
+default uses the viewer's locale, which can differ between the two.

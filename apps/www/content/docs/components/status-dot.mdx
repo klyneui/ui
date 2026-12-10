@@ -1,0 +1,33 @@
+---
+title: Status dot
+description: Coloured status indicator with a text label.
+---
+
+<ComponentPreview name="status-dot-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/status-dot
+```
+
+```tsx
+import { StatusDot } from '@/components/status-dot'
+
+export function SyncState() {
+  return <StatusDot status="syncing" label="Syncing 3 files" />
+}
+```
+
+Pass `hideLabel` for a bare dot; the label stays in the page as screen-reader text.
+
+| Prop        | Type                                                          | Default                            |
+| ----------- | ------------------------------------------------------------- | ---------------------------------- |
+| `status`    | `'online' \| 'offline' \| 'syncing' \| 'failed' \| 'warning'` | required                           |
+| `label`     | `ReactNode`                                                   | the capitalised status name        |
+| `hideLabel` | `boolean`                                                     | `false`                            |
+| `pulse`     | `boolean`                                                     | `true` for `syncing`, else `false` |
+| `className` | `string`                                                      |                                    |
+
+The dot is decorative (`aria-hidden`); the status is always given as text, so it never depends on
+colour alone. Pulsing sits behind `motion-safe:`, so it stops for people who prefer reduced motion.
+Online and syncing use `primary`, failed uses `destructive`, offline uses `muted-foreground`.
+Warning uses `--warning` with an amber fallback. Add `--warning` to your theme to change it.

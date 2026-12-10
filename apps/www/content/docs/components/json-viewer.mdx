@@ -1,0 +1,50 @@
+---
+title: JSON viewer
+description: Collapsible, searchable JSON tree; copy any value or its path.
+---
+
+<ComponentPreview name="json-viewer-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/json-viewer
+```
+
+```tsx
+import { JsonViewer } from '@/components/json-viewer'
+
+export function ImportResult({ result }: { result: unknown }) {
+  return <JsonViewer data={result} rootName="result" defaultExpandDepth={2} />
+}
+```
+
+Objects and arrays show their size (`{3}`, `[120]`) and open and close with a click. Strings,
+numbers, booleans and `null` are styled with your theme's tokens. Each row has two copy buttons: one
+copies the value (raw text for strings, indented JSON for objects and arrays), the other copies the
+path, such as `result.rows[1].email`. Keys that aren't plain identifiers use bracket notation, as in
+`rows[0]["first name"]`.
+
+| Prop                 | Type      | Default  |
+| -------------------- | --------- | -------- |
+| `data`               | `unknown` | required |
+| `defaultExpandDepth` | `number`  | `1`      |
+| `search`             | `boolean` | `true`   |
+| `rootName`           | `string`  |          |
+| `className`          | `string`  |          |
+
+`defaultExpandDepth` is the number of levels that start open: `1` opens the root, `0` starts fully
+collapsed. `rootName` labels the root and starts every copied path; without it, paths start at the
+first key. Keep `data` referentially stable: expansion resets when its identity changes, so
+memoize it instead of building a new object on every render.
+
+Search matches keys and values without regard to case, highlights the matches, hides rows that
+don't match and opens their parents. A row that matches keeps all of its children. The number of
+matches is shown next to the box. Clearing the search puts back the rows you had open before.
+
+Objects and arrays with more than 100 entries show the first 100 and a `Show 100 more` button, so a
+large import stays fast. A value that contains itself shows `[Circular]` instead of looping; the same
+object appearing in two places is shown in both.
+
+The tree uses `role="tree"`, `treeitem` and `group`, and only one row is in the tab order. Up and
+Down move between rows, Right opens a row or moves to its first child, Left closes it or moves to its
+parent, Home and End jump to the first and last row, and Enter or Space toggles. Tab from a row
+reaches its copy buttons, which appear on hover or focus and are always available to screen readers.

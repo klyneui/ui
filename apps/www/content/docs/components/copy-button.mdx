@@ -1,0 +1,36 @@
+---
+title: Copy button
+description: Icon button that copies text and confirms it.
+---
+
+<ComponentPreview name="copy-button-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/copy-button
+```
+
+```tsx
+import { CopyButton } from '@/components/copy-button'
+
+export function ApiKey({ apiKey }: { apiKey: string }) {
+  return <CopyButton value={apiKey} label="Copy API key" onCopy={() => toast('Copied')} />
+}
+```
+
+Pass a function as `value` to read the text at click time, for example from an input the user is
+still editing. On success the icon becomes a check mark for two seconds; if the browser refuses
+the clipboard (no permission, or an insecure page) it shows a cross instead.
+
+| Prop      | Type                       | Default     |
+| --------- | -------------------------- | ----------- |
+| `value`   | `string \| (() => string)` | required    |
+| `label`   | `string`                   | `'Copy'`    |
+| `onCopy`  | `() => void`               |             |
+| `variant` | Button `variant`           | `'ghost'`   |
+| `size`    | Button `size`              | `'icon-sm'` |
+
+Other `Button` props are passed through, except `onClick`.
+
+The button is a real `<button>` named by `label`. After a click its name changes to "Copied" or
+"Couldn't copy" and a polite live region announces the same text, so the state never depends on
+colour or icon alone.

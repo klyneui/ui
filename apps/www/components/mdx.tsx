@@ -1,11 +1,13 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx'
 import type { MDXComponents } from 'mdx/types'
 
+import { ComponentPreview } from '@/components/component-preview'
 import { ProEmbed } from '@/components/pro-embed'
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    ComponentPreview,
     ProEmbed,
     ...components,
   } satisfies MDXComponents

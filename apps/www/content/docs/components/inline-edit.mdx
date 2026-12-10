@@ -1,0 +1,48 @@
+---
+title: Inline edit
+description: Click-to-edit text with save, cancel and validation.
+---
+
+<ComponentPreview name="inline-edit-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/inline-edit
+```
+
+```tsx
+import { InlineEdit } from '@/components/inline-edit'
+
+export function ProjectName({ name }: { name: string }) {
+  return (
+    <InlineEdit
+      label="Project name"
+      value={name}
+      validate={(next) => (next.trim() ? undefined : 'Required')}
+      onSave={async (next) => {
+        await renameProject(next)
+      }}
+    />
+  )
+}
+```
+
+The text shows as a ghost button. Click it, or focus it and press Enter, to edit. Enter or leaving
+the field saves; Escape cancels. If nothing changed, `onSave` is not called.
+
+| Prop          | Type                                      | Default  |
+| ------------- | ----------------------------------------- | -------- |
+| `value`       | `string`                                  | required |
+| `onSave`      | `(next: string) => void \| Promise<void>` | required |
+| `label`       | `string`                                  | required |
+| `validate`    | `(next: string) => string \| undefined`   |          |
+| `placeholder` | `string`                                  |          |
+| `disabled`    | `boolean`                                 | `false`  |
+| `className`   | `string`                                  |          |
+
+`validate` returns a message to block the save; the field stays open and shows it under the input.
+If `onSave` throws or rejects, the field also stays open and shows the error's message. While an
+async save runs the input is read-only and marked `aria-busy`.
+
+The display button is named `label: value` (or the placeholder when empty). The input is named by
+`label`; an error sets `aria-invalid` and is linked with `aria-describedby`. After Enter or
+Escape, focus returns to the display button.

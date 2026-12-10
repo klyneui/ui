@@ -1,0 +1,36 @@
+---
+title: Error cell
+description: Table cell content that shows a value and its validation errors.
+---
+
+<ComponentPreview name="error-cell-demo" />
+
+```bash
+npx shadcn@latest add @klyneui/error-cell
+```
+
+```tsx
+import { ErrorCell } from '@/components/error-cell'
+import { TableCell } from '@/components/ui/table'
+
+export function EmailCell({ value, error }: { value: string; error?: string }) {
+  return (
+    <TableCell>
+      <ErrorCell value={value} error={error} />
+    </TableCell>
+  )
+}
+```
+
+| Prop        | Type                 | Default  |
+| ----------- | -------------------- | -------- |
+| `value`     | `ReactNode`          | required |
+| `error`     | `string \| string[]` |          |
+| `className` | `string`             |          |
+
+Put it inside a `TableCell`. Without an error it renders the value as plain text. With one, the
+value turns red with a dotted underline, and the messages show in a tooltip on hover or focus.
+An array lists each message.
+
+An invalid cell is focusable (`tabIndex=0`), has `aria-invalid="true"`, and its `aria-describedby`
+points at the error text, so screen readers hear the problem without opening the tooltip.
