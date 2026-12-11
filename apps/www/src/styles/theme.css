@@ -29,13 +29,6 @@
   --input: #d3dcd6;
   --ring: #1d6b4f;
   --grid: #e3e9e5;
-  /* shadcn's chart colours, for charts and custom status dots: ledger green, then four hues
-     picked to sit beside it. */
-  --chart-1: #1d6b4f;
-  --chart-2: #2f6fb0;
-  --chart-3: #7a5cc2;
-  --chart-4: #c47a1c;
-  --chart-5: #b3466f;
 }
 
 .dark {
@@ -59,11 +52,6 @@
   --input: #2d3b34;
   --ring: #5bc796;
   --grid: #19241f;
-  --chart-1: #5bc796;
-  --chart-2: #6aa8e8;
-  --chart-3: #a891e6;
-  --chart-4: #e3a24f;
-  --chart-5: #e37fa5;
 }
 
 /* Fumadocs re-declares its colours under .dark, so map them for both modes, after it. */
@@ -113,11 +101,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
 }
 
 /* shadcn's base rule: borders and focus outlines use the theme colours. Without it Tailwind
