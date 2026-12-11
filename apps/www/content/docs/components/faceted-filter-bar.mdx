@@ -1,0 +1,168 @@
+---
+title: Faceted filter bar
+description: Filter buttons with searchable values and counts, chips for the selection, Reset, and helpers to count and filter rows.
+---
+
+<ComponentPreview name="faceted-filter-bar-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/faceted-filter-bar
+```
+
+```tsx
+import * as React from 'react'
+
+import { FacetedFilterBar, type FacetValue } from '@/components/faceted-filter-bar'
+
+const filters = [
+  {
+    id: 'status',
+    label: 'Status',
+    options: [
+      { value: 'active', label: 'Active', count: 12 },
+      { value: 'paused', label: 'Paused', count: 3 },
+    ],
+  },
+]
+
+export function CustomerFilters() {
+  const [value, setValue] = React.useState<FacetValue>({})
+  return <FacetedFilterBar filters={filters} value={value} onValueChange={setValue} />
+}
+```
+
+## Value
+
+The value is an object of selected values per filter id, like
+`{ status: ['active'], owner: ['sam', 'kim'] }`. A filter with nothing selected is left out, so
+`{}` means no filters. Ids the bar doesn't draw (from the URL, or owned by another control) are
+kept as they are, and Reset only clears the bar's own filters. Pass `value` and `onValueChange` to
+control it, or `defaultValue` to let it keep its own state.
+
+## Helpers
+
+| Helper                                          | What it does                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------ |
+| `facetCounts(rows, get)`                        | Counts each value; arrays count once per value; empty values are skipped |
+| `facetOptions(rows, get, label?)`               | Options with counts, sorted by count then label                          |
+| `filterRows(rows, value, getters, { except? })` | Rows matching every active filter (any of its values)                    |
+
+A getter reads a row's value for one filter, and may return a string, an array of strings, or
+nothing.
+
+## Counts
+
+The usual faceted behaviour is for each filter to count the rows that match every _other_
+filter: with Status set to Active, the Owner counts are among active rows, and the other statuses
+keep their counts. `except` does that in one line:
+
+```tsx
+import { facetOptions, filterRows, type FacetValue } from '@/components/faceted-filter-bar'
+
+type Row = { status: string; owner: string }
+
+const getters = { status: (r: Row) => r.status, owner: (r: Row) => r.owner }
+
+export function buildFilters(rows: Row[], value: FacetValue) {
+  return [
+    {
+      id: 'status',
+      label: 'Status',
+      options: facetOptions(filterRows(rows, value, getters, { except: 'status' }), getters.status),
+    },
+    {
+      id: 'owner',
+      label: 'Owner',
+      options: facetOptions(filterRows(rows, value, getters, { except: 'owner' }), getters.owner),
+    },
+  ]
+}
+```
+
+With data on a server, send the value with your query and pass the counts it returns as each
+option's `count`.
+
+## Options
+
+Pick one instead of many (`multiple: false`), icons and descriptions on values, search for long
+lists (on automatically past 7 values), sizes, trigger styles, a count chip, and hiding values
+with no results.
+
+<ComponentPreview name="faceted-filter-bar-options-demo" />
+
+| Prop         | Type                               | Default    |
+| ------------ | ---------------------------------- | ---------- |
+| `size`       | `'sm' \| 'default'`                | `'sm'`     |
+| `variant`    | `'dashed' \| 'outline' \| 'ghost'` | `'dashed'` |
+| `showCounts` | `boolean`                          | `true`     |
+| `hideEmpty`  | `boolean` (hides a count of 0)     | `false`    |
+| `maxChips`   | `number`                           | `2`        |
+| `chips`      | `'values' \| 'count' \| 'none'`    | `'values'` |
+| `labels`     | `Partial<FacetLabels>`             | English    |
+| `align`      | `'start' \| 'center' \| 'end'`     | `'start'`  |
+
+These work on the bar and on a single `FacetedFilter`.
+
+Each filter in `filters`: `id`, `label`, `options`, and optionally `icon`, `multiple` (default
+`true`) and `searchable`. Each option: `value`, `label`, and optionally `count`, `icon`,
+`description` and `disabled`. A selected value that isn't in `options` still shows, by its value.
+
+## Single filter
+
+`FacetedFilter` is one button on its own, with `filter`, `value` (a `string[]`), `defaultValue`
+and `onValueChange`, for building your own layout.
+
+## Slots
+
+`start` and `end` put your own controls in the bar, such as a search input or a
+[date range picker](/docs/components/date-range-picker).
+
+<ComponentPreview name="faceted-filter-bar-slots-demo" />
+
+## With TanStack Table
+
+Keep the value in state, give each filtered column a filter function, and pass the value on as
+column filters:
+
+```tsx
+import type { ColumnFiltersState, FilterFn } from '@tanstack/react-table'
+
+import type { FacetValue } from '@/components/faceted-filter-bar'
+
+// Matches any selected value; array cells match on any overlap, empty cells never match.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const inValues: FilterFn<any> = (row, columnId, selected: string[]) => {
+  const cell: unknown = row.getValue(columnId)
+  const values = Array.isArray(cell) ? cell : cell == null ? [] : [cell]
+  return values.some((v) => selected.includes(String(v)))
+}
+
+export const toColumnFilters = (value: FacetValue): ColumnFiltersState =>
+  Object.entries(value).map(([id, selected]) => ({ id, value: selected }))
+```
+
+Set `filterFn: inValues` on the columns, and on the table pass
+`state: { columnFilters: toColumnFilters(value) }` and `getFilteredRowModel: getFilteredRowModel()`.
+
+## Translation
+
+`labels` replaces every built-in text: `reset`, `clear`, `noResults`, `search` (a function of the
+filter) and `selected` (a function of the count).
+
+## Bar props
+
+| Prop            | Type                          | Default |
+| --------------- | ----------------------------- | ------- |
+| `filters`       | `FacetFilter[]`               |         |
+| `value`         | `FacetValue`                  |         |
+| `defaultValue`  | `FacetValue`                  | `{}`    |
+| `onValueChange` | `(value: FacetValue) => void` |         |
+| `resettable`    | `boolean`                     | `true`  |
+| `start`, `end`  | `ReactNode`                   |         |
+| `className`     | `string`                      |         |
+
+## Accessibility
+
+Each filter is a real button whose name includes its selection ("Status, Active, Paused"). The
+list is keyboard-driven: type to search, arrow keys to move, Enter to pick, Escape to close. Reset
+is a button that appears only while a filter is active.

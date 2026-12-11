@@ -23,6 +23,7 @@
     "@tanstack/start-static-server-functions": "^1.167.45",
     "@verdeui/core": "workspace:*",
     "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
     "fumadocs-core": "16.19.11",

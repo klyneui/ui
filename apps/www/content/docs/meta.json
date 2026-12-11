@@ -18,6 +18,7 @@
     "components/copy-button",
     "components/error-cell",
     "components/expandable-text",
+    "components/faceted-filter-bar",
     "components/file-dropzone",
     "components/inline-edit",
     "components/json-viewer",

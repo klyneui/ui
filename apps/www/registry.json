@@ -310,6 +310,20 @@
       ]
     },
     {
+      "name": "faceted-filter-bar",
+      "type": "registry:component",
+      "title": "Faceted filter bar",
+      "description": "Filter buttons with searchable values and counts, chips for the selection, Reset, and helpers to count and filter rows.",
+      "registryDependencies": ["command", "popover", "badge", "button", "separator"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/faceted-filter-bar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "file-dropzone",
       "type": "registry:component",
       "title": "File dropzone",
