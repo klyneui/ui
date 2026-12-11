@@ -31,7 +31,7 @@
     "components/unsaved-changes-guard",
     "components/upload-queue",
     "components/usage-meter",
-    "---Blocks (Pro)---",
+    "---Blocks---",
     "...blocks",
     "---Hooks---",
     "...hooks"

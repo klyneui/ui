@@ -349,6 +349,40 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "records-table",
+      "type": "registry:block",
+      "title": "Records table",
+      "description": "Search, filters with counts, a date range, column picker, sortable table with built-in cells, and paging, in client or server mode.",
+      "registryDependencies": [
+        "table",
+        "input",
+        "button",
+        "select",
+        "scroll-area",
+        "@verdeui/faceted-filter-bar",
+        "@verdeui/date-range-picker",
+        "@verdeui/column-picker",
+        "@verdeui/status-dot",
+        "@verdeui/relative-time",
+        "@verdeui/copy-button",
+        "@verdeui/inline-edit",
+        "@verdeui/expandable-text"
+      ],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/blocks/records-table/records-table.tsx",
+          "type": "registry:component",
+          "target": "components/records-table.tsx"
+        },
+        {
+          "path": "registry/free/blocks/records-table/query-records.ts",
+          "type": "registry:lib",
+          "target": "lib/query-records.ts"
+        }
+      ]
     }
   ]
 }

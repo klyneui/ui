@@ -1,0 +1,249 @@
+---
+title: Records table
+description: A table for a list of records, with search, filters with counts, a date range, a column picker, sorting, built-in cells and paging, in the browser or against your server.
+---
+
+<ComponentPreview name="records-table-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/records-table
+```
+
+This block puts the free Verde components together: the [faceted filter bar](/docs/components/faceted-filter-bar),
+the [date range picker](/docs/components/date-range-picker), the
+[column picker](/docs/components/column-picker), and the status dot, relative time, copy button,
+inline edit and expandable text cells. It installs them with it. You own the code: change
+anything in `components/records-table.tsx` and `lib/query-records.ts`.
+
+This version is built on the shadcn `Table` with its own logic and no table library. A version on
+TanStack Table and a headless `useRecordsTable` hook are coming as separate items.
+
+## Usage
+
+```tsx
+import { RecordsTable, type RecordColumn } from '@/components/records-table'
+
+interface Invoice {
+  id: string
+  customer: string
+  status: 'paid' | 'open' | 'overdue'
+  amount: number
+  updated: Date
+}
+
+const columns: RecordColumn<Invoice>[] = [
+  { id: 'id', header: 'Invoice', value: (r) => r.id, type: 'id', required: true },
+  { id: 'customer', header: 'Customer', value: (r) => r.customer },
+  { id: 'status', header: 'Status', value: (r) => r.status, type: 'status', facet: true },
+  {
+    id: 'amount',
+    header: 'Amount',
+    value: (r) => r.amount,
+    type: 'number',
+    number: { style: 'currency', currency: 'USD' },
+  },
+  { id: 'updated', header: 'Updated', value: (r) => r.updated, type: 'date' },
+]
+
+export function Invoices({ invoices }: { invoices: Invoice[] }) {
+  return (
+    <RecordsTable
+      rows={invoices}
+      columns={columns}
+      getRowId={(r) => r.id}
+      dateFilter={{ columnId: 'updated' }}
+    />
+  )
+}
+```
+
+## Columns
+
+Each column reads one value from a row with `value`. Search, sorting, filters and the built-in
+cells all use it.
+
+| Option       | Type                                                  | Default                          |
+| ------------ | ----------------------------------------------------- | -------------------------------- |
+| `id`         | `string`                                              |                                  |
+| `header`     | `string`                                              |                                  |
+| `value`      | `(row) => string \| number \| Date \| string[]`       |                                  |
+| `type`       | `CellType`                                            | `'text'`                         |
+| `cell`       | `(row) => ReactNode`                                  | the built-in cell for `type`     |
+| `sortable`   | `boolean`                                             | `true`                           |
+| `searchable` | `boolean`                                             | `true` for text, id, long-text   |
+| `facet`      | `boolean \| { label, multiple, searchable, options }` |                                  |
+| `editable`   | `boolean`                                             | `false`; text and long-text only |
+| `number`     | `Intl.NumberFormatOptions`                            |                                  |
+| `status`     | `Record<string, { color?, label? }>`                  |                                  |
+| `date`       | `{ cutoffDays?, locale? }`                            |                                  |
+| `hidden`     | `boolean`                                             | `false`                          |
+| `required`   | `boolean`                                             | `false`                          |
+| `align`      | `'start' \| 'end'`                                    | `'end'` for number               |
+| `className`  | `string`                                              |                                  |
+
+`hidden` columns start hidden and can be shown with the column picker; `required` columns can't be
+hidden. Empty values (`null`, `undefined`, `''`, `[]`) show as "—" and sort last in both
+directions.
+
+## Cell types
+
+| Type        | Cell                                                                       |
+| ----------- | -------------------------------------------------------------------------- |
+| `text`      | The value; an inline editor when `editable` and `onCellEdit` are set       |
+| `number`    | Formatted with `Intl.NumberFormat` and the `number` options, aligned right |
+| `id`        | Monospace, with a copy button                                              |
+| `status`    | A status dot; colours and labels from `status` (any CSS colour)            |
+| `date`      | Relative time ("3 days ago") with the exact time on hover                  |
+| `long-text` | Clamped to two lines with "Show more"                                      |
+
+A `cell` function replaces the built-in cell; the column still searches, sorts and filters on
+`value`.
+
+## Filters and the date range
+
+A column with `facet` becomes a filter in the toolbar, with its values and how many rows have
+each. The counts follow the other filters and the search, so they always say how many rows a click
+would show. Array values (tags) count once per value. Give `facet: { options }` to fix the order
+or the labels; counts are filled in.
+
+`dateFilter={{ columnId, label }}` adds a date range picker for a date column. Rows without a date
+are hidden while a range is set.
+
+## Variations
+
+<ComponentPreview name="records-table-variations-demo" />
+
+Compact rows, stripes, a 200 px scroll height, a custom owner cell, an editable title, and a
+button in the toolbar:
+
+| Prop                         | What it does                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `density`                    | `'comfortable'` (default) or `'compact'`                                                             |
+| `striped`                    | Alternating row backgrounds                                                                          |
+| `maxHeight`                  | Scroll vertically past this height (px or CSS length); `null` grows with the rows. Default `'32rem'` |
+| `stickyHeader`               | Keep the header in view while scrolling. Default `true`                                              |
+| `pageSizes`                  | Page size choices, first is the default; `[]` hides it                                               |
+| `searchable`, `columnPicker` | `false` removes the search box or the column picker                                                  |
+| `toolbarStart`, `toolbarEnd` | Your own controls at either end of the toolbar                                                       |
+| `empty`                      | Replaces the "No records match" state                                                                |
+| `onRowClick`                 | Rows become clickable and focusable (Enter opens)                                                    |
+| `onCellEdit`                 | Saves an edited `editable` cell; may return a promise                                                |
+
+## State
+
+The table keeps its own state: the search, filters, date range, sort, page, page size and the
+columns' order and visibility. Set where it starts with `defaultState`:
+
+```tsx
+import { RecordsTable, type RecordColumn } from '@/components/records-table'
+
+export function NewestFirst<T>(props: {
+  rows: T[]
+  columns: RecordColumn<T>[]
+  getRowId: (row: T) => string
+}) {
+  return (
+    <RecordsTable
+      {...props}
+      defaultState={{ sort: { columnId: 'updated', direction: 'desc' }, pageSize: 25 }}
+    />
+  )
+}
+```
+
+To keep it yourself (in the URL, or saved per user), pass `state` and `onStateChange`.
+`defaultRecordsState(columns, partial)` builds a starting state.
+
+## Server mode
+
+<ComponentPreview name="records-table-manual-demo" />
+
+With `manual`, the table shows `rows` as given and leaves searching, filtering, sorting and paging
+to you. It still draws the controls, and reports every change through `onStateChange` (the search
+after a 200 ms pause). Send that state to your server and pass back the page of rows, the `total`
+and the filter `facets`. `loading` dims the table and sets `aria-busy`. A page past the end
+(restored from a URL, or after the total shrank) shows as the last page; write the `page` your
+server answered with back into the state so the next request asks for it.
+
+`queryRecords` is the same logic the table runs in the browser, as a plain function, so a server
+that holds its rows in memory (or a demo) can answer with one call:
+
+```ts
+import { queryRecords, type RecordsTableState } from '@/lib/query-records'
+
+import { columns } from './columns'
+import { loadCustomers } from './data'
+
+export async function getCustomers(state: RecordsTableState) {
+  const { rows, total, facets, page } = queryRecords(await loadCustomers(), columns, state)
+  return { rows, total, facets, page }
+}
+```
+
+With a database, turn the same state into a query instead: `search` into a text match on the
+searchable columns, `filters` into `IN` conditions, `dateRange` into a range on the date column,
+`sort` into `ORDER BY`, and `page` and `pageSize` into `LIMIT` and `OFFSET`. Without `facets`,
+filters show the `options` you gave them, and a filter with neither is hidden.
+
+## `queryRecords`
+
+```ts
+function queryRecords<T>(
+  rows: T[],
+  columns: RecordColumn<T>[],
+  state: RecordsTableState,
+  options?: { dateColumn?: string; locale?: string },
+): { rows: T[]; total: number; facets: Record<string, FacetOption[]>; page: number }
+```
+
+It searches, applies the date range, counts the facets (each against the other filters), filters,
+sorts (stable, empty values last) and returns one page, with `page` clamped to the last page.
+
+## Props
+
+| Prop                         | Type                                              | Default         |
+| ---------------------------- | ------------------------------------------------- | --------------- |
+| `rows`                       | `T[]`                                             |                 |
+| `columns`                    | `RecordColumn<T>[]`                               |                 |
+| `getRowId`                   | `(row: T) => string`                              |                 |
+| `defaultState`               | `Partial<RecordsTableState>`                      |                 |
+| `state`, `onStateChange`     | `RecordsTableState`, `(state) => void`            |                 |
+| `manual`                     | `boolean`                                         | `false`         |
+| `total`                      | `number`                                          |                 |
+| `facets`                     | `Record<string, FacetOption[]>`                   |                 |
+| `loading`                    | `boolean`                                         | `false`         |
+| `dateFilter`                 | `{ columnId: string; label?: string }`            |                 |
+| `searchable`                 | `boolean`                                         | `true`          |
+| `columnPicker`               | `boolean`                                         | `true`          |
+| `pageSizes`                  | `number[]`                                        | `[10, 25, 50]`  |
+| `onCellEdit`                 | `(row, columnId, value) => void \| Promise<void>` |                 |
+| `onRowClick`                 | `(row: T) => void`                                |                 |
+| `density`                    | `'compact' \| 'comfortable'`                      | `'comfortable'` |
+| `striped`                    | `boolean`                                         | `false`         |
+| `maxHeight`                  | `number \| string \| null`                        | `'32rem'`       |
+| `stickyHeader`               | `boolean`                                         | `true`          |
+| `locale`                     | `string`                                          | the browser's   |
+| `toolbarStart`, `toolbarEnd` | `ReactNode`                                       |                 |
+| `empty`                      | `ReactNode`                                       |                 |
+| `labels`                     | `Partial<RecordsTableLabels>`                     |                 |
+| `className`                  | `string`                                          |                 |
+
+## Translation
+
+`labels` replaces every built-in text: `search`, `dateFilter`, `columns`, `reset`, `empty`,
+`emptyHint`, `pageSize`, `previous`, `next`, and the functions `rows(from, to, total)`,
+`page(page, pages)`, `sortAscending(header)`, `sortDescending(header)` and `clearSort(header)`.
+`locale` sets how numbers and dates are formatted.
+
+## Scrolling
+
+The table sits in a shadcn `ScrollArea`. Wide tables scroll sideways, and past `maxHeight` the
+rows scroll under a sticky header, with the toolbar and the footer staying in place.
+
+## Accessibility
+
+The table has a caption with the row count for screen readers. Sortable headers are buttons, and
+the sorted column has `aria-sort`; clicking cycles ascending, descending, off. The search box,
+filters, date range, column picker, page size and paging buttons are labelled controls that work
+from the keyboard. Clickable rows are focusable and open with Enter, and clicks on buttons inside
+a row (copy, edit) don't open it.
