@@ -1,6 +1,6 @@
 ---
 title: Stat card
-description: A KPI card with a formatted value, a coloured change since the last period, and a line, area or bar sparkline.
+description: A KPI card with a formatted value, a coloured change since the last period, a sparkline, goals, five looks and three layouts, plus a StatGroup strip.
 ---
 
 <ComponentPreview name="stat-card-demo" />
@@ -47,6 +47,42 @@ A zero change is grey.
 - `loading` shows skeletons in place of the value, change and sparkline, and sets `aria-busy`.
 - `value={null}` shows a dash.
 
+## Layouts and looks
+
+<ComponentPreview name="stat-card-layouts-demo" />
+
+- `layout="split"` puts the sparkline beside the value; `layout="icon"` shows the icon in a large
+  tinted tile next to the numbers.
+- `variant` is `default`, `muted` (flat and tinted), `outline` (border only), `ghost` (no card
+  chrome, for your own grids) or `accent` (a coloured edge that follows the change: primary when
+  it's good news, destructive when it's bad).
+- `target` shows progress toward a goal: a bar and "72% of $60,000 goal".
+- `showPrevious` adds the earlier value next to the change: "from $42,800".
+- `chart` takes anything to draw under the numbers instead of the sparkline. For a Recharts chart
+  with tooltips, use [Stat card chart](/docs/components/stat-card-chart).
+
+## StatGroup
+
+<ComponentPreview name="stat-card-group-demo" />
+
+`StatGroup` puts several stat cards in one card with dividers between them, the usual strip at the
+top of a dashboard. The cards inside drop their own border and shadow. `columns` sets how many sit
+side by side on wide screens (2, 3 or 4, default 4); on narrow screens they wrap.
+
+```tsx
+import { StatCard, StatGroup } from '@/components/stat-card'
+
+export function Overview() {
+  return (
+    <StatGroup columns={3}>
+      <StatCard label="Revenue" value={48210} delta={0.12} />
+      <StatCard label="Orders" value={1284} delta={0.03} />
+      <StatCard label="Refunds" value={2140} delta={0.12} goodDirection="down" />
+    </StatGroup>
+  )
+}
+```
+
 ## Sparkline
 
 `Sparkline` is exported on its own for tables and lists. It takes its colour from `currentColor`,
@@ -62,25 +98,29 @@ export function RowTrend({ values }: { values: number[] }) {
 
 ## Props
 
-| Prop                            | Type                                                | Default     |
-| ------------------------------- | --------------------------------------------------- | ----------- |
-| `label`                         | `ReactNode`                                         |             |
-| `value`                         | `number \| string \| null`                          |             |
-| `format`                        | `Intl.NumberFormatOptions \| (n: number) => string` |             |
-| `locale`                        | `string`                                            | `'en-US'`   |
-| `delta`                         | `number`                                            |             |
-| `previousValue`                 | `number`                                            |             |
-| `deltaFormat`                   | `'percent' \| 'number' \| (delta) => string`        | `'percent'` |
-| `goodDirection`                 | `'up' \| 'down'`                                    | `'up'`      |
-| `deltaLabel`                    | `string`                                            |             |
-| `deltaVariant`                  | `'text' \| 'badge'`                                 | `'text'`    |
-| `sparkline`                     | `number[]`                                          |             |
-| `sparklineVariant`              | `'line' \| 'area' \| 'bar'`                         | `'line'`    |
-| `icon`, `description`, `footer` | `ReactNode`                                         |             |
-| `loading`                       | `boolean`                                           | `false`     |
-| `size`                          | `'default' \| 'sm'`                                 | `'default'` |
-| `variant`                       | `'default' \| 'muted'`                              | `'default'` |
-| `labels`                        | `{ trend, sparkline, empty }`                       |             |
+| Prop                            | Type                                                       | Default     |
+| ------------------------------- | ---------------------------------------------------------- | ----------- |
+| `label`                         | `ReactNode`                                                |             |
+| `value`                         | `number \| string \| null`                                 |             |
+| `format`                        | `Intl.NumberFormatOptions \| (n: number) => string`        |             |
+| `locale`                        | `string`                                                   | `'en-US'`   |
+| `delta`                         | `number`                                                   |             |
+| `previousValue`                 | `number`                                                   |             |
+| `deltaFormat`                   | `'percent' \| 'number' \| (delta) => string`               | `'percent'` |
+| `goodDirection`                 | `'up' \| 'down'`                                           | `'up'`      |
+| `deltaLabel`                    | `string`                                                   |             |
+| `deltaVariant`                  | `'text' \| 'badge'`                                        | `'text'`    |
+| `sparkline`                     | `number[]`                                                 |             |
+| `sparklineVariant`              | `'line' \| 'area' \| 'bar'`                                | `'line'`    |
+| `icon`, `description`, `footer` | `ReactNode`                                                |             |
+| `loading`                       | `boolean`                                                  | `false`     |
+| `size`                          | `'default' \| 'sm'`                                        | `'default'` |
+| `variant`                       | `'default' \| 'muted' \| 'outline' \| 'ghost' \| 'accent'` | `'default'` |
+| `layout`                        | `'stacked' \| 'split' \| 'icon'`                           | `'stacked'` |
+| `target`                        | `number`                                                   |             |
+| `showPrevious`                  | `boolean`                                                  | `false`     |
+| `chart`                         | `ReactNode`                                                |             |
+| `labels`                        | `{ trend, sparkline, empty, target, previous }`            |             |
 
 `Sparkline` takes `data`, `variant`, `formatValue`, `label`, `strokeWidth` and `className`.
 

@@ -33,6 +33,7 @@
     "components/responsive-toolbar",
     "components/shortcut-dialog",
     "components/stat-card",
+    "components/stat-card-chart",
     "components/status-dot",
     "components/stepper",
     "components/tags-input",

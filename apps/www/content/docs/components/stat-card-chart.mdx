@@ -1,0 +1,87 @@
+---
+title: Stat card chart
+description: The stat card with a Recharts area, line or bar chart, with hover tooltips, a dashed comparison series, an optional axis and grid, built on the shadcn Chart.
+---
+
+<ComponentPreview name="stat-card-chart-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/stat-card-chart
+```
+
+This installs [Stat card](/docs/components/stat-card), the shadcn Chart component and
+[Recharts](https://recharts.org). It is a separate item so the plain stat card stays free of
+Recharts.
+
+```tsx
+import { StatCardChart } from '@/components/stat-card-chart'
+
+const data = [
+  { date: 'Mon', value: 1840, previous: 1700 },
+  { date: 'Tue', value: 2120, previous: 1810 },
+  { date: 'Wed', value: 1990, previous: 1920 },
+]
+
+export function Visitors() {
+  return (
+    <StatCardChart
+      label="Visitors"
+      value={5950}
+      previousValue={5430}
+      deltaLabel="vs last week"
+      data={data}
+      compareKey="previous"
+      seriesLabel="This week"
+      compareLabel="Last week"
+      showXAxis
+    />
+  )
+}
+```
+
+It takes every [Stat card](/docs/components/stat-card) prop (except the sparkline ones), so
+`format`, `delta`, `goodDirection`, `variant`, `layout`, `size`, `target` and the rest work the same.
+Tooltips format values with the card's `format`.
+
+## Chart types
+
+<ComponentPreview name="stat-card-chart-types-demo" />
+
+- `chartType` is `area` (with a fading fill, the default), `line` or `bar`.
+- `curve` is `monotone`, `linear` or `step`.
+- `compareKey` draws a second key from your data as a dashed line (or pale bars), such as last
+  period; a small legend names both series.
+- `showXAxis` and `showGrid` add an axis and horizontal grid lines; `formatX` formats x values.
+- `height` sets the chart's height in pixels, 96 by default.
+- `color` sets the series colour. By default it follows the change: primary when it's good news,
+  destructive when it's bad, grey when flat.
+- Series grow in on first render; `animate={false}` turns that off, and it's off automatically when
+  the system asks for reduced motion.
+
+## Props
+
+| Prop                          | Type                               | Default                |
+| ----------------------------- | ---------------------------------- | ---------------------- |
+| `data`                        | `Record<string, unknown>[]`        |                        |
+| `xKey`                        | `string`                           | `'date'`               |
+| `yKey`                        | `string`                           | `'value'`              |
+| `compareKey`                  | `string`                           |                        |
+| `chartType`                   | `'area' \| 'line' \| 'bar'`        | `'area'`               |
+| `curve`                       | `'monotone' \| 'linear' \| 'step'` | `'monotone'`           |
+| `height`                      | `number`                           | `96`                   |
+| `showXAxis`, `showGrid`       | `boolean`                          | `false`                |
+| `showTooltip`                 | `boolean`                          | `true`                 |
+| `showLegend`                  | `boolean`                          | with `compareKey`      |
+| `color`                       | `string`                           | follows the change     |
+| `seriesLabel`, `compareLabel` | `string`                           |                        |
+| `formatX`                     | `(x: unknown) => string`           |                        |
+| `chartLabel`                  | `string`                           | "Trend over 7 points…" |
+| `animate`                     | `boolean`                          | unless reduced motion  |
+
+Plus every Stat card prop except `sparkline`, `sparklineVariant` and `chart`.
+
+## Accessibility
+
+The chart is an image named by its range, such as "Trend over 7 points, from 1,840 to 1,710", and
+the legend sits outside it as text. Recharts' keyboard support is on: focus the chart and use the
+arrow keys to move the tooltip between points. The change itself is announced as in the stat card.

@@ -10,6 +10,7 @@ import {
   CardFooter,
   CardHeader,
 } from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export type Trend = 'up' | 'down' | 'flat'
@@ -22,6 +23,10 @@ export interface StatCardLabels {
   sparkline: (count: number, first: string, last: string) => string
   /** Shown when `value` is null. */
   empty: string
+  /** Under a `target` bar, e.g. "72% of $60,000 goal". */
+  target: (percent: string, target: string) => string
+  /** With `showPrevious`, e.g. "from $42,800". */
+  previous: (value: string) => string
 }
 
 export const defaultStatCardLabels: StatCardLabels = {
@@ -31,6 +36,8 @@ export const defaultStatCardLabels: StatCardLabels = {
   },
   sparkline: (count, first, last) => `Trend over ${count} points, from ${first} to ${last}`,
   empty: '—',
+  target: (percent, target) => `${percent} of ${target} goal`,
+  previous: (value) => `from ${value}`,
 }
 
 export type StatFormat = Intl.NumberFormatOptions | ((value: number) => string)
@@ -46,7 +53,8 @@ function numberFormat(locale: string, options: Intl.NumberFormatOptions = {}) {
   return formatter
 }
 
-function formatStat(value: number, format: StatFormat | undefined, locale: string) {
+/** Formats a stat the way the card does: Intl options or a function. */
+export function formatStat(value: number, format: StatFormat | undefined, locale: string) {
   return typeof format === 'function' ? format(value) : numberFormat(locale, format).format(value)
 }
 
@@ -209,8 +217,69 @@ export interface StatCardProps extends Omit<React.ComponentProps<'div'>, 'childr
   footer?: React.ReactNode
   loading?: boolean
   size?: 'sm' | 'default'
-  variant?: 'default' | 'muted'
+  /**
+   * `default` card, `muted` (flat, tinted), `outline` (border only), `ghost` (no card chrome, for
+   * grids and `StatGroup`) or `accent` (a coloured edge that follows the trend).
+   */
+  variant?: 'default' | 'muted' | 'outline' | 'ghost' | 'accent'
+  /**
+   * `stacked` (default): label, value, then the sparkline. `split`: the sparkline beside the
+   * value. `icon`: the icon in a large tinted tile beside the numbers.
+   */
+  layout?: 'stacked' | 'split' | 'icon'
+  /** A goal for the value: shows a progress bar and "72% of $60,000 goal". */
+  target?: number
+  /** Show the previous value next to the change, e.g. "from $42,800". Needs `previousValue`. */
+  showPrevious?: boolean
+  /** Anything drawn under the numbers, in place of the sparkline, e.g. a chart. */
+  chart?: React.ReactNode
   labels?: Partial<StatCardLabels>
+}
+
+const StatGroupContext = React.createContext(false)
+
+const variantClass = {
+  default: '',
+  muted: 'bg-muted/50 shadow-none',
+  outline: 'bg-transparent shadow-none',
+  ghost: 'border-0 bg-transparent shadow-none',
+  accent: 'border-s-4 shadow-none',
+}
+const accentClass: Record<Tone, string> = {
+  positive: 'border-s-primary',
+  negative: 'border-s-destructive',
+  neutral: 'border-s-muted-foreground/40',
+}
+
+const groupColumns = {
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+}
+
+export interface StatGroupProps extends React.ComponentProps<'div'> {
+  /** Stats per row on wide screens. Default 4. */
+  columns?: 2 | 3 | 4
+}
+
+/** Several stat cards in one card, divided by lines: the usual dashboard strip. */
+export function StatGroup({ columns = 4, className, children, ...props }: StatGroupProps) {
+  return (
+    <StatGroupContext value={true}>
+      <Card
+        data-slot="stat-group"
+        data-columns={columns}
+        className={cn(
+          'bg-border grid gap-px overflow-hidden p-0 *:rounded-none',
+          groupColumns[columns],
+          className,
+        )}
+        {...props}
+      >
+        {children}
+      </Card>
+    </StatGroupContext>
+  )
 }
 
 /** A KPI: label, big number, change since last period and an optional sparkline. */
@@ -232,13 +301,19 @@ export function StatCard({
   footer,
   loading = false,
   size = 'default',
-  variant = 'default',
+  variant: variantProp,
+  layout = 'stacked',
+  target,
+  showPrevious = false,
+  chart,
   labels: labelsProp,
   className,
   ...props
 }: StatCardProps) {
   const labels = { ...defaultStatCardLabels, ...labelsProp }
   const small = size === 'sm'
+  const inGroup = React.useContext(StatGroupContext)
+  const variant = variantProp ?? (inGroup ? 'ghost' : 'default')
 
   const delta =
     deltaProp ??
@@ -279,92 +354,197 @@ export function StatCard({
         ? formatStat(value, format, locale)
         : value
   const TrendIcon = trend ? trendIcon[trend] : null
+  const pad = small && 'px-4'
+
+  const valueNode = (
+    <div
+      data-slot="stat-card-value"
+      className={cn(
+        'font-semibold tracking-tight tabular-nums',
+        small ? 'text-2xl' : 'text-3xl',
+        value === null && 'text-muted-foreground',
+      )}
+    >
+      {valueText}
+    </div>
+  )
+
+  const deltaNode = trend && tone && (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      <span
+        data-slot="stat-card-delta"
+        data-trend={trend}
+        data-tone={tone}
+        className={cn(
+          'inline-flex items-center gap-0.5 font-medium tabular-nums',
+          toneClass[tone],
+          deltaVariant === 'badge' && cn('rounded-full px-1.5 py-0.5', toneBadgeClass[tone]),
+        )}
+      >
+        <span className="sr-only">
+          {labels.trend(trend, formatDelta(Math.abs(delta!), false), deltaLabel)}
+        </span>
+        <span aria-hidden className="inline-flex items-center gap-0.5">
+          {TrendIcon && <TrendIcon className="size-3.5" />}
+          {formatDelta(delta!, true)}
+        </span>
+      </span>
+      {deltaLabel && (
+        <span aria-hidden className="text-muted-foreground">
+          {deltaLabel}
+        </span>
+      )}
+      {showPrevious && previousValue !== undefined && (
+        <span className="text-muted-foreground">
+          {labels.previous(formatStat(previousValue, format, locale))}
+        </span>
+      )}
+    </div>
+  )
+
+  const targetPercent =
+    target !== undefined && target > 0 && typeof value === 'number' ? value / target : undefined
+  const targetText =
+    targetPercent !== undefined
+      ? labels.target(
+          numberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(
+            targetPercent,
+          ),
+          formatStat(target!, format, locale),
+        )
+      : undefined
+  const targetNode = targetText && (
+    <div className="mt-1 grid gap-1.5">
+      <Progress
+        value={Math.min(100, Math.round(targetPercent! * 100))}
+        aria-valuenow={Math.min(100, Math.round(targetPercent! * 100))}
+        aria-label={targetText}
+        className={cn(
+          'h-1.5',
+          targetPercent! >= 1 && '[&>[data-slot=progress-indicator]]:bg-primary',
+        )}
+      />
+      <span className="text-muted-foreground text-xs">{targetText}</span>
+    </div>
+  )
+
+  const descriptionNode = description && (
+    <div className="text-muted-foreground text-xs">{description}</div>
+  )
+
+  const sparkNode =
+    sparkline && sparkline.length > 0 ? (
+      <Sparkline
+        data={sparkline}
+        variant={sparklineVariant}
+        formatValue={(v) => formatStat(v, format, locale)}
+        labels={labels}
+        className={cn(
+          tone ? toneClass[tone] : 'text-primary',
+          layout === 'split' ? 'h-12' : cn('mt-1', small && 'h-6'),
+        )}
+      />
+    ) : null
+
+  const skeleton = (
+    <>
+      <Skeleton className={small ? 'h-7 w-20' : 'h-9 w-28'} />
+      {delta !== undefined && <Skeleton className="h-4 w-24" />}
+      {(sparkline || chart) && <Skeleton className="mt-1 h-8 w-full" />}
+    </>
+  )
+
+  const numbers = (
+    <>
+      {valueNode}
+      {deltaNode}
+      {descriptionNode}
+      {targetNode}
+    </>
+  )
+
+  let body: React.ReactNode
+  if (layout === 'icon') {
+    body = (
+      <CardContent className={cn('grid gap-3', pad)}>
+        <div className="flex items-start gap-4">
+          {icon && (
+            <span
+              data-slot="stat-card-icon"
+              className={cn(
+                'bg-primary/10 text-primary flex shrink-0 items-center justify-center rounded-lg',
+                small
+                  ? "size-10 [&_svg:not([class*='size-'])]:size-5"
+                  : "size-12 [&_svg:not([class*='size-'])]:size-6",
+              )}
+            >
+              {icon}
+            </span>
+          )}
+          <div className="grid min-w-0 flex-1 gap-1.5">
+            <CardDescription className="font-medium">{label}</CardDescription>
+            {loading ? skeleton : numbers}
+          </div>
+        </div>
+        {!loading && (chart ?? sparkNode)}
+      </CardContent>
+    )
+  } else {
+    body = (
+      <>
+        <CardHeader className={cn(pad)}>
+          <CardDescription className="font-medium">{label}</CardDescription>
+          {icon && (
+            <CardAction className="text-muted-foreground [&_svg:not([class*='size-'])]:size-4">
+              {icon}
+            </CardAction>
+          )}
+        </CardHeader>
+        {layout === 'split' && !loading && !chart ? (
+          <CardContent className={cn('flex items-end gap-4', pad)}>
+            <div className="grid min-w-0 flex-1 gap-1.5">{numbers}</div>
+            {sparkNode && (
+              <div data-slot="stat-card-side" className="w-2/5 shrink-0">
+                {sparkNode}
+              </div>
+            )}
+          </CardContent>
+        ) : (
+          <CardContent className={cn('grid gap-1.5', pad)}>
+            {loading ? (
+              skeleton
+            ) : (
+              <>
+                {numbers}
+                {chart ?? sparkNode}
+              </>
+            )}
+          </CardContent>
+        )}
+      </>
+    )
+  }
 
   return (
     <Card
       data-slot="stat-card"
       data-size={size}
       data-variant={variant}
+      data-layout={layout}
+      data-tone={tone}
       aria-busy={loading || undefined}
       className={cn(
         small ? 'gap-2 py-4' : 'gap-3',
-        variant === 'muted' && 'bg-muted/50 shadow-none',
+        variantClass[variant],
+        variant === 'accent' && accentClass[tone ?? 'positive'],
+        inGroup && 'bg-card',
         className,
       )}
       {...props}
     >
-      <CardHeader className={cn(small && 'px-4')}>
-        <CardDescription className="font-medium">{label}</CardDescription>
-        {icon && (
-          <CardAction className="text-muted-foreground [&_svg:not([class*='size-'])]:size-4">
-            {icon}
-          </CardAction>
-        )}
-      </CardHeader>
-      <CardContent className={cn('grid gap-1.5', small && 'px-4')}>
-        {loading ? (
-          <>
-            <Skeleton className={small ? 'h-7 w-20' : 'h-9 w-28'} />
-            {delta !== undefined && <Skeleton className="h-4 w-24" />}
-            {sparkline && <Skeleton className="mt-1 h-8 w-full" />}
-          </>
-        ) : (
-          <>
-            <div
-              data-slot="stat-card-value"
-              className={cn(
-                'font-semibold tracking-tight tabular-nums',
-                small ? 'text-2xl' : 'text-3xl',
-                value === null && 'text-muted-foreground',
-              )}
-            >
-              {valueText}
-            </div>
-            {trend && tone && (
-              <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span
-                  data-slot="stat-card-delta"
-                  data-trend={trend}
-                  data-tone={tone}
-                  className={cn(
-                    'inline-flex items-center gap-0.5 font-medium tabular-nums',
-                    toneClass[tone],
-                    deltaVariant === 'badge' &&
-                      cn('rounded-full px-1.5 py-0.5', toneBadgeClass[tone]),
-                  )}
-                >
-                  <span className="sr-only">
-                    {labels.trend(trend, formatDelta(Math.abs(delta!), false), deltaLabel)}
-                  </span>
-                  <span aria-hidden className="inline-flex items-center gap-0.5">
-                    {TrendIcon && <TrendIcon className="size-3.5" />}
-                    {formatDelta(delta!, true)}
-                  </span>
-                </span>
-                {deltaLabel && (
-                  <span aria-hidden className="text-muted-foreground">
-                    {deltaLabel}
-                  </span>
-                )}
-              </div>
-            )}
-            {description && <div className="text-muted-foreground text-xs">{description}</div>}
-            {sparkline && sparkline.length > 0 && (
-              <Sparkline
-                data={sparkline}
-                variant={sparklineVariant}
-                formatValue={(v) => formatStat(v, format, locale)}
-                labels={labels}
-                className={cn('mt-1', tone ? toneClass[tone] : 'text-primary', small && 'h-6')}
-              />
-            )}
-          </>
-        )}
-      </CardContent>
+      {body}
       {footer && (
-        <CardFooter className={cn('text-muted-foreground text-xs', small && 'px-4')}>
-          {footer}
-        </CardFooter>
+        <CardFooter className={cn('text-muted-foreground text-xs', pad)}>{footer}</CardFooter>
       )}
     </Card>
   )

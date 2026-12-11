@@ -475,12 +475,26 @@
       "name": "stat-card",
       "type": "registry:component",
       "title": "Stat card",
-      "description": "KPI card with a formatted value, a good/bad coloured change, and a line, area or bar sparkline. Small and muted variants, loading skeleton.",
-      "registryDependencies": ["card", "skeleton"],
+      "description": "KPI card with a formatted value, a good/bad coloured change and a sparkline: five looks, split and icon layouts, goals, and a StatGroup strip.",
+      "registryDependencies": ["card", "skeleton", "progress"],
       "dependencies": ["cn", "lucide-react"],
       "files": [
         {
           "path": "registry/free/components/stat-card.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "stat-card-chart",
+      "type": "registry:component",
+      "title": "Stat card chart",
+      "description": "The stat card with a Recharts area, line or bar chart: hover tooltips, a dashed comparison series, optional axis and grid.",
+      "registryDependencies": ["chart", "@verdeui/stat-card"],
+      "dependencies": ["cn", "recharts"],
+      "files": [
+        {
+          "path": "registry/free/components/stat-card-chart.tsx",
           "type": "registry:component"
         }
       ]
