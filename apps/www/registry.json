@@ -484,6 +484,75 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "highlight-text",
+      "type": "registry:component",
+      "title": "Highlight text",
+      "description": "Marks search matches inside text, ignoring case and accents: word-start or whole-word matching, mark, underline or bold, and search-result snippets.",
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/highlight-text.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "responsive-toolbar",
+      "type": "registry:component",
+      "title": "Responsive toolbar",
+      "description": "A row of actions that folds into a \"More\" menu when space runs out: priorities, pinned actions, an icons-first mode and arrow-key navigation.",
+      "registryDependencies": ["button", "dropdown-menu", "tooltip"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/responsive-toolbar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "activity-log",
+      "type": "registry:component",
+      "title": "Activity log",
+      "description": "Who changed what and when, grouped by day: avatars, live relative times, before → after field changes and comments, as a timeline or a list.",
+      "registryDependencies": ["avatar", "button", "@verdeui/relative-time", "@verdeui/value-diff"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/activity-log.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "masked-input",
+      "type": "registry:component",
+      "title": "Masked input",
+      "description": "Formats as you type: phone, card, expiry, IBAN, date and postcode presets, custom masks, raw or formatted values and a ghost pattern.",
+      "registryDependencies": ["input"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/masked-input.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "shortcut-dialog",
+      "type": "registry:component",
+      "title": "Shortcut dialog",
+      "description": "Lists keyboard shortcuts in a dialog opened with \"?\": groups, search, Mac and Windows keys, sequences and alternatives, plus a Shortcut component.",
+      "registryDependencies": ["dialog", "input", "kbd", "@verdeui/highlight-text"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/shortcut-dialog.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

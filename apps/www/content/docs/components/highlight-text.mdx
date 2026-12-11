@@ -1,0 +1,58 @@
+---
+title: Highlight text
+description: Marks search matches inside text, ignoring case and accents, with word-start and whole-word matching, three styles and search-result snippets.
+---
+
+<ComponentPreview name="highlight-text-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/highlight-text
+```
+
+```tsx
+import { HighlightText } from '@/components/highlight-text'
+
+export function CustomerName({ name, search }: { name: string; search: string }) {
+  return <HighlightText text={name} query={search} />
+}
+```
+
+Each word of the query is matched on its own, so "cafe ma" marks "Café" and "Málaga". Matching
+ignores case and accents by default; overlapping matches are merged into one mark.
+
+## Options
+
+<ComponentPreview name="highlight-text-options-demo" />
+
+- `match="word-start"` only matches at the start of a word: "pa" finds "payment" but not "unpaid".
+  `match="exact-word"` matches whole words only.
+- `splitWords={false}` matches the query as one phrase.
+- `variant` is `mark` (tinted, the default), `underline` or `bold`; `highlightClassName` adds
+  classes, and `renderHighlight` draws each match yourself.
+- `snippet={n}` shows only n characters each side of the first match, with "…" where text is cut,
+  for search results.
+- `maxHighlights` marks only the first n matches.
+
+`findHighlights(text, query, options)` returns the matched ranges, `{ start, end }[]`, in the
+original text. Use it to filter rows with the same rules the marks use.
+
+## Props
+
+| Prop                 | Type                                         | Default      |
+| -------------------- | -------------------------------------------- | ------------ |
+| `text`               | `string`                                     |              |
+| `query`              | `string \| string[]`                         |              |
+| `match`              | `'contains' \| 'word-start' \| 'exact-word'` | `'contains'` |
+| `splitWords`         | `boolean`                                    | `true`       |
+| `caseSensitive`      | `boolean`                                    | `false`      |
+| `ignoreAccents`      | `boolean`                                    | `true`       |
+| `variant`            | `'mark' \| 'underline' \| 'bold'`            | `'mark'`     |
+| `highlightClassName` | `string`                                     |              |
+| `renderHighlight`    | `(part: string, index: number) => ReactNode` |              |
+| `maxHighlights`      | `number`                                     |              |
+| `snippet`            | `number`                                     |              |
+
+## Accessibility
+
+Matches use the `<mark>` element, so the marked text stays plain text that screen readers and
+copy-paste see unchanged. The marks use theme tokens and work in light and dark mode.

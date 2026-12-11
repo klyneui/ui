@@ -1,0 +1,76 @@
+---
+title: Activity log
+description: Who changed what and when, grouped by day, with avatars, live relative times, before → after field changes and comments, as a timeline or a list.
+---
+
+<ComponentPreview name="activity-log-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/activity-log
+```
+
+```tsx
+import { ActivityLog } from '@/components/activity-log'
+
+export function InvoiceHistory() {
+  return (
+    <ActivityLog
+      entries={[
+        {
+          id: '2',
+          actor: { name: 'Ada Lovelace', avatarUrl: '/avatars/ada.png' },
+          action: 'updated',
+          target: 'Invoice #1042',
+          time: '2026-12-12T09:30:00Z',
+          changes: [{ label: 'Status', before: 'Draft', after: 'Sent' }],
+        },
+        { id: '1', action: 'Invoice #1042 was created', time: '2026-12-11T16:05:00Z' },
+      ]}
+    />
+  )
+}
+```
+
+Each entry reads "**Ada Lovelace** updated **Invoice #1042** · 2 hours ago". Leave out `actor`
+for system events, or pass an `icon` instead of the avatar. Without an image, avatars show the
+person's initials. Times keep updating and show the exact time on hover (from
+[Relative time](/docs/components/relative-time)); field changes use
+[Value diff](/docs/components/value-diff).
+
+## Variants
+
+<ComponentPreview name="activity-log-variants-demo" />
+
+- `variant` is `timeline` (avatars joined by a line, the default) or `list` (rows with dividers).
+- `groupBy="none"` shows one list without day headings.
+- `order` is `newest` first (default), `oldest` first, or `none` to keep your order.
+- `collapseAfter={n}` shows n entries per day with a "Show 3 more" button.
+- `density="compact"` for side panels.
+
+Days start at midnight in `timeZone` (default: the browser's). On the server, day headings use UTC
+dates; after hydration they switch to the browser's zone, with "Today" and "Yesterday".
+
+## Props
+
+| Prop            | Type                                              | Default      |
+| --------------- | ------------------------------------------------- | ------------ |
+| `entries`       | `ActivityEntry[]`                                 |              |
+| `variant`       | `'timeline' \| 'list'`                            | `'timeline'` |
+| `groupBy`       | `'day' \| 'none'`                                 | `'day'`      |
+| `order`         | `'newest' \| 'oldest' \| 'none'`                  | `'newest'`   |
+| `collapseAfter` | `number`                                          |              |
+| `density`       | `'default' \| 'compact'`                          | `'default'`  |
+| `timeZone`      | `string`                                          |              |
+| `locale`        | `string`                                          |              |
+| `headingAs`     | `'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6'`            | `'h3'`       |
+| `empty`         | `ReactNode`                                       |              |
+| `labels`        | `{ today, yesterday, showMore, showLess, empty }` |              |
+
+An entry is `{ id, actor?: { name, avatarUrl? }, action, target?, time, changes?, comment?, icon? }`;
+`changes` is a list of `{ label, before, after, format? }`.
+
+## Accessibility
+
+Each day is a section named by its heading, with an ordered list of entries. Times are `<time>`
+elements with a machine-readable date that keyboard users can focus to see the exact time. Field
+changes are read as "Changed from Draft to Sent".

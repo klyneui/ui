@@ -1,0 +1,76 @@
+---
+title: Shortcut dialog
+description: Lists keyboard shortcuts in a dialog opened with "?", grouped and searchable, with Mac and Windows keys, sequences and alternatives, plus a Shortcut component for menus.
+---
+
+<ComponentPreview name="shortcut-dialog-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/shortcut-dialog
+```
+
+```tsx
+import { ShortcutDialog } from '@/components/shortcut-dialog'
+
+export function AppShortcuts() {
+  return (
+    <ShortcutDialog
+      shortcuts={[
+        { keys: 'mod+k', description: 'Open command menu', group: 'General' },
+        { keys: 'g i', description: 'Go to invoices', group: 'Navigation' },
+        { keys: ['j', 'arrowdown'], description: 'Next row', group: 'Table' },
+      ]}
+    />
+  )
+}
+```
+
+Render it once, near the root of your app. Pressing <kbd>?</kbd> anywhere opens it, except while
+typing in a field. The dialog only lists shortcuts; your app still handles them.
+
+## Keys
+
+- `+` joins a combination: `mod+k`, `shift+arrowup`.
+- A space separates a sequence: `g i` means G, then I.
+- An array lists alternatives: `['j', 'arrowdown']`.
+- `mod` shows ⌘ on Mac and Ctrl elsewhere. Named keys include `enter`, `escape`, `tab`,
+  `backspace`, `delete`, `space` and the arrows.
+
+The platform is detected after hydration (the server renders Ctrl); pass `platform` to fix it.
+
+## Shortcut
+
+<ComponentPreview name="shortcut-dialog-options-demo" />
+
+`Shortcut` shows the same keys anywhere: in menu items, tooltips and help text.
+
+```tsx
+import { Shortcut } from '@/components/shortcut-dialog'
+
+export function SaveHint() {
+  return <Shortcut keys="mod+s" />
+}
+```
+
+`formatShortcut(keys, platform)` returns the keys as text, step by step.
+
+## Props
+
+| Prop                   | Type                                     | Default                |
+| ---------------------- | ---------------------------------------- | ---------------------- |
+| `shortcuts`            | `{ keys, description, group? }[]`        |                        |
+| `hotkey`               | `string \| false`                        | `'?'`                  |
+| `open`, `defaultOpen`  | `boolean`                                | `false`                |
+| `onOpenChange`         | `(open: boolean) => void`                |                        |
+| `trigger`              | `ReactNode`                              |                        |
+| `title`, `description` | `ReactNode`                              | `'Keyboard shortcuts'` |
+| `search`               | `boolean`                                | `true`                 |
+| `columns`              | `1 \| 2`                                 | `2`                    |
+| `platform`             | `'mac' \| 'other'`                       | detected               |
+| `labels`               | `{ title, search, noResults, then, or }` |                        |
+
+## Accessibility
+
+Built on the shadcn Dialog, named by its title. Keys are drawn with `<kbd>`, and screen readers hear
+a spoken version instead, such as "Command Shift P" or "G then I". Search matches are marked with
+`<mark>`.

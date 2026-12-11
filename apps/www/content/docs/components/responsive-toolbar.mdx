@@ -1,0 +1,80 @@
+---
+title: Responsive toolbar
+description: A row of actions that folds into a "More" menu when space runs out, by priority, with an icons-first mode, pinned actions and arrow-key navigation.
+---
+
+<ComponentPreview name="responsive-toolbar-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/responsive-toolbar
+```
+
+```tsx
+import { DownloadIcon, PencilIcon, TrashIcon } from 'lucide-react'
+
+import { ResponsiveToolbar } from '@/components/responsive-toolbar'
+
+export function RowActions({ onEdit, onExport, onDelete }: Record<string, () => void>) {
+  return (
+    <ResponsiveToolbar
+      aria-label="Row actions"
+      items={[
+        { id: 'edit', label: 'Edit', icon: <PencilIcon />, onSelect: onEdit, pinned: true },
+        { id: 'export', label: 'Export', icon: <DownloadIcon />, onSelect: onExport },
+        { type: 'separator', id: 'sep' },
+        {
+          id: 'delete',
+          label: 'Delete',
+          icon: <TrashIcon />,
+          onSelect: onDelete,
+          variant: 'destructive',
+        },
+      ]}
+    />
+  )
+}
+```
+
+The toolbar measures an invisible copy of its actions and watches its own width, so it adapts to
+its container, not the window: it works in table headers, side panels and cards.
+
+## Choosing what folds
+
+- Actions fold from the end. Give an action a higher `priority` to keep it visible longer.
+- `pinned` actions never fold.
+- Separators disappear when they would sit at an edge; separators between folded actions become
+  menu separators.
+- `variant: 'destructive'` styles the action in the toolbar and in the menu.
+
+## Options
+
+<ComponentPreview name="responsive-toolbar-options-demo" />
+
+- `collapse="icons"` first drops every label, keeping icon buttons with tooltips, and only then
+  folds actions into the menu.
+- `iconOnly` on an action always shows just its icon, named by its label.
+- `size` is `sm` (default) or `default`; `align="end"` puts the actions on the right; `moreLabel`
+  names the More button.
+
+`fitToolbar(measures, available, options)` is the pure function that decides the layout, exported
+for custom toolbars.
+
+## Props
+
+| Prop        | Type                | Default          |
+| ----------- | ------------------- | ---------------- |
+| `items`     | `ToolbarItem[]`     |                  |
+| `collapse`  | `'menu' \| 'icons'` | `'menu'`         |
+| `size`      | `'sm' \| 'default'` | `'sm'`           |
+| `align`     | `'start' \| 'end'`  | `'start'`        |
+| `moreLabel` | `string`            | `'More actions'` |
+| `className` | `string`            |                  |
+
+An action is `{ id, label, icon?, onSelect?, disabled?, variant?, priority?, pinned?, iconOnly? }`;
+a separator is `{ type: 'separator', id }`.
+
+## Accessibility
+
+The row has `role="toolbar"`, so give it an `aria-label`. It is one tab stop: the arrow keys move
+between actions, Home and End jump to the ends, and the More button opens with Enter, Space or the
+down arrow. Icon-only actions are named by their label and show it in a tooltip.

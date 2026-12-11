@@ -1,0 +1,87 @@
+---
+title: Masked input
+description: A text field that formats as you type, for phone numbers, cards, IBANs, dates and codes, with presets, custom masks, raw or formatted values and a ghost pattern.
+---
+
+<ComponentPreview name="masked-input-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/masked-input
+```
+
+```tsx
+import * as React from 'react'
+
+import { MaskedInput, masks } from '@/components/masked-input'
+
+export function PhoneField() {
+  const [phone, setPhone] = React.useState('')
+  return (
+    <MaskedInput aria-label="Phone" mask={masks.phoneUS} value={phone} onValueChange={setPhone} />
+  )
+}
+```
+
+`value` holds only the characters that fill the mask (`5550142` for `(555) 014-2`); set
+`valueMode="formatted"` to work with the formatted text instead. `onValueChange` also passes
+`{ raw, formatted, complete }`.
+
+Pasted and autofilled text is reformatted, characters that don't fit are skipped, and Backspace
+over a ")" or "-" deletes the digit before it. The caret stays after the character you typed.
+
+## Masks
+
+`9` is a digit, `a` a letter, `*` a letter or digit, and `\` makes the next character literal;
+anything else is shown as is. A mask can also be a function of the characters typed so far, for
+formats whose shape depends on the value.
+
+| Preset             | Pattern                 | Notes                         |
+| ------------------ | ----------------------- | ----------------------------- |
+| `masks.phoneUS`    | `(999) 999-9999`        | `autocomplete="tel-national"` |
+| `masks.card`       | `9999 9999 9999 9999`   | 4-6-5 for American Express    |
+| `masks.expiry`     | `99/99`                 | `autocomplete="cc-exp"`       |
+| `masks.cvc`        | `999`                   | `autocomplete="cc-csc"`       |
+| `masks.iban`       | `aa99 **** …`           | Length from the country code  |
+| `masks.date`       | `99/99/9999`            |                               |
+| `masks.time`       | `99:99`                 |                               |
+| `masks.postcodeUK` | `SW1A 1AA`, `M1 1AE`…   | Upper case                    |
+| `masks.zipUS`      | `99999` or `99999-9999` |                               |
+
+Presets also set `inputMode` and `autoComplete`, so phones show the right keyboard and browsers
+can autofill. Pass your own preset as `{ mask, transform?, inputMode?, autoComplete? }`.
+
+## Options
+
+<ComponentPreview name="masked-input-options-demo" />
+
+- `showMask` shows the rest of the pattern behind the text: `"focus"` while editing, `"always"`, or
+  never (the default; the pattern is the placeholder instead).
+- `placeholderChar` is the character for empty slots, `_` by default.
+- `transform="upper"` or `"lower"`, or a function, changes letters as they are typed.
+- `invalidWhen="incomplete-on-blur"` (the default) sets `aria-invalid` when a started value is
+  left incomplete; `"never"` leaves validation to you.
+
+`applyMask(text, mask)` formats any text the same way, for tables and exports.
+
+## Props
+
+| Prop               | Type                                      | Default                |
+| ------------------ | ----------------------------------------- | ---------------------- |
+| `mask`             | `string \| (raw) => string \| MaskPreset` |                        |
+| `value`            | `string`                                  |                        |
+| `defaultValue`     | `string`                                  |                        |
+| `onValueChange`    | `(value, { raw, formatted, complete })`   |                        |
+| `valueMode`        | `'raw' \| 'formatted'`                    | `'raw'`                |
+| `transform`        | `'upper' \| 'lower' \| (char) => string`  |                        |
+| `placeholderChar`  | `string`                                  | `'_'`                  |
+| `showMask`         | `'focus' \| 'always' \| false`            | `false`                |
+| `invalidWhen`      | `'incomplete-on-blur' \| 'never'`         | `'incomplete-on-blur'` |
+| `wrapperClassName` | `string`                                  |                        |
+
+Other props go to the input.
+
+## Accessibility
+
+It is a normal text input, so give it a label. The ghost pattern is hidden from screen readers,
+which read the formatted value. An incomplete value is marked with `aria-invalid` only after the
+person leaves the field, not while they type.
