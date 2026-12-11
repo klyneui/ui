@@ -1,0 +1,181 @@
+---
+title: useRecordsTable
+description: The records table's logic without its markup. Search, filters with counts, a date range, sorting, paging, column state and server mode, for cards, lists or your own table.
+---
+
+<ComponentPreview name="use-records-table-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/use-records-table
+```
+
+The [records table](/docs/blocks/records-table) block is built on this hook. Use the hook when
+your records aren't a table, or when you want your own markup: a grid of cards, a list, a kanban
+column. You get the same searching, counting, sorting and paging, and draw it however you like.
+
+## Usage
+
+```tsx
+import { useRecordsTable, type RecordColumn } from '@/hooks/use-records-table'
+
+interface Contact {
+  id: string
+  name: string
+  company: string
+}
+
+const columns: RecordColumn<Contact>[] = [
+  { id: 'name', header: 'Name', value: (c) => c.name },
+  { id: 'company', header: 'Company', value: (c) => c.company, facet: true },
+]
+
+export function Contacts({ contacts }: { contacts: Contact[] }) {
+  const records = useRecordsTable({ rows: contacts, columns })
+  return (
+    <div>
+      <input {...records.getSearchInputProps()} />
+      <ul>
+        {records.rows.map((contact) => (
+          <li key={contact.id}>{contact.name}</li>
+        ))}
+      </ul>
+      <p>{records.summary}</p>
+      <button {...records.getPreviousPageProps()}>Previous</button>
+      <button {...records.getNextPageProps()}>Next</button>
+    </div>
+  )
+}
+```
+
+Columns use the same `RecordColumn` config as the records table: `value` reads what search,
+sorting and filters use; `facet` makes a column a filter; `searchable`, `sortable` and `hidden`
+work the same. The cell options (`type`, `cell`, `number`, `status`) are there for your own
+rendering.
+
+## Options
+
+| Option                   | Type                                   | Default        |
+| ------------------------ | -------------------------------------- | -------------- |
+| `rows`                   | `T[]`                                  |                |
+| `columns`                | `RecordColumn<T>[]`                    |                |
+| `getRowId`               | `(row: T) => string`                   |                |
+| `defaultState`           | `Partial<RecordsTableState>`           |                |
+| `state`, `onStateChange` | `RecordsTableState`, `(state) => void` |                |
+| `manual`                 | `boolean`                              | `false`        |
+| `total`                  | `number`                               |                |
+| `facets`                 | `Record<string, FacetOption[]>`        |                |
+| `dateColumn`             | `string`                               |                |
+| `locale`                 | `string`                               | the browser's  |
+| `pageSizes`              | `number[]`                             | `[10, 25, 50]` |
+| `searchDelay`            | `number` (ms)                          | `200`          |
+| `onRowClick`             | `(row: T) => void`                     |                |
+| `labels`                 | `Partial<RecordsHookLabels>`           |                |
+
+The first page size is the starting one. `searchDelay` is how long typing waits before it reaches
+the state (and your server); `0` applies it at once. Pass `state` to control the state yourself
+(in the URL, or saved per user); `undefined` means the hook keeps it.
+
+## What it returns
+
+**Values**
+
+| Value                            | What it is                                                      |
+| -------------------------------- | --------------------------------------------------------------- |
+| `rows`                           | The rows of the page to show                                    |
+| `total`, `page`, `pageCount`     | Matching rows, the page (0-based, clamped) and how many pages   |
+| `from`, `to`, `summary`          | 1-based positions shown, and `"1–10 of 42"`                     |
+| `canPreviousPage`, `canNextPage` | Whether paging either way is possible                           |
+| `state`                          | Search, filters, date range, sort, page, page size, columns     |
+| `searchText`                     | What the search box shows, before the delay passes              |
+| `hasQuery`                       | A search, filter or date range is set                           |
+| `filters`, `facets`              | Filters with counts for `FacetedFilterBar`, and the raw options |
+| `columns`                        | Visible columns in order                                        |
+| `columnState`, `columnOptions`   | For `ColumnPicker`                                              |
+| `getSort(columnId)`              | `'asc'`, `'desc'` or `undefined`                                |
+
+**Actions**
+
+| Action                                       | What it does                                       |
+| -------------------------------------------- | -------------------------------------------------- |
+| `setSearch(text)`                            | Updates the box at once, the state after the delay |
+| `setFilters(value)`, `setDateRange(range)`   | Back to the first page                             |
+| `setSort(sort)`, `toggleSort(columnId)`      | `toggleSort` steps ascending, descending, off      |
+| `setPage(n)`, `nextPage()`, `previousPage()` |                                                    |
+| `setPageSize(n)`                             | Back to the first page                             |
+| `setColumns(columnState)`                    | Order and visibility                               |
+| `reset()`                                    | Clears search, filters and date range              |
+| `setState(patch)`                            | Anything else, merged into the latest state        |
+
+**Prop getters**
+
+Spread them on your own elements. Pass overrides to any of them: your attributes win, and your
+handlers run before the hook's.
+
+| Getter                                         | Gives                                                                      |
+| ---------------------------------------------- | -------------------------------------------------------------------------- |
+| `getSearchInputProps()`                        | `type="search"`, label, value, `onChange`                                  |
+| `getSortButtonProps(columnId)`                 | `type="button"`, a label naming the next sort step, `onClick`              |
+| `getHeaderProps(columnId)`                     | `aria-sort` for the header cell (left out for columns that can't sort)     |
+| `getPreviousPageProps()`, `getNextPageProps()` | `type="button"`, label, `disabled`, `onClick`                              |
+| `getPageSizeProps()`                           | `value` (a string), `onValueChange`, `options`, label: for shadcn Select   |
+| `getRowProps(row)`                             | With `onRowClick`: focusable, opens on click and Enter. Set `key` yourself |
+
+## With Verde components
+
+The values fit the free components directly:
+
+```tsx
+import { ColumnPickerPopover } from '@/components/column-picker'
+import { DateRangePicker } from '@/components/date-range-picker'
+import { FacetedFilterBar } from '@/components/faceted-filter-bar'
+import type { RecordsTableApi } from '@/hooks/use-records-table'
+
+export function Toolbar<T>({ records }: { records: RecordsTableApi<T> }) {
+  return (
+    <div className="flex gap-2">
+      <FacetedFilterBar
+        filters={records.filters}
+        value={records.state.filters}
+        onValueChange={records.setFilters}
+      />
+      <DateRangePicker value={records.state.dateRange} onValueChange={records.setDateRange} />
+      <ColumnPickerPopover
+        columns={records.columnOptions}
+        value={records.columnState}
+        onChange={records.setColumns}
+      />
+    </div>
+  )
+}
+```
+
+Give `dateColumn` the id of the date column the range should filter.
+
+## Server mode
+
+With `manual`, the hook leaves searching, filtering, sorting and paging to your server: `rows` is
+the current page as you pass it, `total` says how many rows match, and `facets` gives the filter
+counts. Send the state from `onStateChange` to your server, as in the records table's
+[server mode](/docs/blocks/records-table#server-mode). A page past the end shows as the last page.
+
+## Plain markup
+
+<ComponentPreview name="use-records-table-list-demo" />
+
+Only plain elements and prop getters, with no Verde components: the search box, sort buttons and
+pager get their labels and disabled states from the hook. `getHeaderProps` is left out here
+because `aria-sort` belongs on table header cells, and this is a list.
+
+## Translation
+
+`labels` replaces the texts the hook writes: `search`, `pageSize`, `previous`, `next`, and the
+functions `rows(from, to, total)`, `page(page, pages)`, `sortAscending(header)`,
+`sortDescending(header)` and `clearSort(header)`. `locale` sets how text is compared when
+sorting.
+
+## Accessibility
+
+The hook has no markup, so the getters carry what assistive technology needs: labelled search,
+sort and paging controls, `aria-sort` on headers, disabled paging at either end, and rows that
+open with Enter when `onRowClick` is set. Clicks on buttons inside a row, or in menus a row opens,
+don't open the row.

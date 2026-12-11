@@ -351,6 +351,28 @@
       ]
     },
     {
+      "name": "use-records-table",
+      "type": "registry:hook",
+      "title": "useRecordsTable",
+      "description": "Headless records logic: search, filters with counts, date range, sorting, paging, column state and server mode, with prop getters.",
+      "registryDependencies": [
+        "@verdeui/faceted-filter-bar",
+        "@verdeui/column-picker",
+        "@verdeui/date-range-picker"
+      ],
+      "files": [
+        {
+          "path": "registry/free/hooks/use-records-table.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "registry/free/lib/query-records.ts",
+          "type": "registry:lib",
+          "target": "lib/query-records.ts"
+        }
+      ]
+    },
+    {
       "name": "records-table",
       "type": "registry:block",
       "title": "Records table",
@@ -368,7 +390,8 @@
         "@verdeui/relative-time",
         "@verdeui/copy-button",
         "@verdeui/inline-edit",
-        "@verdeui/expandable-text"
+        "@verdeui/expandable-text",
+        "@verdeui/use-records-table"
       ],
       "dependencies": ["cn", "lucide-react"],
       "files": [
@@ -376,11 +399,6 @@
           "path": "registry/free/blocks/records-table/records-table.tsx",
           "type": "registry:component",
           "target": "components/records-table.tsx"
-        },
-        {
-          "path": "registry/free/blocks/records-table/query-records.ts",
-          "type": "registry:lib",
-          "target": "lib/query-records.ts"
         }
       ]
     }

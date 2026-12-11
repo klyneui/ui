@@ -11,15 +11,11 @@ import {
   XIcon,
 } from 'lucide-react'
 
-import { ColumnPickerPopover, normalizeColumns, type ColumnState } from '@/components/column-picker'
+import { ColumnPickerPopover } from '@/components/column-picker'
 import { CopyButton } from '@/components/copy-button'
 import { DateRangePicker } from '@/components/date-range-picker'
 import { ExpandableText } from '@/components/expandable-text'
-import {
-  FacetedFilterBar,
-  type FacetFilter,
-  type FacetOption,
-} from '@/components/faceted-filter-bar'
+import { FacetedFilterBar, type FacetOption } from '@/components/faceted-filter-bar'
 import { InlineEdit } from '@/components/inline-edit'
 import { RelativeTime } from '@/components/relative-time'
 import { StatusDot } from '@/components/status-dot'
@@ -42,9 +38,12 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import {
-  defaultRecordsState,
+  defaultRecordsHookLabels,
+  useRecordsTable,
+  type RecordsHookLabels,
+} from '@/hooks/use-records-table'
+import {
   parseDate,
-  queryRecords,
   type RecordColumn,
   type RecordsTableState,
   type RecordValue,
@@ -52,38 +51,22 @@ import {
 
 export type { CellType, RecordColumn, RecordsTableState, RecordValue } from '@/lib/query-records'
 
-export interface RecordsTableLabels {
-  search: string
+/** Every text the block shows. The hook's labels plus the block's own. */
+export interface RecordsTableLabels extends RecordsHookLabels {
   dateFilter: string
   columns: string
   reset: string
   empty: string
   emptyHint: string
-  rows: (from: number, to: number, total: number) => string
-  page: (page: number, pages: number) => string
-  pageSize: string
-  previous: string
-  next: string
-  sortAscending: (header: string) => string
-  sortDescending: (header: string) => string
-  clearSort: (header: string) => string
 }
 
 export const defaultRecordsTableLabels: RecordsTableLabels = {
-  search: 'Search…',
+  ...defaultRecordsHookLabels,
   dateFilter: 'Date',
   columns: 'Columns',
   reset: 'Reset',
   empty: 'No records match',
   emptyHint: 'Try a different search or clear the filters.',
-  rows: (from, to, total) => `${from}–${to} of ${total}`,
-  page: (page, pages) => `Page ${page} of ${pages}`,
-  pageSize: 'Rows per page',
-  previous: 'Previous page',
-  next: 'Next page',
-  sortAscending: (header) => `Sort by ${header}, ascending`,
-  sortDescending: (header) => `Sort by ${header}, descending`,
-  clearSort: (header) => `Clear sort by ${header}`,
 }
 
 export interface RecordsTableProps<T> {
@@ -161,20 +144,6 @@ const asText = (value: RecordValue) =>
       ? value.toISOString()
       : String(value)
 
-const controls =
-  'button, a, input, textarea, select, label, [role="button"], [role="menuitem"], [role="checkbox"], [role="switch"]'
-
-/**
- * True when a click is not the row's own: it started on a control inside the row, which handles
- * it itself, or outside the row's DOM (a menu or dialog a cell opened in a portal; React events
- * still bubble through the portal to the row).
- */
-function fromControl(target: EventTarget, row: Element): boolean {
-  if (!(target instanceof Node) || !row.contains(target)) return true
-  const control = target instanceof Element ? target.closest(controls) : null
-  return control !== null && row.contains(control)
-}
-
 /** A table of records with search, filters, a date range, column choice, sorting and paging. */
 export function RecordsTable<T>(props: RecordsTableProps<T>) {
   const {
@@ -206,107 +175,25 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
   } = props
   const labels = { ...defaultRecordsTableLabels, ...labelsProp }
 
-  const controlled = props.state !== undefined
-  const [uncontrolled, setUncontrolled] = React.useState(() =>
-    defaultRecordsState(columns, { pageSize: pageSizes[0] ?? 10, ...defaultState }),
-  )
-  const state = (controlled ? props.state : undefined) ?? uncontrolled
-
-  // The latest state, for the search timer, which fires after this render's state is stale.
-  const latest = React.useRef(state)
-  React.useEffect(() => {
-    latest.current = state
+  const api = useRecordsTable<T>({
+    rows,
+    columns,
+    getRowId,
+    defaultState,
+    state: props.state,
+    onStateChange,
+    manual,
+    total: totalProp,
+    facets: facetsProp,
+    dateColumn: dateFilter?.columnId,
+    locale,
+    pageSizes,
+    onRowClick,
+    labels,
   })
-
-  function commit(next: RecordsTableState) {
-    if (!controlled) setUncontrolled(next)
-    onStateChange?.(next)
-  }
-
-  function update(patch: Partial<RecordsTableState>, resetPage = false) {
-    commit({ ...latest.current, ...patch, ...(resetPage ? { page: 0 } : {}) })
-  }
-
-  // The search box updates at once; the state follows 200 ms after typing stops.
-  const [searchText, setSearchText] = React.useState(state.search)
-  // A search set from outside (the URL, a parent's Reset) replaces what the box shows.
-  const [searchSeen, setSearchSeen] = React.useState(state.search)
-  if (state.search !== searchSeen) {
-    setSearchSeen(state.search)
-    setSearchText(state.search)
-  }
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
-  React.useEffect(() => () => clearTimeout(timer.current), [])
-
-  function onSearch(text: string) {
-    setSearchText(text)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => update({ search: text }, true), 200)
-  }
-
-  const hasQuery =
-    state.search !== '' ||
-    Object.values(state.filters).some((values) => values.length > 0) ||
-    !!state.dateRange?.from
-
-  function reset() {
-    clearTimeout(timer.current)
-    setSearchText('')
-    update({ search: '', filters: {}, dateRange: undefined }, true)
-  }
-
-  // Columns: order and visibility from the state, tolerant of added or removed columns.
-  const columnOptions = columns.map((c) => ({ id: c.id, label: c.header, required: c.required }))
-  const columnState: ColumnState[] = normalizeColumns(columnOptions, state.columns)
-  const byId = new Map(columns.map((c) => [c.id, c]))
-  const visible = columnState.filter((c) => c.visible).map((c) => byId.get(c.id)!)
-
-  const manualTotal = totalProp ?? rows.length
-  const result = manual
-    ? {
-        rows,
-        total: manualTotal,
-        // A page past the end (restored from a URL, or the total shrank) shows as the last page.
-        page: Math.min(
-          state.page,
-          Math.max(0, Math.ceil(manualTotal / Math.max(1, state.pageSize)) - 1),
-        ),
-        facets: facetsProp ?? {},
-      }
-    : queryRecords(rows, columns, state, { dateColumn: dateFilter?.columnId, locale })
-
-  const filters: FacetFilter[] = columns.flatMap((column) => {
-    if (!column.facet) return []
-    const config = typeof column.facet === 'object' ? column.facet : {}
-    const options = manual ? (facetsProp?.[column.id] ?? config.options) : result.facets[column.id]
-    // In manual mode a facet without options from the server would only show one page's values.
-    if (!options) return []
-    return [
-      {
-        id: column.id,
-        label: config.label ?? column.header,
-        multiple: config.multiple,
-        searchable: config.searchable,
-        options,
-      },
-    ]
-  })
-
-  const pageCount = Math.max(1, Math.ceil(result.total / Math.max(1, state.pageSize)))
-  const first = result.total === 0 ? 0 : result.page * state.pageSize + 1
-  const last = result.total === 0 ? 0 : result.page * state.pageSize + result.rows.length
-  const rowsText = labels.rows(first, last, result.total)
-
-  function cycleSort(columnId: string) {
-    const current = state.sort?.columnId === columnId ? state.sort.direction : undefined
-    const sort =
-      current === undefined
-        ? { columnId, direction: 'asc' as const }
-        : current === 'asc'
-          ? { columnId, direction: 'desc' as const }
-          : undefined
-    update({ sort }, true)
-  }
+  const { state, filters, hasQuery, reset } = api
+  const visible = api.columns
+  const pageSize = api.getPageSizeProps()
 
   function renderCell(column: RecordColumn<T>, row: T): React.ReactNode {
     if (column.cell) return column.cell(row)
@@ -370,8 +257,8 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
           <Input
             aria-label={labels.search}
             placeholder={labels.search}
-            value={searchText}
-            onChange={(event) => onSearch(event.target.value)}
+            value={api.searchText}
+            onChange={(event) => api.setSearch(event.target.value)}
             className="h-8 w-full sm:w-56"
           />
         )}
@@ -379,14 +266,14 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
           <FacetedFilterBar
             filters={filters}
             value={state.filters}
-            onValueChange={(next) => update({ filters: next }, true)}
+            onValueChange={api.setFilters}
             resettable={false}
           />
         )}
         {dateFilter && (
           <DateRangePicker
             value={state.dateRange}
-            onValueChange={(range) => update({ dateRange: range }, true)}
+            onValueChange={api.setDateRange}
             placeholder={dateFilter.label ?? labels.dateFilter}
             locale={locale}
             className="h-8 border-dashed"
@@ -402,9 +289,9 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
           {toolbarEnd}
           {columnPicker && (
             <ColumnPickerPopover
-              columns={columnOptions}
-              value={columnState}
-              onChange={(next) => update({ columns: next })}
+              columns={api.columnOptions}
+              value={api.columnState}
+              onChange={api.setColumns}
               triggerLabel={labels.columns}
             />
           )}
@@ -434,7 +321,7 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
           aria-busy={loading || undefined}
           className={cn('transition-opacity', loading && 'opacity-60')}
         >
-          <caption className="sr-only">{rowsText}</caption>
+          <caption className="sr-only">{api.summary}</caption>
           <TableHeader
             className={cn(
               stickyHeader &&
@@ -444,8 +331,7 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
             <TableRow>
               {visible.map((column) => {
                 const sortable = column.sortable ?? true
-                const direction =
-                  state.sort?.columnId === column.id ? state.sort.direction : undefined
+                const direction = api.getSort(column.id)
                 const Icon =
                   direction === 'asc'
                     ? ArrowUpIcon
@@ -455,30 +341,14 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
                 return (
                   <TableHead
                     key={column.id}
-                    aria-sort={
-                      sortable
-                        ? direction === 'asc'
-                          ? 'ascending'
-                          : direction === 'desc'
-                            ? 'descending'
-                            : 'none'
-                        : undefined
-                    }
+                    {...api.getHeaderProps(column.id)}
                     className={align(column)}
                   >
                     {sortable ? (
                       <Button
-                        type="button"
+                        {...api.getSortButtonProps(column.id)}
                         variant="ghost"
                         size="sm"
-                        aria-label={
-                          direction === undefined
-                            ? labels.sortAscending(column.header)
-                            : direction === 'asc'
-                              ? labels.sortDescending(column.header)
-                              : labels.clearSort(column.header)
-                        }
-                        onClick={() => cycleSort(column.id)}
                         className="-mx-2 h-7 px-2"
                       >
                         {column.header}
@@ -496,7 +366,7 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {result.rows.length === 0 ? (
+            {api.rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={Math.max(1, visible.length)} className="h-32 text-center">
                   {empty ?? (
@@ -515,32 +385,15 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
                 </TableCell>
               </TableRow>
             ) : (
-              result.rows.map((row) => (
+              api.rows.map((row) => (
                 <TableRow
                   key={getRowId(row)}
+                  {...api.getRowProps(row)}
                   className={cn(
                     striped && 'even:bg-muted/40',
                     onRowClick &&
                       'focus-visible:ring-ring cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset',
                   )}
-                  tabIndex={onRowClick ? 0 : undefined}
-                  onClick={
-                    onRowClick
-                      ? (event) => {
-                          if (fromControl(event.target, event.currentTarget)) return
-                          onRowClick(row)
-                        }
-                      : undefined
-                  }
-                  onKeyDown={
-                    onRowClick
-                      ? (event) => {
-                          if (event.key !== 'Enter' || event.target !== event.currentTarget) return
-                          event.preventDefault()
-                          onRowClick(row)
-                        }
-                      : undefined
-                  }
                 >
                   {visible.map((column) => (
                     <TableCell
@@ -567,18 +420,15 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
         data-testid="records-footer"
         className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 text-sm"
       >
-        <span>{rowsText}</span>
+        <span>{api.summary}</span>
         <div className="flex flex-wrap items-center gap-2">
           {pageSizes.length > 0 && (
-            <Select
-              value={String(state.pageSize)}
-              onValueChange={(size) => update({ pageSize: Number(size) }, true)}
-            >
-              <SelectTrigger size="sm" aria-label={labels.pageSize} className="w-20">
+            <Select value={pageSize.value} onValueChange={pageSize.onValueChange}>
+              <SelectTrigger size="sm" aria-label={pageSize['aria-label']} className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {pageSizes.map((size) => (
+                {pageSize.options.map((size) => (
                   <SelectItem key={size} value={String(size)}>
                     {size}
                   </SelectItem>
@@ -586,27 +436,11 @@ export function RecordsTable<T>(props: RecordsTableProps<T>) {
               </SelectContent>
             </Select>
           )}
-          <span>{labels.page(result.page + 1, pageCount)}</span>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="size-8"
-            aria-label={labels.previous}
-            disabled={result.page === 0}
-            onClick={() => update({ page: result.page - 1 })}
-          >
+          <span>{labels.page(api.page + 1, api.pageCount)}</span>
+          <Button {...api.getPreviousPageProps()} variant="outline" size="icon" className="size-8">
             <ChevronLeftIcon aria-hidden="true" />
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="size-8"
-            aria-label={labels.next}
-            disabled={result.page >= pageCount - 1}
-            onClick={() => update({ page: result.page + 1 })}
-          >
+          <Button {...api.getNextPageProps()} variant="outline" size="icon" className="size-8">
             <ChevronRightIcon aria-hidden="true" />
           </Button>
         </div>
