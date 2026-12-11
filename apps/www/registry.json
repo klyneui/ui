@@ -189,7 +189,7 @@
       "name": "status-dot",
       "type": "registry:component",
       "title": "Status dot",
-      "description": "Coloured status indicator with a text label: online, offline, syncing, failed, warning.",
+      "description": "Coloured status indicator with a text label: built-in online, offline, syncing, failed and warning, or your own status and colour.",
       "dependencies": ["cn"],
       "files": [
         {

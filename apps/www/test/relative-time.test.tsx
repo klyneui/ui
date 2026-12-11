@@ -51,6 +51,24 @@ describe('formatRelative', () => {
   })
 })
 
+describe('formatRelative, future dates round to the nearest unit', () => {
+  it.each([
+    [2 * D - 5, 'in 2 days'],
+    [36 * H + 1, 'in 2 days'],
+    [36 * H - 1, 'tomorrow'],
+    [90 * S, 'in 2 minutes'],
+    [89 * S, 'in 1 minute'],
+    [59.6 * M, 'in 1 hour'],
+    [23.6 * H, 'tomorrow'],
+    [55 * S, 'in 1 minute'],
+    [14 * S, 'in 10 seconds'],
+    [15 * S, 'in 20 seconds'],
+    [6.6 * D, 'next week'],
+  ])('+%i ms → %s', (offset, text) => {
+    expect(fmt(offset)).toBe(text)
+  })
+})
+
 describe('nextUpdateIn', () => {
   it('waits for the next 10-second step', () => {
     expect(nextUpdateIn(at(-12 * S), now)).toBe(8 * S)
@@ -65,7 +83,9 @@ describe('nextUpdateIn', () => {
     expect(nextUpdateIn(at(-6.5 * D), now)).toBe(0.5 * D)
   })
   it('counts down for future dates', () => {
-    expect(nextUpdateIn(at(90 * S), now)).toBe(30 * S + 1)
+    // "in 2 minutes" turns into "in 1 minute" once less than 1.5 minutes remain.
+    expect(nextUpdateIn(at(90 * S), now)).toBe(1)
+    expect(nextUpdateIn(at(100 * S), now)).toBe(10 * S + 1)
   })
 })
 

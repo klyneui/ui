@@ -19,13 +19,30 @@ export function SyncState() {
 
 Pass `hideLabel` for a bare dot; the label stays in the page as screen-reader text.
 
-| Prop        | Type                                                          | Default                            |
-| ----------- | ------------------------------------------------------------- | ---------------------------------- |
-| `status`    | `'online' \| 'offline' \| 'syncing' \| 'failed' \| 'warning'` | required                           |
-| `label`     | `ReactNode`                                                   | the capitalised status name        |
-| `hideLabel` | `boolean`                                                     | `false`                            |
-| `pulse`     | `boolean`                                                     | `true` for `syncing`, else `false` |
-| `className` | `string`                                                      |                                    |
+## Custom statuses
+
+`status` takes any name, not just the five built-in ones. Give it a colour with `color`, which takes
+any CSS colour: a hex code like `#8b5cf6`, or a theme variable like `var(--chart-2)` if you want it
+to follow light and dark mode. The default label is the name with a capital letter and dashes as
+spaces, so `in-review` reads "In review". A custom status without `color` gets the muted colour,
+and `color` also overrides a built-in status's colour.
+
+```tsx
+import { StatusDot } from '@/components/status-dot'
+
+export function ReviewState() {
+  return <StatusDot status="in-review" color="#8b5cf6" />
+}
+```
+
+| Prop        | Type                                                                         | Default                                        |
+| ----------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| `status`    | `'online' \| 'offline' \| 'syncing' \| 'failed' \| 'warning'`, or any string | required                                       |
+| `label`     | `ReactNode`                                                                  | the status name, capitalised, dashes as spaces |
+| `color`     | `string` (any CSS colour)                                                    | the built-in colour, or muted                  |
+| `hideLabel` | `boolean`                                                                    | `false`                                        |
+| `pulse`     | `boolean`                                                                    | `true` for `syncing`, else `false`             |
+| `className` | `string`                                                                     |                                                |
 
 The dot is decorative (`aria-hidden`); the status is always given as text, so it never depends on
 colour alone. Pulsing sits behind `motion-safe:`, so it stops for people who prefer reduced motion.

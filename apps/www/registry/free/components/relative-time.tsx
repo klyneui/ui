@@ -28,6 +28,33 @@ function unitFor(abs: number) {
   return UNITS.find((u) => abs < u.below)!
 }
 
+/**
+ * The unit and count shown for a future difference. Future times round to the nearest unit, so
+ * 1.99 days reads "in 2 days", and a count that fills the next unit moves up to it: 23.6 hours
+ * reads "tomorrow", not "in 24 hours". Past times round down instead, so "1 minute ago" never
+ * appears before a full minute has passed.
+ */
+function futureUnit(abs: number) {
+  let index = UNITS.findIndex((u) => abs < u.below)
+  let count = Math.round(abs / UNITS[index].step)
+  if (count * UNITS[index].step >= UNITS[index].below) {
+    index += 1
+    count = Math.max(1, Math.round(abs / UNITS[index].step))
+  }
+  return { index, count }
+}
+
+/** The smallest future difference that still shows `count` of `UNITS[index]`. */
+function futureLow(index: number, count: number) {
+  const { step } = UNITS[index]
+  if (index === 0) return Math.max((count - 0.5) * step, NOW)
+  // Just below this unit, the smaller one may already round up into it.
+  const lower = UNITS[index - 1].below
+  const prevStep = UNITS[index - 1].step
+  const promoted = (Math.ceil(lower / prevStep) - 0.5) * prevStep
+  return Math.max((count - 0.5) * step, Math.min(lower, promoted))
+}
+
 /** `null`, NaN or Infinity keep the text relative; a negative cut-off counts as 0. */
 function cutoffMs(cutoffDays: number | null) {
   return cutoffDays === null || !Number.isFinite(cutoffDays)
@@ -114,11 +141,15 @@ export function formatRelative(
   }
   const rtf = relativeFormat(locale)
   if (abs < NOW) return rtf.format(0, 'second')
+  if (diff > 0) {
+    const { index, count } = futureUnit(abs)
+    const { unit, step } = UNITS[index]
+    // Seconds move in steps of 10; every other unit counts whole units.
+    return rtf.format(unit === 'second' ? (count * step) / SECOND : count, unit)
+  }
   const { unit, step } = unitFor(abs)
-  // Seconds move in steps of 10; every other unit counts whole units.
-  const size = unit === 'second' ? SECOND : step
-  const value = Math.trunc(abs / step) * (step / size)
-  return rtf.format(diff < 0 ? -value : value, unit)
+  const value = Math.trunc(abs / step) * (unit === 'second' ? step / SECOND : 1)
+  return rtf.format(-value, unit)
 }
 
 /** Milliseconds until `formatRelative` would return different text; `Infinity` if never. */
@@ -154,10 +185,11 @@ export function nextUpdateIn(
     return Math.min(next, below, cutoff) - abs
   }
 
-  // Future: the difference shrinks, so wait until it drops below the current boundary.
+  // Future: the difference shrinks, so wait until it drops below the lowest value that still
+  // rounds to the same text.
   if (abs < NOW) return abs + NOW
-  const { step } = unitFor(abs)
-  return abs - Math.floor(abs / step) * step + 1
+  const { index, count } = futureUnit(abs)
+  return abs - Math.ceil(futureLow(index, count)) + 1
 }
 
 // One clock for every mounted instance: a single timer fires when the soonest text change is

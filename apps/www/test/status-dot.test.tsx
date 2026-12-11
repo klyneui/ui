@@ -36,4 +36,32 @@ describe('StatusDot', () => {
     rerender(<StatusDot status="online" pulse />)
     expect(dot().className).toContain('motion-safe:animate-pulse')
   })
+
+  it('accepts a custom status, with a readable default label', () => {
+    render(<StatusDot status="in-review" />)
+    expect(screen.getByText('In review')).toBeTruthy()
+  })
+
+  it('a custom status without a colour gets the muted colour', () => {
+    const { container } = render(<StatusDot status="paused" />)
+    expect(container.querySelector('[aria-hidden="true"]')!.className).toContain(
+      'bg-muted-foreground',
+    )
+  })
+
+  it('color sets the dot colour and overrides a built-in one', () => {
+    const { container, rerender } = render(<StatusDot status="in-review" color="#7c3aed" />)
+    const dot = () => container.querySelector<HTMLElement>('[aria-hidden="true"]')!
+    expect(dot().style.backgroundColor).toBe('rgb(124, 58, 237)')
+    rerender(<StatusDot status="online" color="var(--chart-2)" />)
+    expect(dot().style.backgroundColor).toBe('var(--chart-2)')
+    expect(dot().className).not.toContain('bg-primary')
+  })
+
+  it('custom statuses pulse when asked', () => {
+    const { container } = render(<StatusDot status="deploying" pulse />)
+    expect(container.querySelector('[aria-hidden="true"]')!.className).toContain(
+      'motion-safe:animate-pulse',
+    )
+  })
 })

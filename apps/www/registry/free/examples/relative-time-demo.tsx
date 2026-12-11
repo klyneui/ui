@@ -19,7 +19,7 @@ export default function RelativeTimeDemo() {
   const [savedAt, setSavedAt] = React.useState<Date>()
   const saved = savedAt ?? new Date(base)
 
-  if (!isClient) return <div aria-hidden className="h-44 w-72" />
+  if (!isClient) return <div aria-hidden className="h-52 w-72" />
 
   const rows = [
     { label: '3 minutes ago', date: new Date(base - 3 * MINUTE) },
@@ -30,13 +30,18 @@ export default function RelativeTimeDemo() {
 
   return (
     <div className="flex w-fit max-w-full flex-col gap-4 text-sm">
-      <div className="flex items-center gap-3">
-        <span>
-          Saved <RelativeTime date={saved} className="text-muted-foreground" />
-        </span>
-        <Button type="button" size="sm" variant="outline" onClick={() => setSavedAt(new Date())}>
-          Save
-        </Button>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center gap-3">
+          <span>
+            Saved <RelativeTime date={saved} className="text-muted-foreground" />
+          </span>
+          <Button type="button" size="sm" variant="outline" onClick={() => setSavedAt(new Date())}>
+            Save again
+          </Button>
+        </div>
+        <p className="text-muted-foreground text-xs">
+          Click it, then watch “now” turn into “10 seconds ago”.
+        </p>
       </div>
       <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1.5">
         {rows.map((row) => (

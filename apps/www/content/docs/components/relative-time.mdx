@@ -44,7 +44,10 @@ Dates 7 days or more away show the date instead. Change that with `cutoffDays`, 
 A date shown as a date gains or loses its year at New Year, and the text updates then too.
 
 Ages count elapsed time, not calendar days: 25 hours ago reads "yesterday" even if that was two
-calendar days back, and 360 days reads "12 months ago". The date shown past the cut-off uses
+calendar days back, and 360 days reads "12 months ago". Past times round down, so "1 minute
+ago" appears only after a full minute. Future times round to the nearest unit, so a date 2 days
+ahead reads "in 2 days" rather than "tomorrow" a moment after it's set, and 23.6 hours ahead
+reads "tomorrow". The date shown past the cut-off uses
 `format.timeZone` when you set one, like the tooltip.
 
 ## Server rendering
