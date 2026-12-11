@@ -1,0 +1,79 @@
+---
+title: Phone input
+description: A phone number field with a searchable country picker, formatting as you type, validation, and E.164 values, built on libphonenumber-js.
+---
+
+<ComponentPreview name="phone-input-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/phone-input
+```
+
+This installs [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js), which
+knows the numbering rules of every country.
+
+```tsx
+import * as React from 'react'
+
+import { PhoneInput } from '@/components/phone-input'
+
+export function ContactPhone() {
+  const [phone, setPhone] = React.useState('')
+  return <PhoneInput defaultCountry="GB" value={phone} onValueChange={setPhone} />
+}
+```
+
+The value is in E.164 form (`+447400123456`), ready to store or send to an SMS service, while
+the field shows the number the way people write it in that country (`07400 123456`).
+`onValueChange` also gets details: `{ country, valid, possible, type }`, where `type` is
+`MOBILE`, `FIXED_LINE` and so on when it can be told.
+
+Typing a number that starts with `+` switches the country to match. Some countries share a
+dialling code (the UK, Guernsey, Jersey and the Isle of Man share +44), so `details.country` is
+the number's real country, which may differ from the one picked.
+
+## Options
+
+<ComponentPreview name="phone-input-options-demo" />
+
+- `defaultCountry` sets the starting country (`US` by default); `onCountryChange` reports
+  changes.
+- `countries` limits the list, and `preferredCountries` puts a few at the top. Country names come
+  from the browser in its language, or in `locale`.
+- `international` drops the picker for a single field that expects a number starting with `+`.
+- `validateOn` is `blur` (the default: the field is marked invalid when people leave it),
+  `change` or `never`.
+- `showFlags={false}` hides the flag emoji (Windows shows them as two letters), and
+  `showDialCode={false}` hides the code on the button.
+- `size` is `sm`, `default` or `lg`. `name` adds a hidden input with the E.164 value for plain
+  form posts, and `id` lets your own `<label>` name the field.
+
+## Props
+
+| Prop                 | Type                            | Default     |
+| -------------------- | ------------------------------- | ----------- |
+| `value`              | `string`                        |             |
+| `defaultValue`       | `string`                        |             |
+| `onValueChange`      | `(value, details) => void`      |             |
+| `defaultCountry`     | `CountryCode`                   | `'US'`      |
+| `onCountryChange`    | `(country) => void`             |             |
+| `countries`          | `CountryCode[]`                 | all         |
+| `preferredCountries` | `CountryCode[]`                 |             |
+| `international`      | `boolean`                       | `false`     |
+| `validateOn`         | `'blur' \| 'change' \| 'never'` | `'blur'`    |
+| `showFlags`          | `boolean`                       | `true`      |
+| `showDialCode`       | `boolean`                       | `true`      |
+| `locale`             | `string`                        |             |
+| `size`               | `'sm' \| 'default' \| 'lg'`     | `'default'` |
+| `disabled`           | `boolean`                       | `false`     |
+| `placeholder`        | `string`                        |             |
+| `name`               | `string`                        |             |
+| `id`                 | `string`                        |             |
+| `labels`             | `Partial<PhoneInputLabels>`     |             |
+
+## Accessibility
+
+The country button is a combobox named with the country and its code, such as "Country: United
+Kingdom (+44)", and opens a searchable list you can use with the arrow keys. The number field is a
+`tel` input with `autocomplete="tel"`, named "Phone number" unless you label it with `id`, and
+gets `aria-invalid` when the number isn't valid.

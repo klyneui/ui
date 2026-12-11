@@ -1,0 +1,64 @@
+---
+title: Onboarding checklist
+description: A "3 of 5 steps done" setup checklist with progress, expandable steps, the next step's action at hand, and card, list and compact variants.
+---
+
+<ComponentPreview name="onboarding-checklist-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/onboarding-checklist
+```
+
+```tsx
+import { OnboardingChecklist, type OnboardingStep } from '@/components/onboarding-checklist'
+
+export function Setup({ steps }: { steps: OnboardingStep[] }) {
+  return <OnboardingChecklist title="Get started" steps={steps} />
+}
+```
+
+Each step is `{ id, title, description?, done, action?, optional? }`. The first step that isn't
+done is the current one: it opens on its own, showing its description and action. Clicking another
+step's title opens that one instead. An `action` is a button (`onClick`) or a link (`href`).
+
+The checklist doesn't keep track of which steps are done: you pass `done` from your own data, so
+a step ticks itself off when the work really happens.
+
+## Options
+
+<ComponentPreview name="onboarding-checklist-options-demo" />
+
+- `variant` is `card` (the default), `list` (no card around it) or `compact` (the progress bar and
+  the next step with its action, for a sidebar or dashboard corner).
+- `onToggle(id, done)` adds a checkbox to each step, for steps people tick off by hand.
+- `hideCompleted` leaves done steps out of the list. `optional` steps get an "Optional" tag and
+  still count toward progress.
+- `collapsible` adds a button that folds the steps away (`defaultCollapsed` to start folded).
+  `dismissible` adds a close button; handle it with `onDismiss`.
+- When every step is done the list is replaced by "You’re all set". Pass `celebration` to show
+  your own content instead.
+- `labels` changes every string, including `progress: (done, total) => string`.
+
+## Props
+
+| Prop               | Type                                 | Default  |
+| ------------------ | ------------------------------------ | -------- |
+| `steps`            | `OnboardingStep[]`                   |          |
+| `title`            | `ReactNode`                          |          |
+| `description`      | `ReactNode`                          |          |
+| `variant`          | `'card' \| 'list' \| 'compact'`      | `'card'` |
+| `onToggle`         | `(id, done) => void`                 |          |
+| `hideCompleted`    | `boolean`                            | `false`  |
+| `collapsible`      | `boolean`                            | `false`  |
+| `defaultCollapsed` | `boolean`                            | `false`  |
+| `dismissible`      | `boolean`                            | `false`  |
+| `onDismiss`        | `() => void`                         |          |
+| `celebration`      | `ReactNode`                          |          |
+| `labels`           | `Partial<OnboardingChecklistLabels>` |          |
+
+## Accessibility
+
+Steps are an ordered list, and each item's `data-state` is `done`, `current` or `pending`. The
+progress bar is named by its "3 of 5 steps done" text. Step titles are buttons with
+`aria-expanded`, the fold button says "Hide steps" or "Show steps", and checkboxes are named by
+their step's title.

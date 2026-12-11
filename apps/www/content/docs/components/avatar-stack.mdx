@@ -1,0 +1,57 @@
+---
+title: Avatar stack
+description: Overlapping avatars with a "+5" chip that lists the rest in a tooltip or popover, with sizes, overlap, square avatars and initials.
+---
+
+<ComponentPreview name="avatar-stack-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/avatar-stack
+```
+
+```tsx
+import { AvatarStack } from '@/components/avatar-stack'
+
+export function Viewers({ people }: { people: { name: string; src?: string }[] }) {
+  return <AvatarStack people={people} max={3} overflow="popover" />
+}
+```
+
+Each person is `{ name, src? }`. Without an image, an avatar shows the person's initials. Names
+appear in a tooltip on hover, and the "+n" chip lists everyone who doesn't fit.
+
+## Options
+
+<ComponentPreview name="avatar-stack-options-demo" />
+
+- `max` avatars are shown before the chip (default 4).
+- `overflow` is `tooltip` (names on hover, the default), `popover` (a list on click) or `none`.
+  `onOverflowClick` gets the hidden people, for example to open a members dialog, and
+  `renderOverflow` draws the chip yourself.
+- `size` is `sm`, `default` or `lg`; `spacing` is `tight`, `normal` or `loose`; `shape` is `circle`
+  or `square`.
+- `stackOrder="last"` puts the last avatar on top. `ring={false}` drops the ring that separates
+  overlapping avatars, and `showNames={false}` the name tooltips.
+
+## Props
+
+| Prop              | Type                                    | Default     |
+| ----------------- | --------------------------------------- | ----------- |
+| `people`          | `{ name, src? }[]`                      |             |
+| `max`             | `number`                                | `4`         |
+| `size`            | `'sm' \| 'default' \| 'lg'`             | `'default'` |
+| `spacing`         | `'tight' \| 'normal' \| 'loose'`        | `'normal'`  |
+| `shape`           | `'circle' \| 'square'`                  | `'circle'`  |
+| `stackOrder`      | `'first' \| 'last'`                     | `'first'`   |
+| `ring`            | `boolean`                               | `true`      |
+| `showNames`       | `boolean`                               | `true`      |
+| `overflow`        | `'tooltip' \| 'popover' \| 'none'`      | `'tooltip'` |
+| `onOverflowClick` | `(hidden) => void`                      |             |
+| `renderOverflow`  | `(hidden) => ReactNode`                 |             |
+| `labels`          | `{ others, and, showMore, morePeople }` |             |
+
+## Accessibility
+
+The stack is a group named by the people in it, such as "Ada Lovelace, Grace Hopper and 3 others",
+so screen readers hear one sentence instead of a run of initials. The "+n" chip is a button named
+"Show 3 more" that opens its tooltip or popover from the keyboard.

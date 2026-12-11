@@ -574,6 +574,90 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "avatar-stack",
+      "type": "registry:component",
+      "title": "Avatar stack",
+      "description": "Overlapping avatars with a \"+5\" chip that lists the rest in a tooltip or popover: sizes, overlap, square avatars, initials.",
+      "registryDependencies": ["avatar", "popover", "tooltip"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/avatar-stack.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "onboarding-checklist",
+      "type": "registry:component",
+      "title": "Onboarding checklist",
+      "description": "A setup checklist with progress, expandable steps and the next step's action, in card, list and compact variants.",
+      "dependencies": ["cn", "lucide-react"],
+      "registryDependencies": ["button", "checkbox", "progress"],
+      "files": [
+        {
+          "path": "registry/free/components/onboarding-checklist.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "cascading-select",
+      "type": "registry:component",
+      "title": "Cascading select",
+      "description": "Linked choices (country, region, area) as a row of selects or a drill-down menu, from a tree or loaded level by level.",
+      "dependencies": ["cn", "lucide-react"],
+      "registryDependencies": ["button", "popover", "select"],
+      "files": [
+        {
+          "path": "registry/free/components/cascading-select.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:component",
+      "title": "Colour picker",
+      "description": "A colour picker with a saturation area, hue and alpha sliders, hex/RGB/HSL fields, swatches and an eyedropper, in a popover or inline.",
+      "dependencies": ["cn", "lucide-react"],
+      "registryDependencies": ["button", "input", "popover", "select"],
+      "files": [
+        {
+          "path": "registry/free/components/color-picker.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "signature-pad",
+      "type": "registry:component",
+      "title": "Signature pad",
+      "description": "A pad for drawn signatures with undo, a guideline, PNG and SVG export, and a typed fallback.",
+      "dependencies": ["cn", "lucide-react"],
+      "registryDependencies": ["button", "input"],
+      "files": [
+        {
+          "path": "registry/free/components/signature-pad.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:component",
+      "title": "Phone input",
+      "description": "A phone number field with a searchable country picker, formatting as you type, validation and E.164 values.",
+      "dependencies": ["cn", "lucide-react", "libphonenumber-js"],
+      "registryDependencies": ["button", "command", "input", "popover"],
+      "files": [
+        {
+          "path": "registry/free/components/phone-input.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

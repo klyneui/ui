@@ -1,0 +1,87 @@
+---
+title: Colour picker
+description: A colour picker with a saturation area, hue and alpha sliders, hex, RGB and HSL fields, swatches and the browser's eyedropper, in a popover or inline.
+---
+
+<ComponentPreview name="color-picker-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/color-picker
+```
+
+```tsx
+import * as React from 'react'
+
+import { ColorPicker } from '@/components/color-picker'
+
+export function TagColour() {
+  const [color, setColor] = React.useState('#1d6b4f')
+  return <ColorPicker value={color} onValueChange={setColor} swatches={['#1d6b4f', '#c2362b']} />
+}
+```
+
+The value is a CSS colour string. The picker reads hex (`#rgb`, `#rrggbb`, with or without
+alpha), `rgb()`/`rgba()` and `hsl()`/`hsla()`, and writes in the current `format`.
+
+## Options
+
+<ComponentPreview name="color-picker-options-demo" />
+
+- `format` is `hex` (the default), `rgb` or `hsl`. It sets the fields shown and the format values
+  are written in. People can switch it with the format menu (`onFormatChange` tells you);
+  `formats` limits the choices, and a single format hides the menu.
+- `alpha` adds an alpha slider (and an alpha field in RGB and HSL). Alpha is only written when it
+  is below 100%.
+- `swatches` adds preset colours under the picker. With `showPicker={false}` and
+  `showInputs={false}` the picker is just a row of swatches.
+- The round preview next to the sliders shows the new colour. Once it changes, the left half keeps
+  the colour the picker opened with; click it to go back. The copy button at the end of the
+  fields copies the value in the current format.
+- `inline` shows the picker in place instead of in a popover.
+- `variant="swatch"` makes the trigger a square swatch with no text. `size` is `sm`, `default` or
+  `lg`. `placeholder` shows when there is no value.
+- The eyedropper button appears in browsers with the EyeDropper API (Chrome and Edge);
+  `eyeDropper={false}` hides it.
+
+## Colour helpers
+
+The maths is exported for your own use: `parseColor(string)` returns `{ r, g, b, a }` or `null`,
+`formatColor(rgba, format)` writes a string, and `rgbToHsv`, `hsvToRgb`, `rgbToHsl` and
+`hslToRgb` convert between models.
+
+```ts
+import { formatColor, parseColor } from '@/components/color-picker'
+
+const c = parseColor('hsl(158 57% 27%)') // { r: 30, g: 108, b: 79, a: 1 }
+formatColor({ ...c!, a: 0.5 }, 'hex') // '#1e6c4f80'
+```
+
+## Props
+
+| Prop             | Type                         | Default                 |
+| ---------------- | ---------------------------- | ----------------------- |
+| `value`          | `string`                     |                         |
+| `defaultValue`   | `string`                     |                         |
+| `onValueChange`  | `(value: string) => void`    |                         |
+| `format`         | `'hex' \| 'rgb' \| 'hsl'`    | `'hex'`                 |
+| `formats`        | `ColorFormat[]`              | `['hex', 'rgb', 'hsl']` |
+| `onFormatChange` | `(format) => void`           |                         |
+| `alpha`          | `boolean`                    | `false`                 |
+| `swatches`       | `string[]`                   |                         |
+| `inline`         | `boolean`                    | `false`                 |
+| `variant`        | `'default' \| 'swatch'`      | `'default'`             |
+| `size`           | `'sm' \| 'default' \| 'lg'`  | `'default'`             |
+| `showPicker`     | `boolean`                    | `true`                  |
+| `showInputs`     | `boolean`                    | `true`                  |
+| `eyeDropper`     | `boolean`                    | `true`                  |
+| `disabled`       | `boolean`                    | `false`                 |
+| `placeholder`    | `string`                     | `'Pick a colour'`       |
+| `labels`         | `Partial<ColorPickerLabels>` |                         |
+
+## Accessibility
+
+The saturation area is a slider named "Saturation and brightness" that announces both values:
+Left and Right change saturation, Up and Down change brightness, Shift moves in steps of 10, Home
+and End jump to grey or full colour. Hue and alpha are sliders too, with arrow keys, Page Up/Down
+and Home/End. Swatches are buttons named by their colour with `aria-pressed`, and every field has
+a label.

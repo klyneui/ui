@@ -1,0 +1,80 @@
+---
+title: Cascading select
+description: Linked choices like country → region → area, as a row of selects or a drill-down menu, from a tree or loaded level by level.
+---
+
+<ComponentPreview name="cascading-select-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/cascading-select
+```
+
+```tsx
+import { CascadingSelect, type CascadeOption } from '@/components/cascading-select'
+
+export function PlacePicker({ places }: { places: CascadeOption[] }) {
+  return (
+    <CascadingSelect
+      options={places}
+      levels={[{ label: 'Country' }, { label: 'Region' }, { label: 'Area' }]}
+      onValueChange={(path, { complete }) => console.log(path, complete)}
+    />
+  )
+}
+```
+
+Options are a tree of `{ value, label, children?, disabled? }`. The value is the path of chosen
+values, such as `['bd', 'dhaka', 'gulshan']`. `onValueChange` also gets the chosen options and
+`complete`, which is true when the path ends at an option with no children.
+
+## Layouts
+
+<ComponentPreview name="cascading-select-options-demo" />
+
+- `layout="selects"` (the default) is a row of selects. A level stays disabled until the one
+  before it is chosen, and changing a level clears the ones after it. Every choice is reported, so
+  check `complete` before saving. With `levels`, every level is shown from the start, each with
+  its own `label` and `placeholder`; without it, a new select appears while the path can go deeper.
+  `orientation="vertical"` stacks them.
+- `layout="menu"` is one button that opens columns, one per level. Picking an option with children
+  opens the next column; picking one without children saves the path and closes the menu.
+  `allowPartial` saves any option, so a path can stop early. `searchable` adds a box that finds a
+  path by any of its labels. `displayValue(labels, options)` changes what the button shows (by
+  default the labels joined by `separator`).
+
+## Loading levels on demand
+
+Pass `loadOptions(path)` instead of `options` to fetch one level at a time: it gets `[]` for the
+first level, then the path so far. Results are cached. Mark options with `isLeaf: true` when they
+have no children, so the next level isn't requested.
+
+## Props
+
+| Prop            | Type                                    | Default        |
+| --------------- | --------------------------------------- | -------------- |
+| `options`       | `CascadeOption[]`                       |                |
+| `loadOptions`   | `(path) => Promise<CascadeOption[]>`    |                |
+| `value`         | `string[]`                              |                |
+| `defaultValue`  | `string[]`                              | `[]`           |
+| `onValueChange` | `(path, { options, complete }) => void` |                |
+| `layout`        | `'selects' \| 'menu'`                   | `'selects'`    |
+| `levels`        | `{ label?, placeholder? }[]`            |                |
+| `allowPartial`  | `boolean`                               | `false`        |
+| `searchable`    | `boolean`                               | `false`        |
+| `clearable`     | `boolean`                               | `false`        |
+| `placeholder`   | `string`                                | `'Choose…'`    |
+| `displayValue`  | `(labels, options) => ReactNode`        |                |
+| `separator`     | `string`                                | `' / '`        |
+| `orientation`   | `'horizontal' \| 'vertical'`            | `'horizontal'` |
+| `size`          | `'sm' \| 'default'`                     | `'default'`    |
+| `disabled`      | `boolean`                               | `false`        |
+| `name`          | `string`                                |                |
+| `labels`        | `Partial<CascadingSelectLabels>`        |                |
+
+`name` adds a hidden input whose value is the path joined by `/`, for plain form posts.
+
+## Accessibility
+
+Each select is labelled by its level's `label`, or "Level 1", "Level 2" and so on. In the menu,
+every column is a listbox named after its level: arrow keys move up and down a column, Right opens
+the next column and Left goes back, Home and End jump to the ends.

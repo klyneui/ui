@@ -1,0 +1,87 @@
+---
+title: Signature pad
+description: A pad for drawn signatures with mouse, pen or touch, with undo, a guideline, PNG and SVG export, and a typed fallback for keyboard users.
+---
+
+<ComponentPreview name="signature-pad-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/signature-pad
+```
+
+```tsx
+import * as React from 'react'
+
+import { SignaturePad, type SignaturePadHandle } from '@/components/signature-pad'
+
+export function Consent({ onSign }: { onSign: (svg: string) => void }) {
+  const pad = React.useRef<SignaturePadHandle>(null)
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!pad.current?.isEmpty()) onSign(pad.current!.toSVG())
+      }}
+    >
+      <SignaturePad ref={pad} allowTyped />
+      <button type="submit">Sign</button>
+    </form>
+  )
+}
+```
+
+Draw with a mouse, a pen or a finger. Lines are smoothed, and a pen's pressure changes the line
+width. The pad fills its container's width and stays sharp on high-density screens.
+
+## Reading the signature
+
+`onChange` gets `{ isEmpty, strokes, typed? }` after every stroke, undo or clear. The ref has:
+
+- `toSVG()`: an SVG document string, small and sharp at any size.
+- `toDataURL(type?, quality?)`: a PNG (or `image/jpeg`, `image/webp`) of the pad.
+- `getStrokes()`: the raw points, to store and pass back later as `defaultStrokes`.
+- `isEmpty()`, `clear()` and `undo()`.
+
+## Options
+
+<ComponentPreview name="signature-pad-options-demo" />
+
+- `penColor` defaults to the theme's text colour, so the line follows light and dark mode; set it
+  to keep a fixed colour in exports. `penWidth` sets the width and `pressure={false}` keeps it
+  even.
+- `variant` is `outline` (the default), `muted` (a filled area) or `underline` (just a line).
+  `height` defaults to 160.
+- `guideline` draws a × and a dashed line to sign on. `placeholder` changes the "Sign here" hint.
+- `showControls={false}` hides Clear and Undo, for when you place your own.
+- `backgroundColor` fills the pad, and is included in exports (they are transparent by default).
+- `defaultStrokes` starts with a saved signature; with `disabled` it is read-only.
+- `allowTyped` adds Draw and Type tabs. Typed names are drawn in a script font (`typedFont`) and
+  exported the same way.
+
+## Props
+
+| Prop              | Type                                    | Default       |
+| ----------------- | --------------------------------------- | ------------- |
+| `ref`             | `Ref<SignaturePadHandle>`               |               |
+| `onChange`        | `({ isEmpty, strokes, typed }) => void` |               |
+| `penColor`        | `string`                                | text colour   |
+| `penWidth`        | `number`                                | `2`           |
+| `pressure`        | `boolean`                               | `true`        |
+| `backgroundColor` | `string`                                |               |
+| `height`          | `number`                                | `160`         |
+| `variant`         | `'outline' \| 'muted' \| 'underline'`   | `'outline'`   |
+| `guideline`       | `boolean`                               | `true`        |
+| `placeholder`     | `string`                                | `'Sign here'` |
+| `showControls`    | `boolean`                               | `true`        |
+| `allowTyped`      | `boolean`                               | `false`       |
+| `typedFont`       | `string`                                | a script font |
+| `defaultStrokes`  | `SignatureStroke[]`                     |               |
+| `disabled`        | `boolean`                               | `false`       |
+| `labels`          | `Partial<SignaturePadLabels>`           |               |
+
+## Accessibility
+
+The drawing area is an image named "Signature". Drawing needs a pointer, so turn on `allowTyped`
+wherever keyboard or screen reader users must sign: the Type tab gives them a labelled text field,
+and the tabs are real tabs with `aria-selected`. Clear and Undo are buttons that are disabled when
+there is nothing to remove.
