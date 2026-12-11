@@ -1,6 +1,6 @@
 ---
 title: Usage meter
-description: A used-of-limit meter with warning and over-limit states.
+description: A used-of-limit meter with warning and over-limit states, as a bar, ring, segments or one compact row, with breakdowns, remaining or percent numbers and an upgrade action.
 ---
 
 <ComponentPreview name="usage-meter-demo" />
@@ -17,22 +17,68 @@ export function RowsThisMonth() {
 }
 ```
 
-| Prop        | Type                    | Default                |
-| ----------- | ----------------------- | ---------------------- |
-| `label`     | `ReactNode`             | required               |
-| `used`      | `number`                | required               |
-| `limit`     | `number`                | required, 0 = no limit |
-| `unit`      | `string`                |                        |
-| `warnAt`    | `number`                | `0.8`                  |
-| `format`    | `(n: number) => string` | `Intl.NumberFormat`    |
-| `className` | `string`                |                        |
+## Variants
+
+<ComponentPreview name="usage-meter-variants-demo" />
+
+- `variant="ring"`: a circular gauge with the percentage in the middle, for dashboards.
+- `variant="segments"`: blocks instead of a bar. With a limit of 20 or less there is one block per
+  unit, so "7 of 10 seats" shows seven filled blocks; set `segments` to choose the count.
+- `variant="inline"`: label, bar and numbers on one row, for tables, sidebars and settings lists.
+- `breakdown`: splits the bar into parts, such as storage by file type, with a legend. Parts use
+  the theme's chart colours in order, or pass `color` per part.
+- `display`: the numbers as `fraction` (8,200 / 10,000), `percent`, `remaining` (1,800 rows left)
+  or `none`.
+- `size`: `sm`, `default` or `lg`.
+- `icon`, `description` (for example "Resets on the 1st") and `action`. Pass `action` as a function
+  of the state to show an Upgrade button only near or over the limit:
+
+```tsx
+import { UsageMeter } from '@/components/usage-meter'
+import { Button } from '@/components/ui/button'
+
+export function RowsWithUpgrade({ used }: { used: number }) {
+  return (
+    <UsageMeter
+      label="Rows"
+      used={used}
+      limit={10000}
+      action={(state) => (state === 'normal' ? null : <Button size="sm">Upgrade</Button>)}
+    />
+  )
+}
+```
+
+## Props
+
+| Prop          | Type                                                 | Default                |
+| ------------- | ---------------------------------------------------- | ---------------------- |
+| `label`       | `ReactNode`                                          | required               |
+| `used`        | `number`                                             | required               |
+| `limit`       | `number`                                             | required, 0 = no limit |
+| `unit`        | `string`                                             |                        |
+| `warnAt`      | `number`                                             | `0.8`                  |
+| `variant`     | `'bar' \| 'ring' \| 'segments' \| 'inline'`          | `'bar'`                |
+| `display`     | `'fraction' \| 'percent' \| 'remaining' \| 'none'`   | `'fraction'`           |
+| `size`        | `'sm' \| 'default' \| 'lg'`                          | `'default'`            |
+| `segments`    | `number`                                             | limit if ≤ 20, else 10 |
+| `breakdown`   | `{ label, value, color? }[]`                         |                        |
+| `icon`        | `ReactNode`                                          |                        |
+| `description` | `ReactNode`                                          |                        |
+| `action`      | `ReactNode \| (state) => ReactNode`                  |                        |
+| `showStatus`  | `boolean`                                            | `true`                 |
+| `format`      | `(n: number) => string`                              | `Intl.NumberFormat`    |
+| `locale`      | `string`                                             |                        |
+| `labels`      | `{ nearLimit, overLimit, remaining, of, breakdown }` |                        |
+| `className`   | `string`                                             |                        |
 
 The meter has three states, set as `data-state` on the root: `normal`, `warning` (from `warnAt` of
 the limit) and `over`. The state is also written out, as "Nearly at your limit" or "1,200 over
 limit", so it never relies on colour. The bar is capped at 100%.
 
 With `limit={0}` the meter is unlimited: it shows the used amount and no bar. The bar is a
-shadcn `Progress`, labelled by `label`. The warning colour uses `--warning` if your theme defines
+shadcn `Progress`, labelled by `label`; the ring, segments and breakdown are `role="meter"`
+elements with the same name and a spoken value such as "8,200 of 10,000 rows". The warning colour uses `--warning` if your theme defines
 it, and amber otherwise.
 
 In server-rendered apps, pass `format` with a fixed locale (for example

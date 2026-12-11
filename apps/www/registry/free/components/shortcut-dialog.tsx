@@ -5,6 +5,14 @@ import { cn } from 'cn'
 
 import { findHighlights, HighlightText } from '@/components/highlight-text'
 import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -14,6 +22,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
 export type Platform = 'mac' | 'other'
 
@@ -27,6 +36,12 @@ export interface ShortcutItem {
   keys: ShortcutKeys
   description: React.ReactNode
   group?: string
+  /** Extra words search should find, e.g. "billing" for "Go to invoices". */
+  keywords?: string[]
+  /** Shown before the description in the palette. */
+  icon?: React.ReactNode
+  /** Run from the palette with Enter or a click; the palette then closes. */
+  onSelect?: () => void
 }
 
 export interface ShortcutLabels {
@@ -37,6 +52,10 @@ export interface ShortcutLabels {
   then: string
   /** Between alternatives. */
   or: string
+  /** Palette footer hints. */
+  navigate: string
+  run: string
+  close: string
 }
 
 export const defaultShortcutLabels: ShortcutLabels = {
@@ -45,6 +64,9 @@ export const defaultShortcutLabels: ShortcutLabels = {
   noResults: 'No shortcuts found.',
   then: 'then',
   or: 'or',
+  navigate: 'Navigate',
+  run: 'Run',
+  close: 'Close',
 }
 
 // [shown on Mac, shown elsewhere, spoken on Mac, spoken elsewhere]
@@ -198,6 +220,11 @@ function matchesHotkey(event: KeyboardEvent, hotkey: string, platform: Platform)
 
 export interface ShortcutDialogProps {
   shortcuts: ShortcutItem[]
+  /**
+   * `default`: a dialog of grouped lists. `palette`: a command-palette look with a large search
+   * box, arrow-key selection, Enter to run a shortcut's `onSelect`, and key hints.
+   */
+  variant?: 'default' | 'palette'
   /** The key that opens the dialog anywhere on the page. Default "?"; `false` for none. */
   hotkey?: string | false
   open?: boolean
@@ -207,9 +234,9 @@ export interface ShortcutDialogProps {
   trigger?: React.ReactNode
   title?: React.ReactNode
   description?: React.ReactNode
-  /** Show a search box. Default true. */
+  /** Show a search box. Default true; the palette always has one. */
   search?: boolean
-  /** Groups side by side on wider screens. Default 2. */
+  /** Groups side by side on wider screens. Default 2; not used by the palette. */
   columns?: 1 | 2
   platform?: Platform
   labels?: Partial<ShortcutLabels>
@@ -219,6 +246,7 @@ export interface ShortcutDialogProps {
 /** Lists keyboard shortcuts in a dialog, opened with "?". */
 export function ShortcutDialog({
   shortcuts,
+  variant = 'default',
   hotkey = '?',
   open: openProp,
   defaultOpen = false,
@@ -268,7 +296,7 @@ export function ShortcutDialog({
     const text = typeof item.description === 'string' ? item.description : ''
     const matches =
       !q ||
-      [text, name, keysText].some(
+      [text, name, keysText, ...(item.keywords ?? [])].some(
         (field) => findHighlights(field, q, { splitWords: true }).length > 0,
       )
     if (!matches) continue
@@ -278,6 +306,105 @@ export function ShortcutDialog({
       groups.push(group)
     }
     group.items.push(item)
+  }
+
+  const describe = (item: ShortcutItem) =>
+    typeof item.description === 'string' ? (
+      <HighlightText text={item.description} query={q} />
+    ) : (
+      item.description
+    )
+
+  if (variant === 'palette') {
+    const runnable = shortcuts.some((item) => item.onSelect)
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+        <DialogContent
+          showCloseButton={false}
+          {...(description ? {} : { 'aria-describedby': undefined })}
+          className={cn('gap-0 overflow-hidden p-0 shadow-2xl sm:max-w-xl', className)}
+        >
+          <DialogHeader className="sr-only">
+            <DialogTitle>{title ?? labels.title}</DialogTitle>
+            {description && <DialogDescription>{description}</DialogDescription>}
+          </DialogHeader>
+          <Command
+            shouldFilter={false}
+            loop
+            label={labels.search}
+            className="bg-transparent **:data-[slot=command-input-wrapper]:h-14 **:data-[slot=command-input-wrapper]:px-4 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:uppercase"
+          >
+            <CommandInput
+              autoFocus
+              placeholder={labels.search}
+              value={query}
+              onValueChange={setQuery}
+              className="h-14 text-base"
+            />
+            {/* The ScrollArea scrolls, not the list; max-h goes on its viewport so short lists shrink. */}
+            <ScrollArea className="[&>[data-slot=scroll-area-viewport]]:max-h-[min(60vh,26rem)] [&>[data-slot=scroll-area-viewport]]:scroll-py-2">
+              <CommandList className="max-h-none overflow-visible p-2">
+                <CommandEmpty className="text-muted-foreground py-10 text-center text-sm">
+                  {labels.noResults}
+                </CommandEmpty>
+                {groups.map((group) => (
+                  <CommandGroup key={group.name} heading={group.name || undefined}>
+                    {group.items.map((item, i) => (
+                      <CommandItem
+                        key={i}
+                        value={`${group.name}::${i}`}
+                        onSelect={() => {
+                          if (!item.onSelect) return
+                          item.onSelect()
+                          setOpen(false)
+                        }}
+                        className="gap-3 rounded-lg px-2.5 py-2"
+                      >
+                        {item.icon && (
+                          <span className="bg-background text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md border shadow-xs [&_svg:not([class*='size-'])]:size-4">
+                            {item.icon}
+                          </span>
+                        )}
+                        <span className="min-w-0 flex-1 truncate">{describe(item)}</span>
+                        <Shortcut
+                          keys={item.keys}
+                          platform={platform}
+                          labels={labels}
+                          className="shrink-0"
+                        />
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                ))}
+              </CommandList>
+            </ScrollArea>
+            <div
+              data-slot="shortcut-dialog-footer"
+              className="bg-muted/40 text-muted-foreground flex items-center gap-4 border-t px-4 py-2.5 text-xs"
+            >
+              <span className="flex items-center gap-1.5">
+                <KbdGroup>
+                  <Kbd>↑</Kbd>
+                  <Kbd>↓</Kbd>
+                </KbdGroup>
+                {labels.navigate}
+              </span>
+              {runnable && (
+                <span className="flex items-center gap-1.5">
+                  <Kbd>↵</Kbd>
+                  {labels.run}
+                </span>
+              )}
+              <span className="ms-auto flex items-center gap-1.5">
+                <Kbd>Esc</Kbd>
+                {labels.close}
+              </span>
+            </div>
+          </Command>
+        </DialogContent>
+      </Dialog>
+    )
   }
 
   return (
@@ -322,13 +449,7 @@ export function ShortcutDialog({
               <ul className="grid gap-1.5">
                 {group.items.map((item, i) => (
                   <li key={i} className="flex items-center justify-between gap-4 text-sm">
-                    <span>
-                      {typeof item.description === 'string' ? (
-                        <HighlightText text={item.description} query={q} />
-                      ) : (
-                        item.description
-                      )}
-                    </span>
+                    <span>{describe(item)}</span>
                     <Shortcut
                       keys={item.keys}
                       platform={platform}

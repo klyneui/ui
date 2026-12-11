@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import {
   formatShortcut,
@@ -8,6 +8,14 @@ import {
   type ShortcutItem,
 } from '@/components/shortcut-dialog'
 
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  Element.prototype.scrollIntoView ??= () => {}
+})
 afterEach(cleanup)
 
 const shortcuts: ShortcutItem[] = [
@@ -115,5 +123,71 @@ describe('ShortcutDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Shortcuts' }))
     expect(screen.getByRole('dialog', { name: 'Raccourcis' })).toBeTruthy()
     expect(screen.queryByRole('searchbox')).toBeNull()
+  })
+})
+
+describe('ShortcutDialog palette variant', () => {
+  const run = vi.fn()
+  const items: ShortcutItem[] = [
+    { keys: 'mod+k', description: 'Open command menu', group: 'General', onSelect: run },
+    {
+      keys: 'g i',
+      description: 'Go to invoices',
+      group: 'Navigation',
+      keywords: ['billing'],
+      icon: <svg data-testid="invoice-icon" />,
+    },
+    { keys: ['j', 'arrowdown'], description: 'Next row', group: 'Table' },
+  ]
+
+  it('opens with a focused search box and lists shortcuts as options', () => {
+    render(<ShortcutDialog shortcuts={items} variant="palette" platform="other" />)
+    press('?', { shiftKey: true })
+    const dialog = screen.getByRole('dialog', { name: 'Keyboard shortcuts' })
+    const search = within(dialog).getByRole('combobox', { name: 'Search shortcuts' })
+    expect(document.activeElement).toBe(search)
+    expect(within(dialog).getAllByRole('option')).toHaveLength(3)
+    expect(within(dialog).getByTestId('invoice-icon')).toBeTruthy()
+    expect(dialog.querySelector('[data-slot="shortcut-dialog-footer"]')!.textContent).toContain(
+      'Navigate',
+    )
+    // The results scroll in a shadcn ScrollArea, not in the list itself.
+    const list = dialog.querySelector('[data-slot="command-list"]')!
+    expect(list.closest('[data-slot="scroll-area-viewport"]')).toBeTruthy()
+  })
+
+  it('typing filters by description, keywords and keys, with highlights', () => {
+    render(<ShortcutDialog shortcuts={items} variant="palette" defaultOpen platform="other" />)
+    const search = screen.getByRole('combobox', { name: 'Search shortcuts' })
+    fireEvent.change(search, { target: { value: 'invo' } })
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    expect(screen.getByText('invo').tagName).toBe('MARK')
+    fireEvent.change(search, { target: { value: 'billing' } })
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+      expect.stringContaining('Go to invoices'),
+    ])
+    fireEvent.change(search, { target: { value: 'ctrl' } })
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    fireEvent.change(search, { target: { value: 'zzz' } })
+    expect(screen.getByText('No shortcuts found.')).toBeTruthy()
+  })
+
+  it('Enter runs the selected shortcut and closes', () => {
+    run.mockClear()
+    const onOpenChange = vi.fn()
+    render(
+      <ShortcutDialog
+        shortcuts={items}
+        variant="palette"
+        defaultOpen
+        onOpenChange={onOpenChange}
+        platform="other"
+      />,
+    )
+    const search = screen.getByRole('combobox', { name: 'Search shortcuts' })
+    fireEvent.change(search, { target: { value: 'command' } })
+    fireEvent.keyDown(search, { key: 'Enter' })
+    expect(run).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
   })
 })

@@ -1,6 +1,6 @@
 ---
 title: Shortcut dialog
-description: Lists keyboard shortcuts in a dialog opened with "?", grouped and searchable, with Mac and Windows keys, sequences and alternatives, plus a Shortcut component for menus.
+description: Lists keyboard shortcuts in a dialog opened with "?", grouped and searchable, or as a command palette that runs them, with Mac and Windows keys, sequences and alternatives, plus a Shortcut component for menus.
 ---
 
 <ComponentPreview name="shortcut-dialog-demo" />
@@ -27,6 +27,40 @@ export function AppShortcuts() {
 
 Render it once, near the root of your app. Pressing <kbd>?</kbd> anywhere opens it, except while
 typing in a field. The dialog only lists shortcuts; your app still handles them.
+
+## Palette
+
+<ComponentPreview name="shortcut-dialog-palette-demo" />
+
+`variant="palette"` shows the shortcuts as a command palette: a large search box that filters as
+you type, results you move through with the arrow keys, and key hints at the bottom. Give a
+shortcut an `onSelect` and Enter (or a click) runs it and closes the palette, so the same list
+documents your shortcuts and runs them. `icon` shows before the description, and `keywords` are
+extra words search should find, such as "billing" for "Go to invoices".
+
+```tsx
+import { PlusIcon } from 'lucide-react'
+
+import { ShortcutDialog } from '@/components/shortcut-dialog'
+
+export function AppPalette({ createInvoice }: { createInvoice: () => void }) {
+  return (
+    <ShortcutDialog
+      variant="palette"
+      hotkey="mod+k"
+      shortcuts={[
+        {
+          keys: 'c',
+          description: 'Create invoice',
+          icon: <PlusIcon />,
+          keywords: ['new'],
+          onSelect: createInvoice,
+        },
+      ]}
+    />
+  )
+}
+```
 
 ## Keys
 
@@ -56,21 +90,26 @@ export function SaveHint() {
 
 ## Props
 
-| Prop                   | Type                                     | Default                |
-| ---------------------- | ---------------------------------------- | ---------------------- |
-| `shortcuts`            | `{ keys, description, group? }[]`        |                        |
-| `hotkey`               | `string \| false`                        | `'?'`                  |
-| `open`, `defaultOpen`  | `boolean`                                | `false`                |
-| `onOpenChange`         | `(open: boolean) => void`                |                        |
-| `trigger`              | `ReactNode`                              |                        |
-| `title`, `description` | `ReactNode`                              | `'Keyboard shortcuts'` |
-| `search`               | `boolean`                                | `true`                 |
-| `columns`              | `1 \| 2`                                 | `2`                    |
-| `platform`             | `'mac' \| 'other'`                       | detected               |
-| `labels`               | `{ title, search, noResults, then, or }` |                        |
+| Prop                   | Type                                                           | Default                |
+| ---------------------- | -------------------------------------------------------------- | ---------------------- |
+| `variant`              | `'default' \| 'palette'`                                       | `'default'`            |
+| `shortcuts`            | `ShortcutItem[]`                                               |                        |
+| `hotkey`               | `string \| false`                                              | `'?'`                  |
+| `open`, `defaultOpen`  | `boolean`                                                      | `false`                |
+| `onOpenChange`         | `(open: boolean) => void`                                      |                        |
+| `trigger`              | `ReactNode`                                                    |                        |
+| `title`, `description` | `ReactNode`                                                    | `'Keyboard shortcuts'` |
+| `search`               | `boolean`                                                      | `true`                 |
+| `columns`              | `1 \| 2`                                                       | `2`                    |
+| `platform`             | `'mac' \| 'other'`                                             | detected               |
+| `labels`               | `{ title, search, noResults, then, or, navigate, run, close }` |                        |
+
+A `ShortcutItem` is `{ keys, description, group?, keywords?, icon?, onSelect? }`. `icon` and
+`onSelect` are used by the palette.
 
 ## Accessibility
 
 Built on the shadcn Dialog, named by its title. Keys are drawn with `<kbd>`, and screen readers hear
 a spoken version instead, such as "Command Shift P" or "G then I". Search matches are marked with
-`<mark>`.
+`<mark>`. The palette is a combobox with a list of options, so screen readers announce the
+selected shortcut as you move through it.

@@ -215,7 +215,7 @@
       "name": "usage-meter",
       "type": "registry:component",
       "title": "Usage meter",
-      "description": "A used-of-limit meter with warning and over-limit states.",
+      "description": "A used-of-limit meter with warning and over-limit states: bar, ring, segments or inline, breakdowns, percent or remaining numbers, and an upgrade action.",
       "registryDependencies": ["progress"],
       "dependencies": ["cn"],
       "files": [
@@ -544,8 +544,15 @@
       "name": "shortcut-dialog",
       "type": "registry:component",
       "title": "Shortcut dialog",
-      "description": "Lists keyboard shortcuts in a dialog opened with \"?\": groups, search, Mac and Windows keys, sequences and alternatives, plus a Shortcut component.",
-      "registryDependencies": ["dialog", "input", "kbd", "@verdeui/highlight-text"],
+      "description": "Lists keyboard shortcuts in a dialog opened with \"?\", or as a command palette that runs them: groups, search, Mac and Windows keys, sequences and a Shortcut component.",
+      "registryDependencies": [
+        "dialog",
+        "input",
+        "kbd",
+        "command",
+        "scroll-area",
+        "@verdeui/highlight-text"
+      ],
       "dependencies": ["cn"],
       "files": [
         {
