@@ -24,6 +24,7 @@
     "components/status-dot",
     "components/stepper",
     "components/tags-input",
+    "components/task-progress",
     "components/unsaved-changes-guard",
     "components/upload-queue",
     "components/usage-meter",

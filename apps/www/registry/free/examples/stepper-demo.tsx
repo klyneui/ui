@@ -14,7 +14,7 @@ export default function StepperDemo() {
   const [index, setIndex] = React.useState(0)
   const complete = index === steps.length
   return (
-    <div className="flex w-full flex-col items-start gap-4">
+    <div className="flex w-fit max-w-full flex-col items-start gap-4">
       <Stepper
         steps={steps}
         current={steps[Math.min(index, steps.length - 1)].id}

@@ -1,0 +1,134 @@
+---
+title: Task progress
+description: Progress, cancel and an honest summary for long-running imports and exports.
+---
+
+<ComponentPreview name="task-progress-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/task-progress
+```
+
+```tsx
+import { TaskProgress } from '@/components/task-progress'
+
+export function SaveStatus({ saved, failed }: { saved: number; failed: number }) {
+  return (
+    <TaskProgress
+      status={failed > 0 ? 'partial' : 'done'}
+      done={saved}
+      total={saved + failed}
+      noun={{ one: 'row', other: 'rows' }}
+      verb={{ running: 'Saving', done: 'Saved' }}
+      issues={[{ message: 'Email is invalid', count: failed }]}
+    />
+  )
+}
+```
+
+The component only shows a job; your code runs it. Pass `status` and the counts as they change,
+and pass your own buttons in `actions` for what comes next.
+
+## Wiring it to a job
+
+Start the job from a user action, and give each run its own `AbortController`, so Cancel stops
+that run and an older run can't write over a newer one.
+
+```tsx
+import * as React from 'react'
+
+import { TaskProgress, type TaskStatus } from '@/components/task-progress'
+import { Button } from '@/components/ui/button'
+
+export function ExportRows({
+  ids,
+  send,
+}: {
+  ids: string[]
+  send: (id: string, signal: AbortSignal) => Promise<void>
+}) {
+  const [status, setStatus] = React.useState<TaskStatus | 'idle'>('idle')
+  const [done, setDone] = React.useState(0)
+  const [error, setError] = React.useState<string>()
+  const current = React.useRef<AbortController>(undefined)
+
+  React.useEffect(() => () => current.current?.abort(), [])
+
+  async function run() {
+    current.current?.abort()
+    const controller = new AbortController()
+    current.current = controller
+    const isCurrent = () => current.current === controller
+    setStatus('running')
+    setDone(0)
+    setError(undefined)
+    try {
+      for (const [i, id] of ids.entries()) {
+        await send(id, controller.signal)
+        if (controller.signal.aborted) break
+        if (isCurrent()) setDone(i + 1)
+      }
+      if (isCurrent()) setStatus(controller.signal.aborted ? 'cancelled' : 'done')
+    } catch (e) {
+      if (!isCurrent()) return
+      if (controller.signal.aborted) return setStatus('cancelled')
+      setError(e instanceof Error ? e.message : 'Something went wrong')
+      setStatus('failed')
+    }
+  }
+
+  if (status === 'idle') return <Button onClick={run}>Export</Button>
+  return (
+    <TaskProgress
+      status={status}
+      done={done}
+      total={ids.length}
+      error={error}
+      onCancel={() => current.current?.abort()}
+      actions={<Button onClick={run}>Run again</Button>}
+    />
+  )
+}
+```
+
+## Statuses
+
+| `status`    | Headline (default words)               |
+| ----------- | -------------------------------------- |
+| `running`   | Processing 3,200 of 5,000 items…       |
+| `done`      | Processed 5,000 items                  |
+| `partial`   | Processed 4,812 of 5,000 items         |
+| `failed`    | Couldn't finish, with `error` below it |
+| `cancelled` | Cancelled after 3,200 of 5,000 items   |
+
+Leave out `total` when it isn't known: the bar shows activity without a percentage and the text
+reads "Processing 3,200 items…". A `partial` result without a total says so: "Processed 4,812 items, some failed". Issues are listed most common first, and issues with a count of 0
+are left out. Counts are rounded to whole numbers, and negative or invalid values count as 0. Set `locale` when you render on the server, so numbers are formatted the same on the server and in the browser. Issues, `children` and `actions` appear once the job has finished; Cancel appears
+only while it runs.
+
+## Props
+
+| Prop           | Type                                                          | Default                                        |
+| -------------- | ------------------------------------------------------------- | ---------------------------------------------- |
+| `status`       | `'running' \| 'done' \| 'partial' \| 'failed' \| 'cancelled'` | required                                       |
+| `done`         | `number`                                                      | required                                       |
+| `total`        | `number`                                                      |                                                |
+| `noun`         | `{ one: string; other: string }`                              | `{ one: 'item', other: 'items' }`              |
+| `verb`         | `{ running: string; done: string }`                           | `{ running: 'Processing', done: 'Processed' }` |
+| `title`        | `ReactNode`                                                   | the headline above                             |
+| `issues`       | `{ message: string; count: number }[]`                        |                                                |
+| `error`        | `string`                                                      |                                                |
+| `children`     | `ReactNode`                                                   |                                                |
+| `actions`      | `ReactNode`                                                   |                                                |
+| `onCancel`     | `() => void`                                                  |                                                |
+| `cancelLabel`  | `string`                                                      | `'Cancel'`                                     |
+| `label`        | `string`                                                      | `'Progress'`                                   |
+| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6`                                       | `3`                                            |
+| `locale`       | `string`                                                      | the browser's                                  |
+| `className`    | `string`                                                      |                                                |
+
+## Accessibility
+
+The bar is a progressbar named by `label`. One polite live region announces only when the job
+starts ("Processing started") and how it ended, so count updates don't flood screen readers. A failure is announced with its `error`, and a `title` that isn't plain text is announced as the text it shows. The bar's value text is the visible count line, so screen readers hear "Processing 3,200 of 5,000 items…" rather than only a percentage. The region starts empty and is filled just after it appears, because screen readers only announce text that changes. When Cancel or a finished summary replaces the button that had keyboard focus, focus moves to the headline (or to Cancel when a job restarts); focus elsewhere on the page is left alone. The
+bar without a total pulses only when the user hasn't asked for reduced motion.

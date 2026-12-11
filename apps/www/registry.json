@@ -123,6 +123,20 @@
       ]
     },
     {
+      "name": "task-progress",
+      "type": "registry:component",
+      "title": "Task progress",
+      "description": "Progress, cancel and an honest summary for long-running imports and exports.",
+      "registryDependencies": ["progress", "button"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/task-progress.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "json-viewer",
       "type": "registry:component",
       "title": "JSON viewer",
