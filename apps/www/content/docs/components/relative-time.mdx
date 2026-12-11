@@ -1,0 +1,79 @@
+---
+title: Relative time
+description: '"3 minutes ago" that keeps itself up to date, with the exact time on hover or focus.'
+---
+
+<ComponentPreview name="relative-time-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/relative-time
+```
+
+```tsx
+import { RelativeTime } from '@/components/relative-time'
+
+export function LastImport({ at }: { at: Date }) {
+  return (
+    <p>
+      Last imported <RelativeTime date={at} />
+    </p>
+  )
+}
+```
+
+The text comes from the browser's `Intl.RelativeTimeFormat`, so it follows the visitor's
+language with no date library: "now", "20 seconds ago", "yesterday", "in 2 days".
+Hover or focus it to see the exact date and time.
+
+## Updates
+
+Every instance on the page shares one timer, which fires only when some text is about to change
+and stops while the tab is hidden.
+
+| Age            | Shown as                          | Changes every |
+| -------------- | --------------------------------- | ------------- |
+| under 10 s     | now                               | —             |
+| under 1 minute | seconds, in steps of 10           | 10 seconds    |
+| under 1 hour   | minutes                           | minute        |
+| under 1 day    | hours                             | hour          |
+| under 7 days   | days ("yesterday", "in 2 days")   | day           |
+| older          | the date ("Dec 3", "Dec 3, 2025") | never         |
+
+Dates 7 days or more away show the date instead. Change that with `cutoffDays`, or pass
+`cutoffDays={null}` to stay relative: weeks, then months, then years ("last month").
+A date shown as a date gains or loses its year at New Year, and the text updates then too.
+
+Ages count elapsed time, not calendar days: 25 hours ago reads "yesterday" even if that was two
+calendar days back, and 360 days reads "12 months ago". The date shown past the cut-off uses
+`format.timeZone` when you set one, like the tooltip.
+
+## Server rendering
+
+The server can't know the visitor's clock, language or time zone, so on the server, and while
+the page hydrates, it shows the exact time in UTC and says so ("Dec 11, 2026, 11:58 AM UTC").
+React keeps that text during hydration, then it switches to the relative text in the visitor's
+language. The `dateTime` attribute is the same on both sides, so nothing mismatches.
+
+If your own page computes the date at render time (for example `Date.now()`), compute it in the
+browser only, or the server and browser will pass different dates.
+
+## Props
+
+| Prop         | Type                         | Default                                     |
+| ------------ | ---------------------------- | ------------------------------------------- |
+| `date`       | `Date \| string \| number`   | required                                    |
+| `locale`     | `string`                     | the browser's                               |
+| `cutoffDays` | `number \| null`             | `7`                                         |
+| `format`     | `Intl.DateTimeFormatOptions` | `{ dateStyle: 'full', timeStyle: 'short' }` |
+| `focusable`  | `boolean`                    | `true`                                      |
+| `className`  | `string`                     |                                             |
+
+`format` sets the tooltip text. An invalid `date` renders a muted "—". `formatRelative` and
+`nextUpdateIn` are exported too, for using the same wording elsewhere.
+
+## Accessibility
+
+It renders a `<time>` element with a machine-readable `dateTime`. It is keyboard-focusable, and
+the tooltip with the exact time opens on focus as well as on hover. In long lists, such as an
+activity log with hundreds of rows, pass `focusable={false}` so the times don't each add a tab
+stop; the tooltip then opens on hover only.

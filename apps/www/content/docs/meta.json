@@ -21,6 +21,7 @@
     "components/inline-edit",
     "components/json-viewer",
     "components/key-value-list",
+    "components/relative-time",
     "components/status-dot",
     "components/stepper",
     "components/tags-input",

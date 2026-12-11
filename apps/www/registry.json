@@ -254,6 +254,20 @@
       ]
     },
     {
+      "name": "relative-time",
+      "type": "registry:component",
+      "title": "Relative time",
+      "description": "\"3 minutes ago\" that keeps itself up to date, with the exact time on hover or focus.",
+      "registryDependencies": ["tooltip"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/relative-time.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "expandable-text",
       "type": "registry:component",
       "title": "Expandable text",
