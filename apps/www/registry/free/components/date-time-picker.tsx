@@ -232,36 +232,37 @@ function localeHourCycle(locale: string | undefined): 12 | 24 {
 const noSubscribe = () => () => {}
 
 /** Pick a date and a time, optionally in a chosen time zone. The value is an instant (`Date`). */
-export function DateTimePicker({
-  value: valueProp,
-  defaultValue,
-  onValueChange,
-  timeZone: zoneProp,
-  defaultTimeZone,
-  onTimeZoneChange,
-  showTimeZone = false,
-  timeZones,
-  hourCycle: hourCycleProp,
-  minuteStep = 5,
-  showSeconds = false,
-  defaultTime = '09:00',
-  minDate,
-  maxDate,
-  presets,
-  clearable = false,
-  locale,
-  inline = false,
-  open: openProp,
-  onOpenChange,
-  disabled,
-  align = 'start',
-  formatValue,
-  labels: labelsProp,
-  className,
-  contentClassName,
-  id,
-  'aria-label': ariaLabel,
-}: DateTimePickerProps) {
+export function DateTimePicker(props: DateTimePickerProps) {
+  const {
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    timeZone: zoneProp,
+    defaultTimeZone,
+    onTimeZoneChange,
+    showTimeZone = false,
+    timeZones,
+    hourCycle: hourCycleProp,
+    minuteStep = 5,
+    showSeconds = false,
+    defaultTime = '09:00',
+    minDate,
+    maxDate,
+    presets,
+    clearable = false,
+    locale,
+    inline = false,
+    open: openProp,
+    onOpenChange,
+    disabled,
+    align = 'start',
+    formatValue,
+    labels: labelsProp,
+    className,
+    contentClassName,
+    id,
+    'aria-label': ariaLabel,
+  } = props
   const labels = { ...defaultDateTimePickerLabels, ...labelsProp }
   const hydrated = React.useSyncExternalStore(
     noSubscribe,
@@ -270,7 +271,9 @@ export function DateTimePicker({
   )
 
   const [valueState, setValueState] = React.useState(defaultValue)
-  const value = valueProp !== undefined ? valueProp : valueState
+  // `value={undefined}` means controlled and empty, so a cleared value stays cleared.
+  const controlled = 'value' in props
+  const value = controlled ? valueProp : valueState
   const [zoneState, setZoneState] = React.useState(defaultTimeZone)
   const localZone = hydrated ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC'
   const zone = zoneProp ?? zoneState ?? localZone
@@ -288,7 +291,7 @@ export function DateTimePicker({
   const [defaultHour, defaultMinute] = defaultTime.split(':').map(Number)
 
   function commit(next: Date | undefined) {
-    if (valueProp === undefined) setValueState(next)
+    if (!controlled) setValueState(next)
     onValueChange?.(next)
   }
 
@@ -338,7 +341,7 @@ export function DateTimePicker({
     <div className="flex flex-wrap items-center gap-2">
       <NumberInput
         aria-label={labels.hours}
-        value={hourCycle === 12 ? hour12 : (wall?.hour ?? null)}
+        value={wall ? (hourCycle === 12 ? hour12 : wall.hour) : null}
         onValueChange={(h) => {
           if (h === null) return
           change({ hour: hourCycle === 12 ? (h % 12) + (pm ? 12 : 0) : h })

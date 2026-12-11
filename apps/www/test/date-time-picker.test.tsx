@@ -224,6 +224,35 @@ describe('DateTimePicker', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(undefined)
   })
 
+  it('controlled from empty: one click on Clear empties it', () => {
+    function Controlled() {
+      const [value, setValue] = React.useState<Date>()
+      return (
+        <DateTimePicker
+          inline
+          timeZone="UTC"
+          locale="en-US"
+          hourCycle={24}
+          clearable
+          value={value}
+          onValueChange={setValue}
+        />
+      )
+    }
+    render(<Controlled />)
+    const hours = () => screen.getByRole('spinbutton', { name: 'Hours' }) as HTMLInputElement
+    fireEvent.click(screen.getByRole('button', { name: /December 12, 2026/ }))
+    expect(hours().value).toBe('09')
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(hours().value).toBe('')
+    expect((screen.getByRole('button', { name: 'Clear' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('12-hour mode: an empty picker shows empty hours', () => {
+    render(<DateTimePicker inline timeZone="UTC" locale="en-US" hourCycle={12} />)
+    expect((screen.getByRole('spinbutton', { name: 'Hours' }) as HTMLInputElement).value).toBe('')
+  })
+
   it('custom labels', () => {
     render(
       <DateTimePicker
