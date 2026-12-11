@@ -1,0 +1,96 @@
+---
+title: Number input
+description: A number field with locale formatting (currency, percent, units), steppers that repeat when held, keyboard stepping and limits.
+---
+
+<ComponentPreview name="number-input-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/number-input
+```
+
+```tsx
+import * as React from 'react'
+
+import { NumberInput } from '@/components/number-input'
+
+export function SeatsField() {
+  const [seats, setSeats] = React.useState<number | null>(5)
+  return <NumberInput aria-label="Seats" value={seats} onValueChange={setSeats} min={1} max={500} />
+}
+```
+
+The value is a number, or `null` when the field is empty. While the field is focused it shows
+plain text you can type freely; when it loses focus (or on Enter) the text is read in the locale
+and the value shows formatted again. Text that isn't a number puts the last value back.
+
+## Formats
+
+<ComponentPreview name="number-input-formats-demo" />
+
+`format` takes any `Intl.NumberFormat` options, and `locale` sets the language. Typing follows the
+locale too: "1.234,5" is 1234.5 in German. With `style: 'percent'` the value is a fraction (0.15)
+shown as "15%", and you type "15".
+
+```tsx
+import { NumberInput } from '@/components/number-input'
+
+export function PriceField() {
+  return (
+    <NumberInput
+      aria-label="Price"
+      defaultValue={1249.5}
+      min={0}
+      step={0.5}
+      stepper="stacked"
+      locale="en-US"
+      format={{ style: 'currency', currency: 'USD' }}
+    />
+  )
+}
+```
+
+## Keyboard
+
+| Key                         | Does                   |
+| --------------------------- | ---------------------- |
+| Arrow Up / Down             | Steps by `step`        |
+| Shift + Arrow, Page Up/Down | Steps by `largeStep`   |
+| Home / End                  | Jumps to `min` / `max` |
+| Enter                       | Reads what's typed     |
+
+The stepper buttons repeat while held, and stay out of the tab order: the field itself steps from
+the keyboard.
+
+## Props
+
+| Prop                    | Type                              | Default            |
+| ----------------------- | --------------------------------- | ------------------ |
+| `value`, `defaultValue` | `number \| null`                  | `null`             |
+| `onValueChange`         | `(value: number \| null) => void` |                    |
+| `min`, `max`            | `number`                          |                    |
+| `step`                  | `number`                          | `1`                |
+| `largeStep`             | `number`                          | `10 × step`        |
+| `format`                | `Intl.NumberFormatOptions`        |                    |
+| `locale`                | `string`                          | the browser's      |
+| `stepper`               | `'split' \| 'stacked' \| 'none'`  | `'split'`          |
+| `size`                  | `'sm' \| 'default' \| 'lg'`       | `'default'`        |
+| `clampOnBlur`           | `boolean`                         | `true`             |
+| `allowEmpty`            | `boolean`                         | `true`             |
+| `start`, `end`          | `ReactNode` (inside the field)    |                    |
+| `labels`                | `{ increment, decrement }`        | Increase, Decrease |
+| `inputClassName`        | `string`                          |                    |
+
+Other input props (`id`, `name`, `disabled`, `readOnly`, `aria-*`) go to the input.
+`clampOnBlur={false}` keeps out-of-range values and marks the field `aria-invalid`.
+
+## Helpers
+
+`parseNumber(text, locale?, format?)` reads typed text (null when empty, `NaN` when not a number)
+and `formatNumber(value, locale?, format?)` formats one, both cached per locale and format.
+
+## Accessibility
+
+The field is a `spinbutton` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the
+formatted value as `aria-valuetext`. The stepper buttons are labelled and disabled at the limits.
+Give the field a label with `<label htmlFor>` or `aria-label`.

@@ -1,0 +1,80 @@
+---
+title: Value diff
+description: Shows how a value changed, old struck through and new highlighted, as a whole value or word by word, with a before/after list for change previews and audit logs.
+---
+
+<ComponentPreview name="value-diff-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/value-diff
+```
+
+```tsx
+import { ValueDiff, ValueDiffList } from '@/components/value-diff'
+
+export function StatusChange() {
+  return <ValueDiff before="Draft" after="Paid" />
+}
+
+export function ChangePreview() {
+  return (
+    <ValueDiffList
+      changedOnly
+      fields={[
+        { label: 'Status', before: 'Draft', after: 'Paid' },
+        { label: 'Terms', before: 'Net 30 days', after: 'Net 60 days' },
+      ]}
+    />
+  )
+}
+```
+
+Values are compared as text after `format`, so `42` and `42` show as unchanged. `null`,
+`undefined` and `''` show as "empty"; arrays are joined with commas.
+
+## Modes and layouts
+
+<ComponentPreview name="value-diff-modes-demo" />
+
+| `mode`  | Shows                                                                      |
+| ------- | -------------------------------------------------------------------------- |
+| `auto`  | `words` when the text has spaces, `value` otherwise (the default)          |
+| `value` | the whole old value, an arrow, the whole new value                         |
+| `words` | the text once, with only the changed words marked                          |
+| `chars` | the text once, with only the changed characters marked (typos, IDs, codes) |
+
+`layout="stacked"` puts the old value above the new one. In `words` and `chars` mode the top line
+shows what was removed and the bottom line what was added.
+
+`diffTokens(before, after, 'words' | 'chars')` is exported if you need the runs yourself.
+
+## Props
+
+### ValueDiff
+
+| Prop        | Type                                      | Default    |
+| ----------- | ----------------------------------------- | ---------- |
+| `before`    | `unknown`                                 |            |
+| `after`     | `unknown`                                 |            |
+| `mode`      | `'auto' \| 'value' \| 'words' \| 'chars'` | `'auto'`   |
+| `layout`    | `'inline' \| 'stacked'`                   | `'inline'` |
+| `format`    | `(value: unknown) => string`              |            |
+| `separator` | `ReactNode`                               | an arrow   |
+| `labels`    | `{ empty, changed, unchanged }`           |            |
+| `className` | `string`                                  |            |
+
+### ValueDiffList
+
+| Prop                       | Type                                         | Default |
+| -------------------------- | -------------------------------------------- | ------- |
+| `fields`                   | `{ label, before, after, format?, mode? }[]` |         |
+| `changedOnly`              | `boolean`                                    | `false` |
+| `showSummary`              | `boolean`                                    | `true`  |
+| `mode`, `layout`, `format` | as above, for every field                    |         |
+| `labels`                   | `{ summary, empty, changed, unchanged }`     |         |
+
+## Accessibility
+
+Changes use real `<del>` and `<ins>` elements, styled with theme tokens. Screen readers hear one
+sentence per value, "Changed from Draft to Paid", instead of the marked-up pieces; change the
+wording with `labels`. The list is a `<dl>` of field names and values.

@@ -1,0 +1,91 @@
+---
+title: Stat card
+description: A KPI card with a formatted value, a coloured change since the last period, and a line, area or bar sparkline.
+---
+
+<ComponentPreview name="stat-card-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/stat-card
+```
+
+```tsx
+import { StatCard } from '@/components/stat-card'
+
+export function RevenueCard() {
+  return (
+    <StatCard
+      label="Revenue"
+      value={48210}
+      format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }}
+      delta={0.124}
+      deltaLabel="vs last month"
+      sparkline={[31, 34, 33, 38, 36, 41, 44, 48]}
+    />
+  )
+}
+```
+
+## The change
+
+`delta` is the change since the last period. With the default `deltaFormat="percent"` it's a
+fraction, so `0.124` shows as `+12.4%`; with `deltaFormat="number"` it's an amount in the same
+`format` as the value; a function formats it however you like. Or pass `previousValue` and the card
+works out the percent change itself.
+
+Rises are good news by default. For churn, costs, response times and errors set
+`goodDirection="down"`, so a rise shows in the destructive colour and a fall in the primary colour.
+A zero change is grey.
+
+## Variants
+
+<ComponentPreview name="stat-card-variants-demo" />
+
+- `size="sm"` for dense dashboards, `variant="muted"` for a flat card on a tinted background.
+- `deltaVariant="badge"` puts the change in a tinted pill.
+- `description` goes under the value, `footer` at the bottom of the card, `icon` in the corner.
+- `loading` shows skeletons in place of the value, change and sparkline, and sets `aria-busy`.
+- `value={null}` shows a dash.
+
+## Sparkline
+
+`Sparkline` is exported on its own for tables and lists. It takes its colour from `currentColor`,
+so colour it with a text class.
+
+```tsx
+import { Sparkline } from '@/components/stat-card'
+
+export function RowTrend({ values }: { values: number[] }) {
+  return <Sparkline data={values} variant="bar" className="text-primary h-6 w-24" />
+}
+```
+
+## Props
+
+| Prop                            | Type                                                | Default     |
+| ------------------------------- | --------------------------------------------------- | ----------- |
+| `label`                         | `ReactNode`                                         |             |
+| `value`                         | `number \| string \| null`                          |             |
+| `format`                        | `Intl.NumberFormatOptions \| (n: number) => string` |             |
+| `locale`                        | `string`                                            | `'en-US'`   |
+| `delta`                         | `number`                                            |             |
+| `previousValue`                 | `number`                                            |             |
+| `deltaFormat`                   | `'percent' \| 'number' \| (delta) => string`        | `'percent'` |
+| `goodDirection`                 | `'up' \| 'down'`                                    | `'up'`      |
+| `deltaLabel`                    | `string`                                            |             |
+| `deltaVariant`                  | `'text' \| 'badge'`                                 | `'text'`    |
+| `sparkline`                     | `number[]`                                          |             |
+| `sparklineVariant`              | `'line' \| 'area' \| 'bar'`                         | `'line'`    |
+| `icon`, `description`, `footer` | `ReactNode`                                         |             |
+| `loading`                       | `boolean`                                           | `false`     |
+| `size`                          | `'default' \| 'sm'`                                 | `'default'` |
+| `variant`                       | `'default' \| 'muted'`                              | `'default'` |
+| `labels`                        | `{ trend, sparkline, empty }`                       |             |
+
+`Sparkline` takes `data`, `variant`, `formatValue`, `label`, `strokeWidth` and `className`.
+
+## Accessibility
+
+The change is never colour alone: it has an arrow and a sign, and screen readers hear a sentence
+such as "Up 12.4% vs last month". The sparkline is an image named by its range, "Trend over 8
+points, from $31 to $48"; change the wording with `labels`.

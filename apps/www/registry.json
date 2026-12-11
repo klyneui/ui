@@ -401,6 +401,89 @@
           "target": "components/records-table.tsx"
         }
       ]
+    },
+    {
+      "name": "number-input",
+      "type": "registry:component",
+      "title": "Number input",
+      "description": "Number field with locale formatting (currency, percent, units), steppers that repeat when held, keyboard stepping, limits and adornments.",
+      "registryDependencies": ["input", "button"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/number-input.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "date-time-picker",
+      "type": "registry:component",
+      "title": "Date-time picker",
+      "description": "Date, time and time zone in one field, with presets, 12 or 24-hour time, minute steps, limits and an inline layout. Intl only.",
+      "registryDependencies": ["calendar", "popover", "button", "command", "@verdeui/number-input"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/date-time-picker.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:component",
+      "title": "Confirm dialog",
+      "description": "Confirmation dialog with destructive styling, type-to-confirm, async confirm with pending and error states, and a promise-based useConfirm hook.",
+      "registryDependencies": ["alert-dialog", "input"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/confirm-dialog.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "undo-toast",
+      "type": "registry:component",
+      "title": "Undo toast",
+      "description": "\"Deleted 12 rows · Undo\" toast with a countdown bar or seconds, Ctrl+Z, pause on hover and a commit callback, on Sonner.",
+      "registryDependencies": ["sonner", "button"],
+      "dependencies": ["cn", "lucide-react", "sonner"],
+      "files": [
+        {
+          "path": "registry/free/components/undo-toast.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "value-diff",
+      "type": "registry:component",
+      "title": "Value diff",
+      "description": "Shows a field's before → after: whole value, word or character diff, inline or stacked, plus a before/after list with a change summary.",
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/value-diff.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "stat-card",
+      "type": "registry:component",
+      "title": "Stat card",
+      "description": "KPI card with a formatted value, a good/bad coloured change, and a line, area or bar sparkline. Small and muted variants, loading skeleton.",
+      "registryDependencies": ["card", "skeleton"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/stat-card.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

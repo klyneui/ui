@@ -1,0 +1,95 @@
+---
+title: Confirm dialog
+description: A confirmation dialog with destructive styling, type-to-confirm, async confirm with pending and error states, and a promise-based useConfirm hook.
+---
+
+<ComponentPreview name="confirm-dialog-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/confirm-dialog
+```
+
+```tsx
+import { ConfirmDialog } from '@/components/confirm-dialog'
+import { Button } from '@/components/ui/button'
+
+export function DeleteProject({ onDelete }: { onDelete: () => Promise<void> }) {
+  return (
+    <ConfirmDialog
+      trigger={<Button variant="destructive">Delete project</Button>}
+      variant="destructive"
+      title="Delete this project?"
+      description="This can't be undone."
+      confirmText="DELETE"
+      onConfirm={onDelete}
+    />
+  )
+}
+```
+
+`onConfirm` may return a promise. While it runs, the confirm button shows a spinner, Cancel and
+Escape are blocked, and the dialog stays open. It closes when the promise resolves; if it rejects,
+the error's message appears in the dialog and the person can try again.
+
+## Type to confirm
+
+`confirmText` adds a field the person must fill with that exact text, such as "DELETE" or the
+project's name, before the confirm button works. `caseSensitive={false}` accepts any case. Enter
+in the field confirms once it matches.
+
+## useConfirm
+
+<ComponentPreview name="confirm-dialog-hook-demo" />
+
+Ask from code and wait for the answer: `confirm(options)` resolves `true` when confirmed (after
+`onConfirm` finishes) and `false` when cancelled. Render the returned dialog element once.
+
+```tsx
+import { useConfirm } from '@/components/confirm-dialog'
+import { Button } from '@/components/ui/button'
+
+export function DiscardButton({ onDiscard }: { onDiscard: () => void }) {
+  const [confirm, dialog] = useConfirm()
+  return (
+    <>
+      <Button
+        variant="outline"
+        onClick={async () => {
+          if (await confirm({ title: 'Discard changes?', variant: 'destructive' })) onDiscard()
+        }}
+      >
+        Discard
+      </Button>
+      {dialog}
+    </>
+  )
+}
+```
+
+## Props
+
+| Prop                          | Type                                | Default         |
+| ----------------------------- | ----------------------------------- | --------------- |
+| `title`                       | `ReactNode`                         |                 |
+| `description`, `children`     | `ReactNode`                         |                 |
+| `trigger`                     | `ReactNode`                         |                 |
+| `open`, `defaultOpen`         | `boolean`                           | `false`         |
+| `onOpenChange`                | `(open: boolean) => void`           |                 |
+| `onConfirm`                   | `() => void \| Promise<void>`       |                 |
+| `onCancel`                    | `() => void`                        |                 |
+| `variant`                     | `'default' \| 'destructive'`        | `'default'`     |
+| `confirmLabel`, `cancelLabel` | `ReactNode`                         | Confirm, Cancel |
+| `confirmText`                 | `string`                            |                 |
+| `caseSensitive`               | `boolean`                           | `true`          |
+| `icon`                        | `ReactNode`                         |                 |
+| `size`                        | `'default' \| 'sm'`                 | `'default'`     |
+| `labels`                      | `{ typeToConfirm, pending, error }` |                 |
+| `className`                   | `string`                            |                 |
+
+`useConfirm()` takes the same options (except `open`, `trigger` and `onOpenChange`) per call.
+
+## Accessibility
+
+Built on the shadcn Alert Dialog: focus moves into the dialog and returns to the trigger, and the
+dialog is named by its title. The type-to-confirm field has a label, and a failure is announced
+with `role="alert"`.

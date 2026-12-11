@@ -1,0 +1,106 @@
+---
+title: Date-time picker
+description: Pick a date, a time and optionally a time zone in one field, with presets, 12 or 24-hour time, minute steps, limits and an inline layout. Intl only, no date library.
+---
+
+<ComponentPreview name="date-time-picker-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/date-time-picker
+```
+
+```tsx
+import * as React from 'react'
+
+import { DateTimePicker, defaultDateTimePresets } from '@/components/date-time-picker'
+
+export function SendAt() {
+  const [sendAt, setSendAt] = React.useState<Date>()
+  return (
+    <DateTimePicker value={sendAt} onValueChange={setSendAt} presets={defaultDateTimePresets} />
+  )
+}
+```
+
+The value is a `Date`: one moment in time, ready to store as ISO text. The calendar and the time
+fields show that moment in the picker's time zone, which is the browser's unless you set one.
+The hour, minute and second fields are [number inputs](/docs/components/number-input): type a
+value or step it with the arrow keys.
+
+## Time zones
+
+<ComponentPreview name="date-time-picker-zones-demo" />
+
+`showTimeZone` adds the zone to the text and a searchable zone picker to the panel. Changing the
+zone keeps the time on the clock (9:00 in London becomes 9:00 in Tokyo), so the stored moment
+changes. Pass `timeZones` to offer your own list, or `'all'` for every zone the browser knows.
+
+```tsx
+import * as React from 'react'
+
+import { DateTimePicker } from '@/components/date-time-picker'
+
+export function MeetingTime() {
+  const [start, setStart] = React.useState<Date>()
+  const [timeZone, setTimeZone] = React.useState('Europe/Berlin')
+  return (
+    <DateTimePicker
+      value={start}
+      onValueChange={setStart}
+      timeZone={timeZone}
+      onTimeZoneChange={setTimeZone}
+      showTimeZone
+      timeZones="all"
+    />
+  )
+}
+```
+
+A time that doesn't exist in the zone (the hour skipped when clocks go forward) moves forward by
+the gap. The helpers `zonedTimeToDate(time, timeZone)` and `dateToZonedTime(date, timeZone)` are
+exported for your own code.
+
+## Presets
+
+`presets` is a list of `{ label, value: (now, timeZone) => Date }`. `defaultDateTimePresets`
+gives Now, In 1 hour and Tomorrow 9:00 (in the picker's zone).
+
+## Props
+
+| Prop                                    | Type                                     | Default         |
+| --------------------------------------- | ---------------------------------------- | --------------- |
+| `value`, `defaultValue`                 | `Date`                                   |                 |
+| `onValueChange`                         | `(value: Date \| undefined) => void`     |                 |
+| `timeZone`, `defaultTimeZone`           | `string` (IANA, e.g. `'Asia/Dhaka'`)     | the browser's   |
+| `onTimeZoneChange`                      | `(timeZone: string) => void`             |                 |
+| `showTimeZone`                          | `boolean`                                | `false`         |
+| `timeZones`                             | `string[] \| 'all'`                      | common zones    |
+| `hourCycle`                             | `12 \| 24`                               | from the locale |
+| `minuteStep`                            | `number`                                 | `5`             |
+| `showSeconds`                           | `boolean`                                | `false`         |
+| `defaultTime`                           | `string` (`'HH:mm'`)                     | `'09:00'`       |
+| `minDate`, `maxDate`                    | `Date`                                   |                 |
+| `presets`                               | `DateTimePreset[]`                       |                 |
+| `clearable`                             | `boolean`                                | `false`         |
+| `locale`                                | `string`                                 | the browser's   |
+| `inline`                                | `boolean`                                | `false`         |
+| `open`, `onOpenChange`                  | `boolean`, `(open) => void`              |                 |
+| `formatValue`                           | `(value, timeZone, locale) => ReactNode` |                 |
+| `labels`                                | `Partial<DateTimePickerLabels>`          |                 |
+| `align`, `disabled`, `id`, `aria-label` |                                          |                 |
+| `className`, `contentClassName`         | `string`                                 |                 |
+
+`defaultTime` is used when a day is picked before any time is set. `minDate` and `maxDate`
+disable days outside them and pull presets and typed times back inside.
+
+## Translation
+
+`labels` replaces every text: `placeholder`, `hours`, `minutes`, `seconds`, `am`, `pm`,
+`timeZone`, `searchTimeZone`, `noTimeZone`, `clear` and `done`. `locale` formats the date, month
+names and weekdays.
+
+## Accessibility
+
+The calendar is keyboard-driven (arrow keys move by day and week, Page Up/Down by month). The
+time fields are labelled spinbuttons, the AM/PM choice is a pair of pressed-state buttons, and the
+zone picker is a searchable combobox.

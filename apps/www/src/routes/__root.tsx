@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
 
 import { Provider } from '@/components/provider'
+import { Toaster } from '@/components/ui/sonner'
 import { appName } from '@/lib/shared'
 // Self-hosted fonts. standard.css carries the wght and wdth axes (latin + latin-ext); the
 // --font-* variables are set in global.css.
@@ -30,6 +31,8 @@ function RootComponent() {
       <body className="flex min-h-screen flex-col font-sans antialiased" suppressHydrationWarning>
         <Provider>
           <Outlet />
+          {/* For toast demos (undo toast). */}
+          <Toaster />
         </Provider>
         <Scripts />
       </body>

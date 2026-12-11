@@ -1,0 +1,64 @@
+---
+title: Undo toast
+description: '"Deleted 12 rows · Undo" with a countdown bar or seconds, Ctrl+Z, pause on hover, and a commit callback, on shadcn Sonner.'
+---
+
+<ComponentPreview name="undo-toast-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/undo-toast
+```
+
+This installs shadcn's Sonner too. Add its `<Toaster />` once in your app layout if you don't have
+it yet.
+
+```tsx
+import { undoToast } from '@/components/undo-toast'
+
+export function deleteRows(ids: string[], hide: () => void, restore: () => void) {
+  hide()
+  undoToast({
+    message: `Deleted ${ids.length} rows`,
+    onUndo: restore,
+    onCommit: () => fetch('/api/rows', { method: 'DELETE', body: JSON.stringify(ids) }),
+  })
+}
+```
+
+Undo instead of "Are you sure?": hide the rows at once and only delete them for real in
+`onCommit`, which runs when the countdown ends or the toast is dismissed (closed or swiped away).
+`onUndo` runs when Undo is pressed, and exactly one of the two runs.
+
+The countdown pauses while the pointer is over the toast or focus is inside it. Ctrl+Z (Cmd+Z on
+a Mac) undoes the newest undo toast, except while typing in a field, where it keeps its normal
+meaning.
+
+## Options
+
+<ComponentPreview name="undo-toast-options-demo" />
+
+| Option        | Type                          | Default  |
+| ------------- | ----------------------------- | -------- |
+| `message`     | `ReactNode`                   |          |
+| `description` | `ReactNode`                   |          |
+| `onUndo`      | `() => void`                  |          |
+| `onCommit`    | `() => void`                  |          |
+| `duration`    | `number` (ms)                 | `5000`   |
+| `undoLabel`   | `ReactNode`                   | `'Undo'` |
+| `countdown`   | `'bar' \| 'number' \| 'none'` | `'bar'`  |
+| `shortcut`    | `boolean`                     | `true`   |
+| `icon`        | `ReactNode`                   |          |
+| `id`          | `string \| number`            |          |
+| `toasterId`   | `string`                      |          |
+| `labels`      | `{ dismiss, seconds(n) }`     |          |
+| `className`   | `string`                      |          |
+
+`undoToast()` returns the toast's id. Pass the same `id` again to replace a toast instead of
+stacking a new one, and `toasterId` when your app has more than one Toaster. `UndoToastContent`
+is exported for building the same body into your own toasts.
+
+## Accessibility
+
+The toast sits in Sonner's live region, so its message is announced. Undo and Dismiss are real
+buttons (Sonner's Alt+T moves focus to the toasts), and focusing the toast pauses its countdown so
+keyboard users have time to act.
