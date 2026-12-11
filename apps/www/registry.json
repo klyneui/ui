@@ -296,6 +296,20 @@
       ]
     },
     {
+      "name": "date-range-picker",
+      "type": "registry:component",
+      "title": "Date range picker",
+      "description": "Pick a start and end date, with presets, one or two months, Apply/Cancel, limits and locale.",
+      "registryDependencies": ["calendar", "popover", "button", "select"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/date-range-picker.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "file-dropzone",
       "type": "registry:component",
       "title": "File dropzone",

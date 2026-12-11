@@ -1,0 +1,131 @@
+---
+title: Date range picker
+description: Pick a start and end date, with presets, one or two months, Apply/Cancel, limits and locale.
+---
+
+<ComponentPreview name="date-range-picker-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/date-range-picker
+```
+
+```tsx
+import * as React from 'react'
+
+import { DateRangePicker, type DateRange } from '@/components/date-range-picker'
+
+export function OrderFilter() {
+  const [range, setRange] = React.useState<DateRange>()
+  return <DateRangePicker value={range} onValueChange={setRange} />
+}
+```
+
+## Value
+
+`from` and `to` are local dates at midnight, and `to` is inclusive: a one-day range has both on
+the same day. `onValueChange` only ever gets a full range or `undefined` (after Clear). If someone
+picks a start date and closes the picker, the previous value stays. Pass `value` and
+`onValueChange` to control it, or `defaultValue` to let it keep its own state.
+
+When filtering data, include the whole last day, for example `date < addDays(range.to, 1)`.
+
+## Presets
+
+The ready-made ranges beside the calendar. The default list is Today, Yesterday, Last 7 days,
+Last 30 days, This month, Last month, This quarter and Year to date. Pass your own list, or
+`presets={false}` to hide them. Each helper takes an optional label, for renaming or translating.
+
+| Helper          | Range                                  |
+| --------------- | -------------------------------------- |
+| `today()`       | today                                  |
+| `yesterday()`   | yesterday                              |
+| `lastDays(n)`   | `n` days ending today, today included  |
+| `thisWeek()`    | the start of this week to today        |
+| `thisMonth()`   | the 1st of this month to today         |
+| `lastMonth()`   | the whole of last month                |
+| `thisQuarter()` | the first day of this quarter to today |
+| `lastQuarter()` | the whole of last quarter              |
+| `yearToDate()`  | 1 January to today                     |
+| `lastYear()`    | the whole of last year                 |
+
+A preset is a label and a function from today's date to a range, so you can write your own:
+
+```tsx
+import { addDays, type DatePreset } from '@/components/date-range-picker'
+
+export const nextSevenDays: DatePreset = {
+  label: 'Next 7 days',
+  range: (today) => ({ from: today, to: addDays(today, 6) }),
+}
+```
+
+`range` also receives `{ weekStartsOn }`, the picker's week start, which `thisWeek()` uses. A
+preset that matches the current range is shown as selected; one that breaks `min`, `max` or
+`maxDays` is disabled.
+
+## Presets as a dropdown
+
+`presetsLayout="select"` puts the presets in a dropdown above the calendar. With `months={1}` the
+panel stays narrow.
+
+<ComponentPreview name="date-range-picker-select-demo" />
+
+## Apply and Cancel
+
+By default the picker closes once both dates are picked. With `confirm`, picks and presets change a
+draft that Apply commits; Cancel, Escape or clicking outside discards it. `clearable` adds a Clear
+button.
+
+<ComponentPreview name="date-range-picker-confirm-demo" />
+
+## Limits, locale and week start
+
+`min` and `max` set the earliest and latest pickable days, and `maxDays` the longest range.
+`disabledDays` takes react-day-picker matchers, such as `{ dayOfWeek: [0, 6] }` for weekends: those
+days can't be a start or an end, but a range may span them. This example has its own presets,
+weekends off, a 92-day limit (the longest quarter) and weeks starting on Monday.
+
+<ComponentPreview name="date-range-picker-custom-demo" />
+
+`locale` sets the language of the button text, month names, weekdays and day labels, all through
+`Intl`. Without it the browser's language is used. Pass `formatValue` to write the button text
+yourself.
+
+## Props
+
+| Prop               | Type                                      | Default                  |
+| ------------------ | ----------------------------------------- | ------------------------ |
+| `value`            | `DateRange`                               |                          |
+| `defaultValue`     | `DateRange`                               |                          |
+| `onValueChange`    | `(range: DateRange \| undefined) => void` |                          |
+| `presets`          | `DatePreset[] \| false`                   | `defaultPresets`         |
+| `presetsLayout`    | `'sidebar' \| 'select'`                   | `'sidebar'`              |
+| `months`           | `1 \| 2`                                  | `2` (1 on small screens) |
+| `confirm`          | `boolean`                                 | `false`                  |
+| `clearable`        | `boolean`                                 | `false`                  |
+| `min`              | `Date`                                    |                          |
+| `max`              | `Date`                                    |                          |
+| `disabledDays`     | `Matcher \| Matcher[]`                    |                          |
+| `maxDays`          | `number`                                  |                          |
+| `locale`           | `string`                                  | the browser's            |
+| `weekStartsOn`     | `0`–`6`                                   | `0` (Sunday)             |
+| `placeholder`      | `string`                                  | `'Pick a date range'`    |
+| `formatValue`      | `(range, locale) => ReactNode`            |                          |
+| `align`            | `'start' \| 'center' \| 'end'`            | `'start'`                |
+| `disabled`         | `boolean`                                 | `false`                  |
+| `id`, `aria-label` | `string`                                  |                          |
+| `className`        | `string` (the button)                     |                          |
+| `contentClassName` | `string` (the panel)                      |                          |
+
+## Server rendering
+
+"Today" is only read in the browser, when the panel opens. Before the page hydrates, a selected
+range is shown in UTC (and in English unless `locale` is set), then replaced with the visitor's
+own format.
+
+## Accessibility
+
+The button and every preset are real buttons, and the selected preset has `aria-pressed`. The
+calendar is keyboard-driven (arrow keys, Page Up/Down for months, Home/End for weeks). Day and
+weekday labels for screen readers follow `locale`; the two month arrows keep English labels.
+With `aria-label`, the button reads as "Order dates: Dec 1 – 31, 2026".

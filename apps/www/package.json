@@ -17,13 +17,14 @@
   "dependencies": {
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
-    "@verdeui/core": "workspace:*",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "@tanstack/react-virtual": "^3.14.32",
     "@tanstack/start-static-server-functions": "^1.167.45",
+    "@verdeui/core": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
     "fumadocs-core": "16.19.11",
     "fumadocs-mdx": "15.6.6",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.11",
@@ -31,6 +32,7 @@
     "papaparse": "^5.5.3",
     "radix-ui": "^1.8.2",
     "react": "^19.3.1",
+    "react-day-picker": "^10.0.2",
     "react-dom": "^19.3.1",
     "takumi-js": "^2.22.1",
     "zod": "^4.1.12"
