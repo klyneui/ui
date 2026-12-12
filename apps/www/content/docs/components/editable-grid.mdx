@@ -1,0 +1,116 @@
+---
+title: Editable grid (Pro)
+description: A spreadsheet-like grid for any rows. Edit in place, typed columns, validation, selection, 100k+ rows.
+---
+
+Edit rows the way people edit a spreadsheet: click a cell and type, move with the arrow keys,
+clear with Delete. Columns can be text, numbers, a list of options or a checkbox, each with its
+own validation. Only the rows in view are drawn, so 100,000 rows stay smooth.
+
+<ProEmbed path="/editable-grid" title="Editable grid — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/editable-grid
+```
+
+## Usage
+
+```tsx
+import * as React from 'react'
+
+import { EditableGrid, type EditableGridColumn } from '@/components/editable-grid'
+
+type Product = { id: string; name: string; price: number | null; status: string; active: boolean }
+
+const columns: EditableGridColumn<Product>[] = [
+  { key: 'name', header: 'Name', validate: (v) => (v ? undefined : 'Name is required') },
+  { key: 'price', header: 'Price', type: 'number', align: 'right' },
+  {
+    key: 'status',
+    header: 'Status',
+    type: 'select',
+    options: [
+      { value: 'draft', label: 'Draft' },
+      { value: 'live', label: 'Live' },
+    ],
+  },
+  { key: 'active', header: 'Active', type: 'checkbox' },
+]
+
+export function Products({ initial }: { initial: Product[] }) {
+  const [rows, setRows] = React.useState(initial)
+  return (
+    <EditableGrid
+      aria-label="Products"
+      rows={rows}
+      columns={columns}
+      getRowId={(row) => row.id}
+      onRowsChange={(next, change) => {
+        setRows(next)
+        void saveProduct(change.rowId, { [change.key]: change.value })
+      }}
+    />
+  )
+}
+```
+
+`onRowsChange` gets the new rows and the one cell that changed: `rowIndex`, `rowId`, `key`,
+`value` and `previous`. Without `onRowsChange` the grid is read-only.
+
+## Keyboard
+
+| Keys                    | Action                                           |
+| ----------------------- | ------------------------------------------------ |
+| Arrow keys              | Move between cells                               |
+| Enter, F2, double-click | Edit the cell                                    |
+| Any character           | Start editing with that character                |
+| Enter / Tab / Shift+Tab | Save and move down, to the next or previous cell |
+| Escape                  | Cancel the edit                                  |
+| Delete, Backspace       | Clear the cell                                   |
+| Space, Enter (checkbox) | Tick or untick                                   |
+
+## Column types
+
+- **`text`** (default): an input.
+- **`number`**: stores numbers, and an empty cell as `null`. Text that isn't a number is kept and
+  marked "Enter a number", so nothing typed is lost.
+- **`select`**: a list of `options`; a value not in the list is kept and shown as is.
+- **`checkbox`**: toggles with a click, Space or Enter.
+
+Customise any column with `format` (how it's drawn), `toText` (what the editor opens with),
+`parse` (text back to a value) and `validate` (return a message to mark the cell invalid).
+`editable: false` makes one column read-only.
+
+## Options
+
+- **Selection**: `selection={{ selected, onSelectionChange }}` adds a checkbox column and a
+  select-all box. Selected ids are a `Set` of `getRowId` values.
+- **Highlights**: `highlight` takes `"rowId:key"` strings, e.g. the cells a bulk edit will change.
+- **Errors from elsewhere**: `getCellError(row, key)`, e.g. messages from your server.
+- **Row numbers**: `rowNumbers` adds a numbered first column.
+- **Density**: `'compact'` (32 px rows), `'default'` (36 px) or `'comfortable'` (44 px).
+- **Height**: `maxHeight` before it scrolls, `'24rem'` by default.
+- **Styling**: `cellClassName(row, key)` and `className`.
+
+## Props
+
+| Prop            | Type                                             | Default     |
+| --------------- | ------------------------------------------------ | ----------- |
+| `rows`          | `T[]`                                            | required    |
+| `columns`       | `EditableGridColumn<T>[]`                        | required    |
+| `getRowId`      | `(row, index) => string`                         | the index   |
+| `onRowsChange`  | `(rows: T[], change: GridCellChange<T>) => void` | read-only   |
+| `readOnly`      | `boolean`                                        | `false`     |
+| `selection`     | `{ selected: Set<string>, onSelectionChange }`   |             |
+| `highlight`     | `Set<string>` of `"rowId:key"`                   |             |
+| `getCellError`  | `(row, key) => string \| undefined`              |             |
+| `cellClassName` | `(row, key) => string \| undefined`              |             |
+| `rowNumbers`    | `boolean`                                        | `false`     |
+| `density`       | `'compact' \| 'default' \| 'comfortable'`        | `'default'` |
+| `maxHeight`     | `string`                                         | `'24rem'`   |
+| `emptyState`    | `ReactNode`                                      | `'No rows'` |
+| `aria-label`    | `string`                                         |             |

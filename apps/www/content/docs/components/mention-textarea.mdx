@@ -1,0 +1,120 @@
+---
+title: Mention textarea (Pro)
+description: A textarea with @person and #tag autocomplete, highlighted mentions and markup to store them.
+---
+
+A comment box that suggests people when you type `@` and tags when you type `#`. Pick with the
+arrow keys and Enter (or Tab), or click. Mentions are highlighted as you write, and the text stays
+plain, so it works with forms, character counts and undo like any textarea.
+
+<ProEmbed path="/mention-textarea" title="Mention textarea — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/mention-textarea
+```
+
+## Usage
+
+```tsx
+import * as React from 'react'
+
+import { MentionTextarea, toMarkup, type Mention } from '@/components/mention-textarea'
+
+const people = [
+  { id: 'ada', label: 'Ada Lovelace', description: 'Engineering' },
+  { id: 'alan', label: 'Alan Turing' },
+]
+
+export function CommentBox({ onSave }: { onSave: (markup: string) => void }) {
+  const [text, setText] = React.useState('')
+  const [mentions, setMentions] = React.useState<Mention[]>([])
+
+  return (
+    <form onSubmit={() => onSave(toMarkup(text, mentions))}>
+      <MentionTextarea
+        aria-label="Comment"
+        value={text}
+        onChange={(value, next) => {
+          setText(value)
+          setMentions(next)
+        }}
+        triggers={[
+          { char: '@', items: people },
+          { char: '#', items: [{ id: 'urgent', label: 'urgent' }] },
+        ]}
+      />
+    </form>
+  )
+}
+```
+
+`onChange` gives the text and the mentions still in it: delete a name and its mention goes too.
+
+### Searching on the server
+
+Give a trigger a function instead of a list. It's called with the text after the trigger, and
+"Searching…" shows until it resolves. Older answers are ignored if a newer search has started.
+
+```tsx
+const triggers = [
+  {
+    char: '@',
+    items: async (query: string) => {
+      const res = await fetch(`/api/people?q=${encodeURIComponent(query)}`)
+      return res.json()
+    },
+  },
+]
+```
+
+A list is searched by the start of any word of the label, so "tur" finds "Alan Turing".
+
+### Storing and showing mentions
+
+`toMarkup` turns the text and its mentions into one string, with each mention as
+`@[Ada Lovelace](ada)`. Store that. To edit it again, `fromMarkup` gives back the text and
+mentions; pass the mentions as `defaultMentions`. To show it, use `MentionText`:
+
+```tsx
+import { fromMarkup, MentionText } from '@/components/mention-textarea'
+
+export function Comment({ markup }: { markup: string }) {
+  return <MentionText markup={markup} />
+}
+
+export function editState(markup: string) {
+  return fromMarkup(markup) // { text: '@Ada Lovelace hi', mentions: [{ trigger: '@', id: 'ada', label: 'Ada Lovelace' }] }
+}
+```
+
+`MentionText` takes `renderMention` to draw each mention your own way, for example as a link to
+the person's profile.
+
+## Keyboard
+
+| Key                               | Action                            |
+| --------------------------------- | --------------------------------- |
+| `@`, `#` (at the start of a word) | Open suggestions                  |
+| `↓` / `↑`                         | Move through suggestions          |
+| `Enter` or `Tab`                  | Insert the highlighted suggestion |
+| `Esc`                             | Close suggestions                 |
+
+A trigger in the middle of a word, like `ada@example.com`, doesn't open suggestions.
+
+## Props
+
+| Prop              | Type                                                                            | Default                    |
+| ----------------- | ------------------------------------------------------------------------------- | -------------------------- |
+| `value`           | `string`                                                                        | —                          |
+| `onChange`        | `(value: string, mentions: Mention[]) => void`                                  | —                          |
+| `triggers`        | `{ char: string; items: MentionItem[] \| (query) => Promise<MentionItem[]> }[]` | —                          |
+| `defaultMentions` | `Mention[]`                                                                     | `[]`                       |
+| `maxSuggestions`  | `number`                                                                        | `8`                        |
+| `labels`          | `{ noResults?: string; searching?: string }`                                    | `No matches`, `Searching…` |
+
+Any other textarea prop (`rows`, `placeholder`, `disabled`, `aria-label`…) is passed through.
+A `MentionItem` is `{ id, label, description?, icon? }`; `icon` can be an avatar.

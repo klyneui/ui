@@ -1,0 +1,84 @@
+---
+title: Saved views (Pro)
+description: Named views like "Overdue (3)" with create, save, rename, duplicate and delete.
+---
+
+Give a list its own tabs: "All tasks", "Overdue (3)", "Mine (5)". Each view stores whatever
+state your page needs (filters, sort, visible columns), and the component handles switching,
+saving changes, and creating, renaming, duplicating and deleting views.
+
+<ProEmbed path="/saved-views" title="Saved views — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/saved-views
+```
+
+## Usage
+
+The page keeps three things: the views, the active view's id, and the current state. When a view
+is picked, apply its state:
+
+```tsx
+import * as React from 'react'
+
+import { SavedViews, type SavedView } from '@/components/saved-views'
+
+type ViewState = { filter: FilterGroup; sort: string }
+
+export function Tasks() {
+  const [views, setViews] = React.useState<SavedView<ViewState>[]>(defaultViews)
+  const [activeId, setActiveId] = React.useState('all')
+  const [state, setState] = React.useState(defaultViews[0].state)
+
+  return (
+    <SavedViews
+      views={views}
+      onViewsChange={(next) => {
+        setViews(next)
+        void saveViews(next) // localStorage, your API…
+      }}
+      activeId={activeId}
+      onActiveChange={(id, view) => {
+        setActiveId(id)
+        setState(view.state)
+      }}
+      state={state}
+      getCount={(view) => countTasks(view.state)}
+    />
+  )
+}
+```
+
+When `state` differs from the active view's, the bar shows **Modified** with **Reset**, **Save**
+(update the view) and **Save as new**. It pairs well with the
+[filter builder](/docs/components/filter-builder): store its `FilterGroup` in each view.
+
+## Options
+
+- **Built-in views**: `locked: true` on a view lets people switch to it and duplicate it, but not
+  rename, save over or delete it.
+- **Counts**: `getCount(view)` returns the number shown on each view.
+- **Layout**: `variant="tabs"` (default) or `variant="select"`, a dropdown for many views.
+- **Read-only**: `readOnly` keeps switching but hides create, save and the actions menu.
+- **Comparing state**: `isEqual(a, b)` decides when a view is modified; JSON comparison by default.
+
+Deleting asks first. Deleting the active view switches to the first remaining one.
+
+## Props
+
+| Prop             | Type                                              | Default  |
+| ---------------- | ------------------------------------------------- | -------- |
+| `views`          | `SavedView<S>[]` (`{ id, name, state, locked? }`) | required |
+| `onViewsChange`  | `(views: SavedView<S>[]) => void`                 | required |
+| `activeId`       | `string`                                          | required |
+| `onActiveChange` | `(id: string, view: SavedView<S>) => void`        | required |
+| `state`          | `S` (the page's current state)                    |          |
+| `isEqual`        | `(a: S, b: S) => boolean`                         | JSON     |
+| `getCount`       | `(view) => number \| undefined`                   |          |
+| `variant`        | `'tabs' \| 'select'`                              | `'tabs'` |
+| `readOnly`       | `boolean`                                         | `false`  |
+| `labels`         | `{ newView, save, saveAsNew, reset, rename, … }`  | English  |

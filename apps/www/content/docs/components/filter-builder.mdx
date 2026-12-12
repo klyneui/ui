@@ -1,0 +1,97 @@
+---
+title: Filter builder (Pro)
+description: AND/OR conditions on typed fields, inline or in a popover, with a function to apply them.
+---
+
+Let people narrow a list the way Notion or Airtable filters work: pick a field, an operator and
+a value, combine conditions with **and** or **or**, and group them. The result is plain JSON, so
+you can apply it in the browser with `filterRows` or send it to your server.
+
+<ProEmbed path="/filter-builder" title="Filter builder — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/filter-builder
+```
+
+## Usage
+
+```tsx
+import * as React from 'react'
+
+import {
+  emptyFilter,
+  filterRows,
+  FilterBuilder,
+  type FilterField,
+} from '@/components/filter-builder'
+
+const fields: FilterField[] = [
+  { key: 'name', label: 'Deal', type: 'text' },
+  { key: 'amount', label: 'Amount', type: 'number' },
+  {
+    key: 'stage',
+    label: 'Stage',
+    type: 'select',
+    options: [
+      { value: 'lead', label: 'Lead' },
+      { value: 'won', label: 'Won' },
+    ],
+  },
+  { key: 'closes', label: 'Close date', type: 'date' },
+  { key: 'won', label: 'Won', type: 'boolean' },
+]
+
+export function Deals({ deals }: { deals: Deal[] }) {
+  const [filter, setFilter] = React.useState(emptyFilter)
+  const rows = filterRows(deals, filter, fields)
+  return (
+    <>
+      <FilterBuilder fields={fields} value={filter} onChange={setFilter} variant="popover" />
+      <DealsTable rows={rows} />
+    </>
+  )
+}
+```
+
+## Operators
+
+| Field type | Operators                                                                         |
+| ---------- | --------------------------------------------------------------------------------- |
+| `text`     | contains, doesn't contain, is, is not, starts with, ends with, empty, not empty   |
+| `number`   | equals, doesn't equal, greater than, at least, less than, at most, between, empty |
+| `date`     | is on, before, after, between (by day), empty, not empty                          |
+| `select`   | is, is not, is any of, is none of, empty, not empty                               |
+| `boolean`  | is yes, is no                                                                     |
+
+Text matches ignore case. Conditions that aren't filled in yet are ignored, so the list doesn't
+empty while someone is still typing. Narrow the menu per type with `operators`, and rename
+operators with `operatorLabels`.
+
+## Applying the filter
+
+- `filterRows(rows, filter, fields, getValue?)` returns the matching rows.
+- `matchesFilter(row, filter, fields, getValue?)` tests one row.
+- `countConditions(filter)` counts the finished conditions, e.g. for a badge.
+- `getValue(row, key)` reads nested data; by default the grid reads `row[key]`.
+
+These functions don't use React, so the same filter JSON can be checked on the server. To filter
+in your database instead, turn the `FilterGroup` into a query: each condition has `field`,
+`operator` and `value`, and each group has `combinator` and `conditions`.
+
+## Props
+
+| Prop             | Type                                                          | Default    |
+| ---------------- | ------------------------------------------------------------- | ---------- |
+| `fields`         | `FilterField[]`                                               | required   |
+| `value`          | `FilterGroup`                                                 | required   |
+| `onChange`       | `(value: FilterGroup) => void`                                | required   |
+| `variant`        | `'inline' \| 'popover'`                                       | `'inline'` |
+| `maxDepth`       | `number` (levels of nested groups; 0 = flat)                  | `1`        |
+| `operators`      | `Partial<Record<FilterFieldType, FilterOperator[]>>`          |            |
+| `operatorLabels` | `Partial<Record<FilterOperator, string>>`                     |            |
+| `labels`         | `{ trigger, where, addCondition, addGroup, clear, empty, … }` | English    |
+| `className`      | `string`                                                      |            |
