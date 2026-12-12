@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { ValidationPreview } from '@/components/validation-preview'
+import { ValidationPreview } from '@/components/importer-preview'
 import type { ParsedTable, TargetField } from '@/lib/importer'
 
 const fields: TargetField[] = [{ key: 'name', label: 'Name' }]

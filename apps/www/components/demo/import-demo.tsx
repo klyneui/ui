@@ -29,7 +29,7 @@ import { ColumnMapper } from '@/registry/free/components/importer-column-mapper'
 import { FileDropzone } from '@/registry/free/components/file-dropzone'
 import { Stepper } from '@/registry/free/components/stepper'
 import { useCsvImport } from '@/registry/free/hooks/use-csv-import'
-import { ValidationPreview } from '@/registry/free/components/validation-preview'
+import { ValidationPreview } from '@/registry/free/components/importer-preview'
 
 const fields: TargetField[] = [
   { key: 'name', label: 'Full name', required: true, aliases: ['name', 'customer'] },

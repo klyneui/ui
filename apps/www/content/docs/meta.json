@@ -10,7 +10,7 @@
     "saving-rows",
     "---CSV Importer---",
     "components/importer-column-mapper",
-    "components/validation-preview",
+    "components/importer-preview",
     "components/importer-fix-grid",
     "---Data Export---",
     "export",
