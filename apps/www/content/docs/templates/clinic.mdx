@@ -1,0 +1,57 @@
+---
+title: Clinic appointments (Pro template)
+description: A clinic front desk with check-in and bookings.
+---
+
+A complete page to drop into your app:
+
+- **Day view**: move a day back or forward, with counts of appointments, patients waiting, seen and no-shows.
+- **Timeline** of each clinician's day using the free [scheduler timeline](/docs/components/scheduler-timeline). Seen and no-show appointments fade.
+- **Patient list** in time order. Reception can check a patient in, mark them seen, record a no-show or cancel, and undo a no-show or cancellation.
+- **New appointment** opens the [booking flow](/docs/blocks/scheduler-booking) with the clinic's services, each offered only by the clinicians who do it.
+
+<ProEmbed path="/template-clinic" title="Clinic appointments — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/template-clinic
+```
+
+This adds two files to `components/templates/clinic/`:
+
+| File              | What it is                                             |
+| ----------------- | ------------------------------------------------------ |
+| `clinic-page.tsx` | The page. Render `<ClinicPage />` from any route.      |
+| `backend.ts`      | The data: types, fields and an in-memory demo backend. |
+
+## Using your own data
+
+The page reads and writes only through `ClinicBackend`, so `backend.ts` is the one file to
+change. Implement these methods with your API, server actions or database, and pass the result
+as `backend`:
+
+| Method                  | What it does                                                     |
+| ----------------------- | ---------------------------------------------------------------- |
+| `listDoctors()`         | Clinicians, each a resource with `hours` and a `specialty`.      |
+| `listServices()`        | Appointment types, with length and which clinicians offer them.  |
+| `listAppointments()`    | All appointments.                                                |
+| `book(appointment)`     | Adds an appointment. Throw if the time was taken.                |
+| `setStatus(id, status)` | `'booked'`, `'arrived'`, `'done'`, `'no-show'` or `'cancelled'`. |
+
+The demo holds only names and emails. Patient records are health data in most countries; keep them on your own server, behind your access rules, and log who changed what.
+
+## Props
+
+| Prop                | Type            | Default           |
+| ------------------- | --------------- | ----------------- |
+| `backend`           | `ClinicBackend` | An in-memory demo |
+| `title`             | `string`        | `'Appointments'`  |
+| `defaultDate`       | `Date`          | Today             |
+| `now`               | `Date`          | Now               |
+| `timeZone`          | `string`        | The browser's     |
+| `locale`            | `string`        | The browser's     |
+| `dayStart / dayEnd` | `number`        | `8` and `19`      |
+| `className`         | `string`        |                   |

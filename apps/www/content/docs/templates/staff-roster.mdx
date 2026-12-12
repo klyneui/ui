@@ -1,0 +1,55 @@
+---
+title: Staff roster (Pro template)
+description: A weekly rota with hours, leave and availability.
+---
+
+A complete page to drop into your app:
+
+- **Rota**: the [scheduler board](/docs/blocks/scheduler-board) in week view, grouped by team. Drag shifts to move them, drag an edge to change the length, click empty time to add one.
+- **Hours this week**: scheduled hours against each person's contracted hours, with over and under marked.
+- **Leave**: shifts booked while someone is on leave are flagged.
+- **Availability**: each person's weekly hours and leave, edited with the [availability editor](/docs/blocks/scheduler-availability).
+- Every change is saved as it happens.
+
+<ProEmbed path="/template-staff-roster" title="Staff roster — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/template-staff-roster
+```
+
+This adds two files to `components/templates/staff-roster/`:
+
+| File                    | What it is                                             |
+| ----------------------- | ------------------------------------------------------ |
+| `staff-roster-page.tsx` | The page. Render `<StaffRosterPage />` from any route. |
+| `backend.ts`            | The data: types, fields and an in-memory demo backend. |
+
+## Using your own data
+
+The page reads and writes only through `RosterBackend`, so `backend.ts` is the one file to
+change. Implement these methods with your API, server actions or database, and pass the result
+as `backend`:
+
+| Method                                          | What it does                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `listStaff()`                                   | Staff, each a scheduler resource with `hours` and `timeOff`.                    |
+| `listShifts()`                                  | All shifts, including repeating ones.                                           |
+| `saveShifts(shifts)`                            | Saves the rota after each change. Diff or batch it on your side if you need to. |
+| `saveAvailability(staffId, { hours, timeOff })` | Saves one person's hours and leave.                                             |
+
+`rosterSummary(staff, shifts, weekStart)` is exported from the page file, so a server can use the same hours rules for payroll or warnings.
+
+## Props
+
+| Prop          | Type            | Default           |
+| ------------- | --------------- | ----------------- |
+| `backend`     | `RosterBackend` | An in-memory demo |
+| `title`       | `string`        | `'Staff rota'`    |
+| `defaultDate` | `Date`          | Today             |
+| `timeZone`    | `string`        | The browser's     |
+| `locale`      | `string`        | The browser's     |
+| `className`   | `string`        |                   |

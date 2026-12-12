@@ -1,0 +1,52 @@
+---
+title: Inventory import (Pro template)
+description: Stock levels with spreadsheet imports that set counts or add deliveries by SKU.
+---
+
+A complete page to drop into your app:
+
+- **Figures**: products, units in stock, items low or out of stock, and stock value.
+- **Low stock** filter, with each product marked in stock, low or out of stock against its reorder level.
+- **Set stock** treats an imported file as a stock count and replaces quantities. **Add to stock** treats it as a delivery and adds to them.
+- Rows are matched by SKU, whatever its letter case. New SKUs become new products. Rows whose quantity isn't a whole number are skipped, and the page lists them with the reason.
+- **Export** downloads the list in view as CSV.
+
+<ProEmbed path="/template-inventory-import" title="Inventory import — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/template-inventory-import
+```
+
+This adds two files to `components/templates/inventory-import/`:
+
+| File                        | What it is                                                 |
+| --------------------------- | ---------------------------------------------------------- |
+| `inventory-import-page.tsx` | The page. Render `<InventoryImportPage />` from any route. |
+| `backend.ts`                | The data: types, fields and an in-memory demo backend.     |
+
+## Using your own data
+
+The page reads and writes only through `InventoryBackend`, so `backend.ts` is the one file to
+change. Implement these methods with your API, server actions or database, and pass the result
+as `backend`:
+
+| Method                    | What it does                                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `listProducts()`          | All products.                                                                                                                     |
+| `importStock(rows, mode)` | `mode` is `'set'` or `'add'`. Returns `{ created, updated, skipped }`, where each skipped row has its row number, SKU and reason. |
+
+Prices are kept in minor units (pence, cents) so totals don't pick up rounding errors; `importStock` turns "£4.50" into 450.
+
+## Props
+
+| Prop        | Type               | Default           |
+| ----------- | ------------------ | ----------------- |
+| `backend`   | `InventoryBackend` | An in-memory demo |
+| `title`     | `string`           | `'Inventory'`     |
+| `currency`  | `string`           | `'USD'`           |
+| `locale`    | `string`           | The browser's     |
+| `className` | `string`           |                   |

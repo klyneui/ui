@@ -1,0 +1,55 @@
+---
+title: Admin data-ops dashboard (Pro template)
+description: Import, bulk edit, export and an activity log in one admin page.
+---
+
+A complete page to drop into your app:
+
+- **Import** opens the [import dialog](/docs/blocks/importer-dialog); accounts are matched by email.
+- **Search** and a **status** filter, with checkboxes to select rows in view.
+- **Bulk edit** the selection with the [bulk edit panel](/docs/blocks/bulk-edit-panel): preview, apply, and **Undo last edit**. Rules such as "seats must be at least 1" skip rows that would break them.
+- **Export** opens the [export dialog](/docs/blocks/export-dialog) for the rows in view, the selection or everything, as Excel, CSV or PDF.
+- **Activity**: every import, bulk edit, undo and export, newest first.
+
+<ProEmbed path="/template-data-ops" title="Admin data-ops dashboard — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/template-data-ops
+```
+
+This adds two files to `components/templates/data-ops/`:
+
+| File                | What it is                                             |
+| ------------------- | ------------------------------------------------------ |
+| `data-ops-page.tsx` | The page. Render `<DataOpsPage />` from any route.     |
+| `backend.ts`        | The data: types, fields and an in-memory demo backend. |
+
+## Using your own data
+
+The page reads and writes only through `DataOpsBackend`, so `backend.ts` is the one file to
+change. Implement these methods with your API, server actions or database, and pass the result
+as `backend`:
+
+| Method                          | What it does                                                                        |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| `listAccounts()`                | All rows.                                                                           |
+| `importAccounts(rows)`          | Adds or updates by email. Returns `{ created, updated }`.                           |
+| `saveBulkEdit(batch, { undo })` | Saves a bulk edit, or reverses it when `undo` is true. Throw to roll the page back. |
+| `listActivity()`                | The activity log, newest first.                                                     |
+| `logActivity(entry)`            | Records something done in the browser, such as an export.                           |
+
+Write each bulk edit and its activity entry in one transaction, so the log never disagrees with the data. The demo's `Account` type is an example: change it, `accountFields`, `accountBulkFields` and `accountExportColumns` to fit your table.
+
+## Props
+
+| Prop        | Type             | Default           |
+| ----------- | ---------------- | ----------------- |
+| `backend`   | `DataOpsBackend` | An in-memory demo |
+| `title`     | `string`         | `'Accounts'`      |
+| `currency`  | `string`         | `'USD'`           |
+| `locale`    | `string`         | The browser's     |
+| `className` | `string`         |                   |

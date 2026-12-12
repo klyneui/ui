@@ -1,0 +1,55 @@
+---
+title: Customer onboarding import (Pro template)
+description: A setup checklist that brings a new customer's data in.
+---
+
+A complete page to drop into your app:
+
+- **Get set up**: an [onboarding checklist](/docs/components/onboarding-checklist) with "3 of 4 steps done" progress. The import steps open the [import dialog](/docs/blocks/importer-dialog) for customers and products (products is optional).
+- **Plan usage**: a [usage meter](/docs/components/usage-meter) of records against the plan limit, split by kind. Rows past the limit are left out and the page says how many.
+- **Invite your team** checks each address before sending.
+- The checklist can be dismissed once the customer is done.
+
+<ProEmbed
+  path="/template-onboarding-import"
+  title="Customer onboarding import — live Pro preview"
+/>
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/template-onboarding-import
+```
+
+This adds two files to `components/templates/onboarding-import/`:
+
+| File                         | What it is                                                  |
+| ---------------------------- | ----------------------------------------------------------- |
+| `onboarding-import-page.tsx` | The page. Render `<OnboardingImportPage />` from any route. |
+| `backend.ts`                 | The data: types, fields and an in-memory demo backend.      |
+
+## Using your own data
+
+The page reads and writes only through `OnboardingBackend`, so `backend.ts` is the one file to
+change. Implement these methods with your API, server actions or database, and pass the result
+as `backend`:
+
+| Method                      | What it does                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `getState()`                | The workspace name, record counts, people invited, plan limit and whether the checklist was dismissed. |
+| `importRecords(kind, rows)` | `kind` is `'customers'` or `'products'`. Returns `{ added, overLimit }`.                               |
+| `invite(emails)`            | Sends invites. Throw to show a message, such as a bad address.                                         |
+| `dismiss()`                 | Hides the checklist for good.                                                                          |
+
+Change `onboardingFields` in `backend.ts` to the columns your product needs; the import dialog maps spreadsheet headers to them.
+
+## Props
+
+| Prop        | Type                            | Default                             |
+| ----------- | ------------------------------- | ----------------------------------- |
+| `backend`   | `OnboardingBackend`             | An in-memory demo                   |
+| `title`     | `string`                        | "Welcome to" and the workspace name |
+| `kinds`     | `('customers' \| 'products')[]` | Both                                |
+| `className` | `string`                        |                                     |

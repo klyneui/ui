@@ -1,0 +1,51 @@
+---
+title: CRM contacts import (Pro template)
+description: A contacts page with import, duplicate merge and export.
+---
+
+A complete page to drop into your app:
+
+- **Contacts** in a table with search, a status filter and pages of 25.
+- **Import contacts** opens the [import dialog](/docs/blocks/importer-dialog). Rows are matched by email: new emails are added, known ones updated, and the page says how many of each.
+- **Find duplicates** opens the [duplicate finder](/docs/blocks/cleanup-duplicates) on the saved contacts, so near-matches like a different letter case can be merged.
+- **Export** downloads the filtered contacts as CSV.
+
+<ProEmbed path="/template-crm-import" title="CRM contacts import — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/template-crm-import
+```
+
+This adds two files to `components/templates/crm-import/`:
+
+| File                  | What it is                                             |
+| --------------------- | ------------------------------------------------------ |
+| `crm-import-page.tsx` | The page. Render `<CrmImportPage />` from any route.   |
+| `backend.ts`          | The data: types, fields and an in-memory demo backend. |
+
+## Using your own data
+
+The page reads and writes only through `CrmBackend`, so `backend.ts` is the one file to
+change. Implement these methods with your API, server actions or database, and pass the result
+as `backend`:
+
+| Method                             | What it does                                                   |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `listContacts()`                   | All contacts.                                                  |
+| `importContacts(rows)`             | Adds or updates rows by email. Returns `{ created, updated }`. |
+| `mergeContacts(merged, removeIds)` | Saves the merged contact and removes the others.               |
+| `deleteContacts(ids)`              | Removes contacts.                                              |
+
+Call your database's importer adapter (Supabase, Prisma or Drizzle, see [Saving rows](/docs/saving-rows)) from `importContacts` to save in batches with per-row errors.
+
+## Props
+
+| Prop        | Type         | Default           |
+| ----------- | ------------ | ----------------- |
+| `backend`   | `CrmBackend` | An in-memory demo |
+| `title`     | `string`     | `'Contacts'`      |
+| `className` | `string`     |                   |

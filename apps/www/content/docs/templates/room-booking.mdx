@@ -1,0 +1,58 @@
+---
+title: Room booking (Pro template)
+description: Book meeting rooms by size and time.
+---
+
+A complete page to drop into your app:
+
+- **Rooms** on the [scheduler board](/docs/blocks/scheduler-board), grouped by floor, with each room's seats and equipment below.
+- **Seats** filter: any size, 4+, 8+ or 16+.
+- **Book a room** opens the [booking flow](/docs/blocks/scheduler-booking): length, room (or any free room), time, name and a meeting title.
+- The backend refuses a booking that clashes, including with repeating bookings such as a daily stand-up, and the flow shows its message.
+
+<ProEmbed path="/template-room-booking" title="Room booking — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/template-room-booking
+```
+
+This adds two files to `components/templates/room-booking/`:
+
+| File                    | What it is                                             |
+| ----------------------- | ------------------------------------------------------ |
+| `room-booking-page.tsx` | The page. Render `<RoomBookingPage />` from any route. |
+| `backend.ts`            | The data: types, fields and an in-memory demo backend. |
+
+## Using your own data
+
+The page reads and writes only through `RoomBackend`, so `backend.ts` is the one file to
+change. Implement these methods with your API, server actions or database, and pass the result
+as `backend`:
+
+| Method                   | What it does                                                         |
+| ------------------------ | -------------------------------------------------------------------- |
+| `listRooms()`            | Rooms, each a resource with `seats`, `features` and opening `hours`. |
+| `listBookings()`         | All bookings.                                                        |
+| `book(booking)`          | Adds a booking. Throw if the room was taken in the meantime.         |
+| `saveBookings(bookings)` | Saves moves, resizes and deletes made on the board.                  |
+
+Check for clashes in `book` on the server too, inside a transaction or with an exclusion constraint, since two people can pick the same slot at once.
+
+## Props
+
+| Prop          | Type               | Default                 |
+| ------------- | ------------------ | ----------------------- |
+| `backend`     | `RoomBackend`      | An in-memory demo       |
+| `title`       | `string`           | `'Rooms'`               |
+| `lengths`     | `BookingService[]` | 30 min, 1 hour, 2 hours |
+| `seatFilters` | `number[]`         | `[4, 8, 16]`            |
+| `daysAhead`   | `number`           | `14`                    |
+| `defaultDate` | `Date`             | Today                   |
+| `now`         | `Date`             | Now                     |
+| `timeZone`    | `string`           | The browser's           |
+| `locale`      | `string`           | The browser's           |
+| `className`   | `string`           |                         |
