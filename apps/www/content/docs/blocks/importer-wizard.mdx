@@ -13,7 +13,7 @@ passes validation, and hand the valid rows to your app. Accepts CSV, TSV and Exc
 Pro blocks install from the licensed registry. See [Pro](/docs/pro) for setup.
 
 ```bash
-npx shadcn@latest add @verdeui-pro/import-wizard
+npx shadcn@latest add @verdeui-pro/importer-wizard
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ npx shadcn@latest add @verdeui-pro/import-wizard
 ```tsx
 import { z } from 'zod'
 
-import { ImportWizard } from '@/components/import-wizard'
+import { ImportWizard } from '@/components/importer-wizard'
 
 const fields = [
   { key: 'name', label: 'Full name', required: true },
@@ -40,7 +40,7 @@ left out of `onImport`; the review step offers them as `rejected.csv` to fix and
 `onImport` throws, its message is shown and the wizard stays on the review step, so the visitor
 can try again.
 
-The review step is an editable grid ([`FixErrorsGrid`](/docs/components/fix-errors-grid)): fix
+The review step is an editable grid ([`FixErrorsGrid`](/docs/components/importer-fix-grid)): fix
 invalid cells in place, jump between problems with Next error, and remove rows you don't want.
 Counts update live as you edit. While edited rows are being checked, Import and the downloads
 are disabled.

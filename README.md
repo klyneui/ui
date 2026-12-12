@@ -23,28 +23,28 @@ Add the registry to your `components.json`:
 Then add what you need:
 
 ```bash
-npx shadcn@latest add @verdeui/use-csv-import @verdeui/file-dropzone @verdeui/column-mapper @verdeui/validation-preview
+npx shadcn@latest add @verdeui/use-csv-import @verdeui/file-dropzone @verdeui/importer-column-mapper @verdeui/validation-preview
 ```
 
-| Item                             | What it is                                                                                                              |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `@verdeui/importer-core`         | Framework-free engine: CSV parsing, column auto-mapping, validation, clean/rejected CSV export                          |
-| `@verdeui/use-csv-import`        | Headless React hook: file → parse → auto-map → validate, with row editing and removal                                   |
-| `@verdeui/file-dropzone`         | Drag-and-drop target and file picker with type and size checks. Keyboard accessible                                     |
-| `@verdeui/column-mapper`         | Table UI to confirm or fix which file column feeds each field                                                           |
-| `@verdeui/validation-preview`    | Every row as it will be imported, invalid cells marked with their errors                                                |
-| `@verdeui/copy-button`           | Icon button that copies text to the clipboard, with success and failure states announced to screen readers              |
-| `@verdeui/status-dot`            | Coloured status indicator with a text label: online, offline, syncing, failed, warning                                  |
-| `@verdeui/expandable-text`       | Clamps long text to N lines and shows a Show more button only when it overflows                                         |
-| `@verdeui/stepper`               | Step indicator for multi-step flows, with done, current and upcoming states                                             |
-| `@verdeui/key-value-list`        | Label and value pairs with optional copy buttons, side by side or stacked                                               |
-| `@verdeui/usage-meter`           | A used-of-limit meter with warning and over-limit states                                                                |
-| `@verdeui/error-cell`            | Table cell content that shows a value and its validation errors in a tooltip                                            |
-| `@verdeui/inline-edit`           | Click-to-edit text with save, cancel, validation and async save errors                                                  |
-| `@verdeui/tags-input`            | Type or paste values as removable chips; splits pasted lists, with validation and a limit                               |
-| `@verdeui/json-viewer`           | Collapsible, searchable JSON tree with counts, keyboard navigation, and copy value or path on every row                 |
-| `@verdeui/unsaved-changes-guard` | Warns before leaving a page with unsaved edits: a beforeunload hook and a confirm dialog for any router                 |
-| `@verdeui/upload-queue`          | Several files at once with per-file progress, retry, cancel and remove. A headless hook plus a multi-file dropzone view |
+| Item                              | What it is                                                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `@verdeui/importer-core`          | Framework-free engine: CSV parsing, column auto-mapping, validation, clean/rejected CSV export                          |
+| `@verdeui/use-csv-import`         | Headless React hook: file → parse → auto-map → validate, with row editing and removal                                   |
+| `@verdeui/file-dropzone`          | Drag-and-drop target and file picker with type and size checks. Keyboard accessible                                     |
+| `@verdeui/importer-column-mapper` | Table UI to confirm or fix which file column feeds each field                                                           |
+| `@verdeui/validation-preview`     | Every row as it will be imported, invalid cells marked with their errors                                                |
+| `@verdeui/copy-button`            | Icon button that copies text to the clipboard, with success and failure states announced to screen readers              |
+| `@verdeui/status-dot`             | Coloured status indicator with a text label: online, offline, syncing, failed, warning                                  |
+| `@verdeui/expandable-text`        | Clamps long text to N lines and shows a Show more button only when it overflows                                         |
+| `@verdeui/stepper`                | Step indicator for multi-step flows, with done, current and upcoming states                                             |
+| `@verdeui/key-value-list`         | Label and value pairs with optional copy buttons, side by side or stacked                                               |
+| `@verdeui/usage-meter`            | A used-of-limit meter with warning and over-limit states                                                                |
+| `@verdeui/error-cell`             | Table cell content that shows a value and its validation errors in a tooltip                                            |
+| `@verdeui/inline-edit`            | Click-to-edit text with save, cancel, validation and async save errors                                                  |
+| `@verdeui/tags-input`             | Type or paste values as removable chips; splits pasted lists, with validation and a limit                               |
+| `@verdeui/json-viewer`            | Collapsible, searchable JSON tree with counts, keyboard navigation, and copy value or path on every row                 |
+| `@verdeui/unsaved-changes-guard`  | Warns before leaving a page with unsaved edits: a beforeunload hook and a confirm dialog for any router                 |
+| `@verdeui/upload-queue`           | Several files at once with per-file progress, retry, cancel and remove. A headless hook plus a multi-file dropzone view |
 
 - ⚡ Handles real-world files: BOM, `;` and tab delimiters, quoted newlines, ragged rows,
   duplicate headers

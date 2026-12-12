@@ -9,7 +9,7 @@ description: Save imported rows to your database in batches, with progress, retr
   the demo below.
 </Callout>
 
-The [import wizard](/docs/blocks/import-wizard) can send rows to your backend in batches instead of
+The [import wizard](/docs/blocks/importer-wizard) can send rows to your backend in batches instead of
 one big `onImport` call. It shows progress and a Cancel button, then an honest result: how many rows
 were saved, which ones failed and why, with **Retry failed rows** and a `failed.csv` download. You
 write only which table and which columns.
@@ -23,7 +23,7 @@ so a large file can't go through one call. Batches stay well under it (at most 1
 ## Prisma in a Next.js Server Action
 
 ```bash
-npx shadcn@latest add @verdeui-pro/import-batch @verdeui-pro/import-batch-prisma
+npx shadcn@latest add @verdeui-pro/importer-batch @verdeui-pro/importer-adapter-prisma
 ```
 
 Each helper installs on its own. They don't import Prisma, Drizzle or Supabase, so there is no
@@ -33,8 +33,8 @@ extra dependency and no tie to a library version.
 // app/contacts/actions.ts
 'use server'
 
-import { batchAction } from '@/lib/import-batch'
-import { prismaBatch } from '@/lib/import-batch/prisma'
+import { batchAction } from '@/lib/importer-batch'
+import { prismaBatch } from '@/lib/importer-batch/prisma'
 import { prisma } from '@/lib/prisma'
 import { requireUser } from '@/lib/auth'
 
@@ -53,7 +53,7 @@ export const saveContacts = batchAction(async (rows: ContactRow[]) => {
 Then pass the action to the wizard:
 
 ```tsx
-import { ImportWizard } from '@/components/import-wizard'
+import { ImportWizard } from '@/components/importer-wizard'
 import { saveContacts } from './actions'
 
 export function ImportContacts() {
@@ -74,15 +74,15 @@ need extra values, like `ownerId` above.
 ## Drizzle
 
 ```bash
-npx shadcn@latest add @verdeui-pro/import-batch @verdeui-pro/import-batch-drizzle
+npx shadcn@latest add @verdeui-pro/importer-batch @verdeui-pro/importer-adapter-drizzle
 ```
 
 ```ts
 // app/contacts/actions.ts
 'use server'
 
-import { batchAction } from '@/lib/import-batch'
-import { drizzleBatch } from '@/lib/import-batch/drizzle'
+import { batchAction } from '@/lib/importer-batch'
+import { drizzleBatch } from '@/lib/importer-batch/drizzle'
 import { db } from '@/db'
 import { contacts } from '@/db/schema'
 import { requireUser } from '@/lib/auth'
@@ -102,7 +102,7 @@ parameters per statement. Postgres only.
 ## Supabase
 
 ```bash
-npx shadcn@latest add @verdeui-pro/import-batch @verdeui-pro/import-batch-supabase
+npx shadcn@latest add @verdeui-pro/importer-batch @verdeui-pro/importer-adapter-supabase
 ```
 
 On the server, wrap it like the others:
@@ -111,8 +111,8 @@ On the server, wrap it like the others:
 // app/contacts/actions.ts
 'use server'
 
-import { batchAction } from '@/lib/import-batch'
-import { supabaseBatch } from '@/lib/import-batch/supabase'
+import { batchAction } from '@/lib/importer-batch'
+import { supabaseBatch } from '@/lib/importer-batch/supabase'
 import { createClient } from '@/lib/supabase/server'
 
 export const saveContacts = batchAction(async (rows: { name: string; email: string }[]) => {
@@ -127,8 +127,8 @@ In the browser, if your tables use row-level security, call it directly. No Serv
 involved and `supabaseBatch` never throws:
 
 ```tsx
-import { ImportWizard } from '@/components/import-wizard'
-import { supabaseBatch } from '@/lib/import-batch/supabase'
+import { ImportWizard } from '@/components/importer-wizard'
+import { supabaseBatch } from '@/lib/importer-batch/supabase'
 import { supabase } from '@/lib/supabase'
 
 const saveContacts = supabaseBatch(supabase.from('contacts'), { onConflict: 'email' })

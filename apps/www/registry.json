@@ -117,14 +117,14 @@
       ]
     },
     {
-      "name": "column-mapper",
+      "name": "importer-column-mapper",
       "type": "registry:component",
       "title": "Column mapper",
       "description": "Table UI to confirm or fix which file column feeds each field.",
       "registryDependencies": ["table", "badge", "select", "@verdeui/importer-core"],
       "files": [
         {
-          "path": "registry/free/components/column-mapper.tsx",
+          "path": "registry/free/components/importer-column-mapper.tsx",
           "type": "registry:component"
         }
       ],

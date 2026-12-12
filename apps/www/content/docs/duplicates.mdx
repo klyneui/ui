@@ -6,17 +6,17 @@ description: Find rows that are the same record and merge or drop them before im
 <Callout title="Pro">
   Duplicate detection is part of Verde UI Pro: set up the Pro namespace with your licence key (see
   [Pro](/docs/pro)). To try it before buying, pick the `messy-crm-export.csv` sample in the [import
-  wizard demo](/docs/blocks/import-wizard) and open the Duplicates tab on the review step.
+  wizard demo](/docs/blocks/importer-wizard) and open the Duplicates tab on the review step.
 </Callout>
 
 ```bash
-npx shadcn@latest add @verdeui-pro/import-wizard
+npx shadcn@latest add @verdeui-pro/importer-wizard
 ```
 
 This also installs the duplicate panel and the `useDuplicates` hook. If you already have the wizard,
 add it again with `--overwrite` to get them.
 
-A contact list often has the same person twice. The [import wizard](/docs/blocks/import-wizard)
+A contact list often has the same person twice. The [import wizard](/docs/blocks/importer-wizard)
 finds those rows inside the uploaded file, shows them as groups on the review step, and lets the
 visitor resolve each group before anything reaches your app.
 
@@ -25,7 +25,7 @@ visitor resolve each group before anything reaches your app.
 Tell the wizard which fields identify a record:
 
 ```tsx
-import { ImportWizard } from '@/components/import-wizard'
+import { ImportWizard } from '@/components/importer-wizard'
 
 export function ImportContacts() {
   return (
@@ -75,7 +75,7 @@ actions:
 
 Resolved groups move to a list below, each with an Undo button that puts the rows and values
 back. Merging and removing use the same edits and removals as the
-[fix-errors grid](/docs/components/fix-errors-grid), so counts, `onImport`, `clean.csv` and
+[fix-errors grid](/docs/components/importer-fix-grid), so counts, `onImport`, `clean.csv` and
 `rejected.csv` all reflect them, and the merged row is checked again.
 
 Nothing happens on its own. By default duplicates are a warning: the review summary says
@@ -94,7 +94,7 @@ resolved.
 
 ## Props
 
-These are added to the [import wizard](/docs/blocks/import-wizard):
+These are added to the [import wizard](/docs/blocks/importer-wizard):
 
 | Prop              | Type             | Default |
 | ----------------- | ---------------- | ------- |

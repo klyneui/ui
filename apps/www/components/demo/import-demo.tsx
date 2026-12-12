@@ -25,7 +25,7 @@ import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { toCleanCsv, toRejectedCsv, type TargetField, type ValidationResult } from '@/lib/importer'
-import { ColumnMapper } from '@/registry/free/components/column-mapper'
+import { ColumnMapper } from '@/registry/free/components/importer-column-mapper'
 import { FileDropzone } from '@/registry/free/components/file-dropzone'
 import { Stepper } from '@/registry/free/components/stepper'
 import { useCsvImport } from '@/registry/free/hooks/use-csv-import'
@@ -254,7 +254,7 @@ export function ImportDemo() {
                 <p className="text-sm">
                   Need Excel files or the whole flow in one component?{' '}
                   <Link
-                    href="/docs/blocks/import-wizard"
+                    href="/docs/blocks/importer-wizard"
                     className="text-primary font-medium underline-offset-4 hover:underline"
                   >
                     Try the Pro import wizard →

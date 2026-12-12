@@ -6,12 +6,12 @@ description: An editable, keyboard-driven grid to fix invalid cells before impor
 <Callout title="Pro">
   `FixErrorsGrid` is part of Verde UI Pro: set up the Pro namespace with your licence key (see
   [Pro](/docs/pro)). To try it before buying, pick the `large-200k.csv` sample in the [import wizard
-  demo](/docs/blocks/import-wizard) and fix a cell on the review step: 200,000 rows, generated in
+  demo](/docs/blocks/importer-wizard) and fix a cell on the review step: 200,000 rows, generated in
   your browser.
 </Callout>
 
 ```bash
-npx shadcn@latest add @verdeui-pro/fix-errors-grid
+npx shadcn@latest add @verdeui-pro/importer-fix-grid
 ```
 
 Shows every row of a file as a grid, marks invalid cells, and lets the visitor correct them in
@@ -23,7 +23,7 @@ as the edit is committed. It is virtualised, so files with 200,000 rows scroll s
 It is controlled by [`useCsvImport`](/docs/hooks/use-csv-import), which holds the edits:
 
 ```tsx
-import { FixErrorsGrid } from '@/components/fix-errors-grid'
+import { FixErrorsGrid } from '@/components/importer-fix-grid'
 import { useCsvImport } from '@/hooks/use-csv-import'
 
 const importer = useCsvImport(fields)
@@ -82,4 +82,4 @@ until you switch tabs, so they don't jump away while you work. Edited cells are 
 `onEditCell` may return a Promise, so `importer.editCell` from `useCsvImport` can be passed as is.
 Set `readOnly` while the rows are being imported so the table can't change underneath the import.
 
-The [import wizard](/docs/blocks/import-wizard) already uses it on its review step.
+The [import wizard](/docs/blocks/importer-wizard) already uses it on its review step.

@@ -86,7 +86,7 @@ export function ProductSpotlight() {
               <Link href="/csv-importer">Try the importer</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/docs/components/column-mapper">Read the docs</Link>
+              <Link href="/docs/components/importer-column-mapper">Read the docs</Link>
             </Button>
           </div>
         </div>

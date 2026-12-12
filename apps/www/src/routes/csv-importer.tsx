@@ -12,7 +12,7 @@ import { baseOptions } from '@/lib/layout.shared'
 const usage = `import { z } from 'zod'
 import { useCsvImport } from '@/hooks/use-csv-import'
 import { FileDropzone } from '@/components/file-dropzone'
-import { ColumnMapper } from '@/components/column-mapper'
+import { ColumnMapper } from '@/components/importer-column-mapper'
 
 const fields = [
   { key: 'name', label: 'Name', required: true },

@@ -16,13 +16,13 @@ const tree: PageTree.Root = {
     page('Introduction', '/docs'),
     page('All components', '/docs/components'),
     { type: 'separator', name: 'CSV Importer' },
-    page('Column mapper', '/docs/components/column-mapper'),
-    page('Fix-errors grid (Pro)', '/docs/components/fix-errors-grid'),
+    page('Column mapper', '/docs/components/importer-column-mapper'),
+    page('Fix-errors grid (Pro)', '/docs/components/importer-fix-grid'),
     { type: 'separator', name: 'Components' },
     page('Copy button', '/docs/components/copy-button'),
     page('JSON viewer', '/docs/components/json-viewer'),
     { type: 'separator', name: 'Blocks (Pro)' },
-    page('Import wizard', '/docs/blocks/import-wizard'),
+    page('Import wizard', '/docs/blocks/importer-wizard'),
   ],
 }
 

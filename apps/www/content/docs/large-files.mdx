@@ -6,7 +6,7 @@ description: Import files with hundreds of thousands of rows without freezing th
 <Callout title="Pro">
   `parseFileInWorker` is part of Verde UI Pro: set up the Pro namespace with your licence key (see
   [Pro](/docs/pro)). To try it before buying, pick the `large-200k.csv` sample in the [import wizard
-  demo](/docs/blocks/import-wizard): 200,000 rows, generated in your browser.
+  demo](/docs/blocks/importer-wizard): 200,000 rows, generated in your browser.
 </Callout>
 
 ```bash
@@ -79,6 +79,6 @@ The free engine is built for large files too:
 ## Limits
 
 - The whole file and its parsed table are held in memory, which takes several times the file's
-  size. The [import wizard](/docs/blocks/import-wizard) accepts files up to 100 MB by default.
+  size. The [import wizard](/docs/blocks/importer-wizard) accepts files up to 100 MB by default.
 - Sending the parsed table back to the page takes about 0.35 s for 500,000 rows, during which the
   page is busy.
