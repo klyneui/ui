@@ -1,0 +1,91 @@
+---
+title: Bulk edit panel (Pro)
+description: Change one field on many rows, with a preview of every before and after.
+---
+
+Select rows, open the panel, and in three steps:
+
+1. **Field**: which field to change.
+2. **Change**: what to do, with choices that suit the field: set a value, find and replace,
+   add text before or after, change case, add or multiply numbers, or clear.
+3. **Preview**: how many rows change, how many already have the value, which ones fail your
+   validation, and every before and after in a grid. Then apply, and undo if you need to.
+
+<ProEmbed path="/bulk-edit" title="Bulk edit — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/bulk-edit-panel
+```
+
+## Usage
+
+The panel edits the rows selected in [`useBulkEdit`](/docs/hooks/use-bulk-edit), so every change
+goes into its history and can be undone.
+
+```tsx
+import * as React from 'react'
+
+import { BulkEditPanel, type BulkField } from '@/components/bulk-edit-panel'
+import { BulkSelectionBar } from '@/components/bulk-selection-bar'
+import { useBulkEdit } from '@/hooks/use-bulk-edit'
+
+const fields: BulkField<Product>[] = [
+  { key: 'status', label: 'Status', type: 'select', options: statusOptions },
+  { key: 'price', label: 'Price', type: 'number' },
+  { key: 'name', label: 'Name', type: 'text' },
+  { key: 'featured', label: 'Featured', type: 'boolean' },
+  { key: 'launch', label: 'Launch date', type: 'date' },
+]
+
+export function Products({ initial }: { initial: Product[] }) {
+  const [rows, setRows] = React.useState(initial)
+  const bulk = useBulkEdit({
+    rows,
+    getRowId: (p) => p.id,
+    onRowsChange: setRows,
+    validate: (p) => (p.price <= 0 ? 'Price must be above 0' : undefined),
+  })
+
+  return (
+    <BulkSelectionBar count={bulk.selectedCount} onClear={bulk.clear}>
+      <BulkEditPanel bulk={bulk} fields={fields} getRowLabel={(p) => p.name} />
+    </BulkSelectionBar>
+  )
+}
+```
+
+Rows that fail `validate` are listed with the reason and skipped, unless people tick **Change
+rows with problems too**. To save to your server, give `useBulkEdit` a `persist` function: the
+change rolls back if it fails.
+
+## Changes per field type
+
+| Type      | Changes offered                                                               |
+| --------- | ----------------------------------------------------------------------------- |
+| `text`    | Set to, Find and replace, Add text before, Add text after, Change case, Clear |
+| `number`  | Set to, Add, Multiply by, Clear                                               |
+| `select`  | Set to (from `options`), Clear                                                |
+| `boolean` | Set to Yes or No                                                              |
+| `date`    | Set to, Clear                                                                 |
+
+Give a field `operations` to offer fewer, for example `['set']` for a field that must never be
+empty.
+
+## Props
+
+| Prop                                  | Type                           | Default           |
+| ------------------------------------- | ------------------------------ | ----------------- |
+| `bulk`                                | the result of `useBulkEdit`    | required          |
+| `fields`                              | `BulkField<T>[]`               | required          |
+| `getRowLabel`                         | `(row) => string`              | the row id        |
+| `formatValue`                         | `(value, field) => string`     | readable defaults |
+| `layout`                              | `'steps' \| 'single'`          | `'steps'`         |
+| `previewRows`                         | `number`                       | `200`             |
+| `trigger`                             | `ReactNode \| null`            | "Edit N rows"     |
+| `open`, `defaultOpen`, `onOpenChange` | open state                     |                   |
+| `onApplied`                           | `(batch) => void`              |                   |
+| `labels`                              | `Partial<BulkEditPanelLabels>` | English           |

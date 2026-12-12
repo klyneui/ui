@@ -1,0 +1,47 @@
+---
+title: Bulk selection bar
+description: How many rows are selected, Select all, Clear and your bulk actions.
+---
+
+<ComponentPreview name="bulk-selection-bar-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/bulk-selection-bar
+```
+
+```tsx
+import { BulkSelectionBar } from '@/components/bulk-selection-bar'
+import { Button } from '@/components/ui/button'
+
+export function InvoiceActions({ bulk, total }: Props) {
+  return (
+    <BulkSelectionBar
+      count={bulk.selectedCount}
+      total={total}
+      onSelectAll={bulk.selectAll}
+      onClear={bulk.clear}
+      position="floating"
+    >
+      <Button size="sm" variant="outline">
+        Mark as paid
+      </Button>
+    </BulkSelectionBar>
+  )
+}
+```
+
+It hides itself when nothing is selected (set `alwaysVisible` to keep it), offers "Select all"
+until everything is selected, and clears the selection with Escape or the × button. Count changes
+are announced to screen readers. It works with [`useBulkEdit`](/docs/hooks/use-bulk-edit) or any
+selection state.
+
+| Prop            | Type                              | Default    |
+| --------------- | --------------------------------- | ---------- |
+| `count`         | `number`                          | required   |
+| `total`         | `number`                          |            |
+| `onSelectAll`   | `() => void`                      |            |
+| `onClear`       | `() => void`                      | required   |
+| `children`      | your action buttons               |            |
+| `position`      | `'inline' \| 'floating'`          | `'inline'` |
+| `alwaysVisible` | `boolean`                         | `false`    |
+| `labels`        | `Partial<BulkSelectionBarLabels>` | English    |

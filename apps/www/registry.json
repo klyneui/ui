@@ -90,6 +90,32 @@
       ]
     },
     {
+      "name": "use-bulk-edit",
+      "type": "registry:hook",
+      "title": "useBulkEdit",
+      "description": "Headless bulk editing: selection, typed operations (set, clear, replace, add, multiply, prefix, suffix, case, custom), preview with validation, apply with optional saving and rollback, and a history with undo.",
+      "files": [
+        {
+          "path": "registry/free/hooks/use-bulk-edit.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "bulk-selection-bar",
+      "type": "registry:component",
+      "title": "Bulk selection bar",
+      "description": "Shows how many rows are selected with Select all, Clear and your actions, inline or floating at the bottom of the screen. Escape clears.",
+      "registryDependencies": ["button"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/bulk-selection-bar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "use-export",
       "type": "registry:hook",
       "title": "useExport",

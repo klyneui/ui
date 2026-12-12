@@ -1,0 +1,106 @@
+---
+title: useBulkEdit
+description: Selection, bulk changes with preview and validation, saving with rollback, and undo.
+---
+
+<ComponentPreview name="use-bulk-edit-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/use-bulk-edit
+```
+
+The state behind "select 40 rows, set Status to Done, undo". It doesn't draw anything: pair it
+with the [selection bar](/docs/components/bulk-selection-bar), your own table and buttons.
+
+## Usage
+
+```tsx
+import * as React from 'react'
+
+import { useBulkEdit } from '@/hooks/use-bulk-edit'
+
+export function Tasks({ initial }: { initial: Task[] }) {
+  const [tasks, setTasks] = React.useState(initial)
+  const bulk = useBulkEdit({ rows: tasks, getRowId: (t) => t.id, onRowsChange: setTasks })
+
+  return (
+    <button onClick={() => bulk.apply({ type: 'set', field: 'status', value: 'done' })}>
+      Mark {bulk.selectedCount} as done
+    </button>
+  )
+}
+```
+
+Rows stay yours: `apply` and `undo` call `onRowsChange` with the new rows.
+
+## Selection
+
+`toggle(id)`, `select(ids)`, `selectAll()` and `clear()` change it; `selectedIds`,
+`selectedRows`, `selectedCount`, `allSelected`, `someSelected` and `isSelected(id)` read it. Ids
+of rows that are no longer in `rows` are dropped.
+
+## Operations
+
+| Operation                                               | Does                                    |
+| ------------------------------------------------------- | --------------------------------------- |
+| `{ type: 'set', field, value }`                         | Sets the value                          |
+| `{ type: 'clear', field }`                              | Sets `null`                             |
+| `{ type: 'replace', field, find, replace, matchCase? }` | Finds and replaces text                 |
+| `{ type: 'add', field, amount }`                        | Adds (or subtracts) to numbers          |
+| `{ type: 'multiply', field, factor }`                   | Multiplies numbers, e.g. `1.1` for +10% |
+| `{ type: 'prefix' \| 'suffix', field, text }`           | Adds text before or after               |
+| `{ type: 'case', field, to }`                           | `upper`, `lower` or `title` case        |
+| `{ type: 'custom', field, label, apply }`               | Your own `(value, row) => newValue`     |
+
+Number operations leave values that aren't numbers alone and round away float noise, so
+`20 × 1.1` is `22`. `applyOperation(value, op, row)` and `describeOperation(op)` are exported
+for your own use.
+
+## Preview, apply and undo
+
+```ts
+const { changes, errors, unchanged } = bulk.preview({
+  type: 'multiply',
+  field: 'price',
+  factor: 1.1,
+})
+```
+
+`preview` lists every cell that would change (`{ rowId, field, before, after }`), the rows that
+would fail `validate`, and how many chosen rows wouldn't change.
+
+`apply(op, label?, { ids?, includeInvalid? })` changes the selected rows (or `ids`), skips rows
+that fail `validate` unless `includeInvalid` is set, and adds a batch to `history`. Each batch has
+its label, field, time, changes and how many rows were skipped.
+
+`undo(batchId?)` puts a batch back (the latest by default). A cell someone changed again since
+is left alone and counted: it resolves with `{ reverted, conflicts }`.
+
+## Saving
+
+```ts
+const bulk = useBulkEdit({
+  rows,
+  getRowId,
+  onRowsChange: setRows,
+  persist: async (batch, { undo }) => {
+    await fetch('/api/bulk-edits', { method: 'POST', body: JSON.stringify({ batch, undo }) })
+  },
+})
+```
+
+The rows change straight away. If `persist` rejects, they change back, the batch isn't added to
+the history and `error` is set. `busy` is true while it runs. Load `initialHistory` from your
+audit log to show earlier batches.
+
+## Options
+
+| Option           | Type                                 | Default |
+| ---------------- | ------------------------------------ | ------- |
+| `rows`           | `T[]`                                |         |
+| `getRowId`       | `(row) => string`                    |         |
+| `onRowsChange`   | `(rows, batch) => void`              |         |
+| `validate`       | `(row) => string \| undefined`       |         |
+| `persist`        | `(batch, { undo }) => Promise<void>` |         |
+| `initialHistory` | `BulkEditBatch[]`                    | `[]`    |
+| `historyLimit`   | `number`                             | `50`    |

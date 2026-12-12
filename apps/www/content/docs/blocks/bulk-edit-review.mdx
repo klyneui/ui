@@ -1,0 +1,57 @@
+---
+title: Change preview & undo (Pro)
+description: The history of bulk changes with before and after, undo, and the audit log as CSV.
+---
+
+Every bulk change as a line in a history: what was done, when, and to how many rows. Open a
+batch to see each before and after, undo it, or download the whole log as CSV for an audit.
+
+Undo is careful: a cell someone has changed again since is left alone, and the message says how
+many were skipped.
+
+<ProEmbed path="/bulk-edit" title="Bulk edit — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/bulk-edit-review
+```
+
+## Usage
+
+```tsx
+import { BulkEditReview } from '@/components/bulk-edit-review'
+
+export function History({ bulk, products }: Props) {
+  const names = new Map(products.map((p) => [p.id, p.name]))
+  return (
+    <BulkEditReview
+      bulk={bulk}
+      rowLabel={(id) => names.get(id) ?? id}
+      fieldLabel={(field) => fieldLabels[field] ?? field}
+    />
+  )
+}
+```
+
+`bulk` is the result of [`useBulkEdit`](/docs/hooks/use-bulk-edit). To keep the history across
+visits, save batches in `persist` and load them back with `initialHistory`.
+
+The CSV log has one line per changed cell: time, change, row, field, before, after and whether it
+was undone.
+
+## Props
+
+| Prop           | Type                            | Default           |
+| -------------- | ------------------------------- | ----------------- |
+| `bulk`         | the result of `useBulkEdit`     | required          |
+| `rowLabel`     | `(rowId) => string`             | the id            |
+| `fieldLabel`   | `(field) => string`             | the key           |
+| `formatValue`  | `(value, field) => string`      | readable defaults |
+| `maxChanges`   | `number`                        | `20` per batch    |
+| `readOnly`     | `boolean`                       | `false`           |
+| `hideDownload` | `boolean`                       | `false`           |
+| `logFileName`  | `string`                        | `'bulk-edit-log'` |
+| `labels`       | `Partial<BulkEditReviewLabels>` | English           |
