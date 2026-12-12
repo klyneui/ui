@@ -9,7 +9,8 @@ import { proPreviewUrl } from '@/lib/shared'
  * Embeds a live Pro block from the private preview site in an iframe.
  * Only the URL lives here: no Pro code is imported into the public site.
  * The preview reports its content height, so the frame fits each step;
- * `height` is only used until that first report arrives.
+ * `height` is only used until that first report arrives. The frame can load and report before
+ * this page hydrates, so the page also asks for the height once it listens and when the frame loads.
  */
 export function ProEmbed({
   path,
@@ -25,8 +26,20 @@ export function ProEmbed({
   const [contentHeight, setContentHeight] = React.useState<number | null>(null)
   const frameRef = React.useRef<HTMLIFrameElement>(null)
 
+  const previewOrigin = React.useMemo(
+    () =>
+      typeof window === 'undefined' ? '' : new URL(proPreviewUrl, window.location.href).origin,
+    [],
+  )
+  const requestHeight = React.useCallback(() => {
+    frameRef.current?.contentWindow?.postMessage(
+      { type: 'verdeui:preview-height-request' },
+      previewOrigin,
+    )
+  }, [previewOrigin])
+
   React.useEffect(() => {
-    const origin = new URL(proPreviewUrl, window.location.href).origin
+    const origin = previewOrigin
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== origin || event.source !== frameRef.current?.contentWindow) return
       const data = event.data as { type?: unknown; height?: unknown } | null
@@ -34,8 +47,9 @@ export function ProEmbed({
       if (Number.isFinite(data.height) && data.height > 0) setContentHeight(Math.ceil(data.height))
     }
     window.addEventListener('message', onMessage)
+    requestHeight()
     return () => window.removeEventListener('message', onMessage)
-  }, [])
+  }, [previewOrigin, requestHeight])
 
   // Follow the docs site's light/dark mode (the html element's "dark" class).
   React.useEffect(() => {
@@ -79,7 +93,10 @@ export function ProEmbed({
           src={src}
           title={title}
           loading="lazy"
-          onLoad={() => setLoaded(true)}
+          onLoad={() => {
+            setLoaded(true)
+            requestHeight()
+          }}
           scrolling={contentHeight === null ? undefined : 'no'}
           className="absolute inset-0 size-full"
           sandbox="allow-scripts allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"

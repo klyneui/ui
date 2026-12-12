@@ -67,6 +67,7 @@ and a Cancel button stops reading. See [Large files](/docs/large-files).
 | `onStepChange`    | `(step: 'upload' \| 'map' \| 'review' \| 'done') => void`                    |                               |
 | `onBusyChange`    | `(busy: boolean) => void` (true while rows are being sent)                   |                               |
 | `onImported`      | `(summary: { saved, failed, notSent }) => void` (after each import or retry) |                               |
+| `doneAction`      | `ReactNode` (shown at the end of the done step's footer)                     |                               |
 | `className`       | `string`                                                                     |                               |
 
 To save rows in batches instead, pass `onImportBatch` in place of `onImport`: the wizard shows

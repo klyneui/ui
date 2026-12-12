@@ -92,29 +92,32 @@ export function ContactsPage() {
 - **While rows are being sent**, the dialog can't be closed. The wizard's own Cancel stops the
   import, and the rows not sent are reported.
 
-After the import, the wizard's summary stays open with what was saved and what wasn't. Set
+After the import, the wizard's summary stays open with what was saved and what wasn't, and a
+**Done** button closes the dialog. Rename it with `labels.done`, replace it with your own `doneAction`
+(for example a link to the imported records), or remove it with `doneAction={null}`. Set
 `closeOnImport` to close as soon as every row is saved. If the backend rejected any rows, the
 dialog stays open so they can be retried.
 
 ## Size
 
 `size` sets the width: `'default'` (about 768 px), `'lg'` (about 1024 px, the default, so the review
-grid has room) or `'full'` (nearly the whole window). On phones the dialog is always full screen.
+grid has room) or `'full'` (nearly the whole window). On phones the dialog is always full screen. Content taller than the window scrolls inside the dialog.
 
 ## Props
 
 The [wizard's props](/docs/blocks/importer-wizard#props), plus:
 
-| Prop               | Type                                                           | Default                 |
-| ------------------ | -------------------------------------------------------------- | ----------------------- |
-| `trigger`          | `ReactNode` (`null` for none)                                  | outline "Import" button |
-| `open`             | `boolean`                                                      |                         |
-| `defaultOpen`      | `boolean`                                                      | `false`                 |
-| `onOpenChange`     | `(open: boolean) => void`                                      |                         |
-| `size`             | `'default' \| 'lg' \| 'full'`                                  | `'lg'`                  |
-| `confirmClose`     | `'auto' \| 'always' \| 'never'`                                | `'auto'`                |
-| `closeOnImport`    | `boolean`                                                      | `false`                 |
-| `title`            | `string` (names the dialog and heads the upload step)          | `'Import a file'`       |
-| `description`      | `string` (read aloud by screen readers)                        |                         |
-| `labels`           | `{ trigger, discardTitle, discardDescription, discard, keep }` | English                 |
-| `contentClassName` | `string` (the dialog panel; `className` goes to the wizard)    |                         |
+| Prop               | Type                                                                 | Default                 |
+| ------------------ | -------------------------------------------------------------------- | ----------------------- |
+| `trigger`          | `ReactNode` (`null` for none)                                        | outline "Import" button |
+| `open`             | `boolean`                                                            |                         |
+| `defaultOpen`      | `boolean`                                                            | `false`                 |
+| `onOpenChange`     | `(open: boolean) => void`                                            |                         |
+| `size`             | `'default' \| 'lg' \| 'full'`                                        | `'lg'`                  |
+| `confirmClose`     | `'auto' \| 'always' \| 'never'`                                      | `'auto'`                |
+| `closeOnImport`    | `boolean`                                                            | `false`                 |
+| `title`            | `string` (names the dialog and heads the upload step)                | `'Import a file'`       |
+| `description`      | `string` (read aloud by screen readers)                              |                         |
+| `labels`           | `{ trigger, discardTitle, discardDescription, discard, keep, done }` | English                 |
+| `doneAction`       | `ReactNode` (`null` for none)                                        | Done button that closes |
+| `contentClassName` | `string` (the dialog panel; `className` goes to the wizard)          |                         |
