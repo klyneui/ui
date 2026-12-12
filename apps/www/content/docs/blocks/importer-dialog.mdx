@@ -1,0 +1,120 @@
+---
+title: Import dialog (Pro)
+description: The import wizard in a modal, opened from any button. Safe to close, fresh each time.
+---
+
+Put the import on the page where the data lives: an Import button on a contacts list opens the
+[import wizard](/docs/blocks/importer-wizard) in a modal. Closing asks before throwing away a
+loaded file, the dialog can't be closed while rows are being sent, and it starts at the upload
+step every time it opens.
+
+<ProEmbed path="/importer-dialog" title="Import dialog — live Pro preview" />
+
+## Installation
+
+Pro blocks install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/importer-dialog
+```
+
+This also installs the import wizard and the [confirm dialog](/docs/components/confirm-dialog).
+
+## Usage
+
+```tsx
+import { z } from 'zod'
+
+import { ImportDialog } from '@/components/importer-dialog'
+
+const fields = [
+  { key: 'name', label: 'Full name', required: true },
+  { key: 'email', label: 'Email', required: true, schema: z.email() },
+]
+
+export function ContactsToolbar() {
+  return (
+    <ImportDialog
+      title="Import contacts"
+      fields={fields}
+      onImport={async (rows) => saveContacts(rows)}
+      onImported={({ saved }) => toast(`Imported ${saved} contacts`)}
+    />
+  )
+}
+```
+
+Every prop of the wizard works here too: `onImportBatch` for batches, `duplicates`, `maxSize`,
+`uploadExtra` and the rest.
+
+## Opening it
+
+With no `trigger`, the dialog shows an outline **Import** button. Pass any element to use your own:
+
+```tsx
+export function EmptyState() {
+  return (
+    <ImportDialog
+      fields={fields}
+      onImport={save}
+      trigger={<Button>Bring in your customers</Button>}
+    />
+  )
+}
+```
+
+To open it from somewhere else, such as a menu item or a keyboard shortcut, control it with `open`
+and `onOpenChange`, and pass `trigger={null}`:
+
+```tsx
+export function ContactsPage() {
+  const [open, setOpen] = React.useState(false)
+  return (
+    <>
+      <DropdownMenuItem onSelect={() => setOpen(true)}>Import…</DropdownMenuItem>
+      <ImportDialog
+        fields={fields}
+        onImport={save}
+        open={open}
+        onOpenChange={setOpen}
+        trigger={null}
+      />
+    </>
+  )
+}
+```
+
+## Closing
+
+- **Before a file is loaded, or after the import**, closing just closes.
+- **With a file loaded and not yet imported**, closing (Esc, the × or a click outside) asks
+  "Discard this import?". Change this with `confirmClose`: `'always'` or `'never'`.
+- **While rows are being sent**, the dialog can't be closed. The wizard's own Cancel stops the
+  import, and the rows not sent are reported.
+
+After the import, the wizard's summary stays open with what was saved and what wasn't. Set
+`closeOnImport` to close as soon as every row is saved. If the backend rejected any rows, the
+dialog stays open so they can be retried.
+
+## Size
+
+`size` sets the width: `'default'` (about 768 px), `'lg'` (about 1024 px, the default, so the review
+grid has room) or `'full'` (nearly the whole window). On phones the dialog is always full screen.
+
+## Props
+
+The [wizard's props](/docs/blocks/importer-wizard#props), plus:
+
+| Prop               | Type                                                           | Default                 |
+| ------------------ | -------------------------------------------------------------- | ----------------------- |
+| `trigger`          | `ReactNode` (`null` for none)                                  | outline "Import" button |
+| `open`             | `boolean`                                                      |                         |
+| `defaultOpen`      | `boolean`                                                      | `false`                 |
+| `onOpenChange`     | `(open: boolean) => void`                                      |                         |
+| `size`             | `'default' \| 'lg' \| 'full'`                                  | `'lg'`                  |
+| `confirmClose`     | `'auto' \| 'always' \| 'never'`                                | `'auto'`                |
+| `closeOnImport`    | `boolean`                                                      | `false`                 |
+| `title`            | `string` (names the dialog and heads the upload step)          | `'Import a file'`       |
+| `description`      | `string` (read aloud by screen readers)                        |                         |
+| `labels`           | `{ trigger, discardTitle, discardDescription, discard, keep }` | English                 |
+| `contentClassName` | `string` (the dialog panel; `className` goes to the wizard)    |                         |
