@@ -15,6 +15,7 @@
     "types": ["vite/client"],
     "paths": {
       "@/lib/importer": ["./registry/free/lib/importer"],
+      "@/lib/export": ["./registry/free/lib/export"],
       "@/hooks/*": ["./registry/free/hooks/*"],
       "@/components/records-table": ["./registry/free/blocks/records-table/records-table"],
       "@/lib/query-records": ["./registry/free/lib/query-records"],

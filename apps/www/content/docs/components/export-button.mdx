@@ -1,0 +1,86 @@
+---
+title: Export button
+description: Exports rows to CSV in one click, or from a menu of row choices (all, selected, current view) and formats, with progress and cancel for rows loaded from an API.
+---
+
+<ComponentPreview name="export-button-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/export-button
+```
+
+Built on [useExport](/docs/hooks/use-export) and [CSV export](/docs/export).
+
+```tsx
+import { ExportButton } from '@/components/export-button'
+
+export function ContactsToolbar({ contacts }: { contacts: Contact[] }) {
+  return <ExportButton rows={contacts} fileName="contacts" />
+}
+```
+
+One click saves `contacts-2026-12-12.csv` with every field of the rows. Pass `columns` (the same
+columns as [useExport](/docs/hooks/use-export#columns)) to choose, rename and format them, and
+`options` for [CSV options](/docs/export#options).
+
+## A menu of rows and formats
+
+```tsx
+<ExportButton
+  fileName="contacts"
+  scopes={[
+    { id: 'all', label: 'All contacts', rows: contacts },
+    { id: 'selected', label: 'Selected', rows: selectedRows },
+    { id: 'view', label: 'Current view', rows: filteredRows },
+  ]}
+  formats={['csv', 'excel', 'tsv']}
+/>
+```
+
+- `scopes` turns the button into a menu with each choice and its row count. A choice with no rows
+  is disabled. A scope can also take a `source` and a `count`.
+- `formats` adds a format choice: `csv` (commas), `excel` (semicolons and a byte-order mark, for
+  Excel in most of Europe) and `tsv` (tab-separated, saved as `.tsv`).
+
+## Rows from an API
+
+<ComponentPreview name="export-button-options-demo" />
+
+Pass `source` instead of `rows` to load rows a page at a time, the same way as
+[useExport](/docs/hooks/use-export#running-an-export). While it runs, the button shows the
+progress ("Exporting… 40%") and a Cancel button appears beside it.
+
+## Options
+
+- `variant` and `size` are the shadcn Button's. `iconOnly` shows just the download icon, named
+  "Export" for screen readers.
+- The button is disabled when there are no rows, and `disabled` turns it off yourself.
+- `onExported({ csv, fileName, rowCount })` and `onError(error)` let you show a toast or log the
+  export.
+- `labels` changes every string, including the status messages.
+
+## Props
+
+| Prop            | Type                                                     | Default     |
+| --------------- | -------------------------------------------------------- | ----------- |
+| `rows`          | `T[]`                                                    |             |
+| `source`        | `({ page, signal }) => Promise<{ rows, done?, total? }>` |             |
+| `scopes`        | `{ id, label, rows?, source?, count? }[]`                |             |
+| `columns`       | `ExportColumnDef<T>[]`                                   | every field |
+| `fileName`      | `string`                                                 | `'export'`  |
+| `options`       | `CsvOptions`                                             |             |
+| `formats`       | `('csv' \| 'excel' \| 'tsv')[]`                          |             |
+| `defaultFormat` | `'csv' \| 'excel' \| 'tsv'`                              | the first   |
+| `variant`       | Button variant                                           | `'outline'` |
+| `size`          | `'sm' \| 'default' \| 'lg'`                              | `'sm'`      |
+| `iconOnly`      | `boolean`                                                | `false`     |
+| `disabled`      | `boolean`                                                | `false`     |
+| `onExported`    | `(result) => void`                                       |             |
+| `onError`       | `(error) => void`                                        |             |
+| `labels`        | `Partial<ExportButtonLabels>`                            |             |
+
+## Accessibility
+
+The result is announced in a status region: "Exported 2 rows", "Export cancelled" or "Export
+failed: …". The menu is a standard dropdown with arrow keys, the format choice is a radio group,
+and the Cancel button is named "Cancel export".

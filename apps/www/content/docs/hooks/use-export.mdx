@@ -1,0 +1,78 @@
+---
+title: useExport
+description: Headless state for exports - which columns, in what order, which CSV options - and running the export from rows or a paged API, with progress, cancel and errors.
+---
+
+<ComponentPreview name="use-export-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/use-export
+```
+
+Built on [CSV export](/docs/export). Bring your own UI, or use the
+[export button](/docs/components/export-button) for the common case.
+
+```tsx
+import { Button } from '@/components/ui/button'
+import { useExport, type ExportColumnDef } from '@/hooks/use-export'
+
+const columns: ExportColumnDef<Contact>[] = [
+  { id: 'name', key: 'name', header: 'Name' },
+  { id: 'email', key: 'email', header: 'Email' },
+  { id: 'notes', key: 'notes', header: 'Notes', defaultVisible: false },
+]
+
+export function ExportContacts({ contacts }: { contacts: Contact[] }) {
+  const exporter = useExport({ columns, fileName: 'contacts' })
+  return <Button onClick={() => exporter.run(contacts)}>Export</Button>
+}
+```
+
+## Columns
+
+Columns are [export columns](/docs/export#columns) with an `id`, plus `label`, `defaultVisible`
+and `required` for pickers. The hook keeps which are shown and in what order, in the same shape as
+the [column picker](/docs/components/column-picker), so you can connect one directly:
+
+```tsx
+<ColumnPickerPopover {...exporter.getColumnPickerProps()} reorderable />
+```
+
+`columnState` and `setColumnState` give you the state to save, for example per user;
+`resetColumns()` goes back to the defaults. `exportColumns` is the visible list, ready for
+`toCsv`.
+
+## Running an export
+
+`run(source, { fileName?, download? })` takes rows, or a function that loads a page at a time:
+
+```ts
+exporter.run(async ({ page, signal }) => {
+  const res = await fetch(`/api/contacts?page=${page}`, { signal })
+  const { rows, hasMore, total } = await res.json()
+  return { rows, done: !hasMore, total }
+})
+```
+
+Pages are loaded until one says `done` or comes back empty. `progress` is `{ rows, total? }`.
+`status` is `idle`, `running`, `done`, `error` or `cancelled`. `cancel()` aborts the `signal` and
+stops, and `reset()` goes back to idle.
+
+When it finishes, the file is saved as `contacts-2026-12-12.csv` (or `.tsv` for tab-separated)
+and `run` resolves with `{ csv, fileName, rowCount }`. Pass `download: false` to get the text
+without saving, for example to upload it.
+
+For very large exports, stream the file from your server with
+[`toCsvStream`](/docs/export#large-exports-and-servers) instead.
+
+## Options
+
+| Option           | Type                                    | Default    |
+| ---------------- | --------------------------------------- | ---------- |
+| `columns`        | `ExportColumnDef<T>[]`                  |            |
+| `fileName`       | `string`                                | `'export'` |
+| `dateInFileName` | `boolean`                               | `true`     |
+| `options`        | `CsvOptions` (change with `setOptions`) | `{}`       |
+| `download`       | `boolean`                               | `true`     |
+| `onExported`     | `({ csv, fileName, rowCount }) => void` |            |
+| `onError`        | `(error) => void`                       |            |

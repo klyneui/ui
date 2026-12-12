@@ -3,7 +3,7 @@
   "ui": "stream",
   "tasks": {
     "sync-core": {
-      "outputs": ["registry/free/lib/importer/**"]
+      "outputs": ["registry/free/lib/importer/**", "registry/free/lib/export/**"]
     },
     "registry:build": {
       "dependsOn": ["sync-core"],

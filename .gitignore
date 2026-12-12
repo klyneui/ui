@@ -18,6 +18,7 @@ apps/www/public/r
 
 # generated copy of packages/core (scripts/sync-core.mjs)
 apps/www/registry/free/lib/importer
+apps/www/registry/free/lib/export
 
 
 

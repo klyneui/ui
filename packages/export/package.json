@@ -1,0 +1,25 @@
+{
+  "name": "@verdeui/export",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Framework-free export engine: rows to CSV, safely, as a string or a stream. Copied into user projects via the registry.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@verdeui/config": "workspace:*",
+    "@verdeui/core": "workspace:*",
+    "@verdeui/fixtures": "workspace:*",
+    "@types/node": "^24.10.1",
+    "eslint": "^9.39.1",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

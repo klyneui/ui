@@ -67,6 +67,56 @@
       ]
     },
     {
+      "name": "export-core",
+      "type": "registry:lib",
+      "title": "CSV export core",
+      "description": "Framework-free export engine: rows to CSV with column choice, formatting, Excel options and formula protection, as text or a stream.",
+      "files": [
+        {
+          "path": "registry/free/lib/export/index.ts",
+          "type": "registry:lib",
+          "target": "lib/export/index.ts"
+        },
+        {
+          "path": "registry/free/lib/export/csv.ts",
+          "type": "registry:lib",
+          "target": "lib/export/csv.ts"
+        },
+        {
+          "path": "registry/free/lib/export/files.ts",
+          "type": "registry:lib",
+          "target": "lib/export/files.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-export",
+      "type": "registry:hook",
+      "title": "useExport",
+      "description": "Headless export state: column choice and order, CSV options, and running an export from rows or a paged API with progress, cancel and errors.",
+      "registryDependencies": ["@verdeui/export-core"],
+      "files": [
+        {
+          "path": "registry/free/hooks/use-export.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "export-button",
+      "type": "registry:component",
+      "title": "Export button",
+      "description": "Exports rows to CSV in one click, or from a menu of row choices and formats, with progress and cancel for rows loaded from an API.",
+      "registryDependencies": ["button", "dropdown-menu", "@verdeui/use-export"],
+      "dependencies": ["cn", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/free/components/export-button.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "column-mapper",
       "type": "registry:component",
       "title": "Column mapper",

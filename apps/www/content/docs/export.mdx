@@ -1,0 +1,87 @@
+---
+title: CSV export
+description: A small engine that turns rows into a correct, safe CSV file, as text or a stream, with column choice, formatting, Excel-friendly options and protection against formula injection.
+---
+
+<ComponentPreview name="export-core-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/export-core
+```
+
+This installs `lib/export`, plain TypeScript with no dependencies. It runs in the browser, in a
+server route, or in a worker.
+
+```ts
+import { downloadFile, exportFileName, toCsv } from '@/lib/export'
+
+const csv = toCsv(contacts, [
+  { key: 'name', header: 'Name' },
+  { key: 'email', header: 'Email' },
+  { header: 'Domain', value: (row) => row.email.split('@')[1] },
+])
+downloadFile(csv, exportFileName('contacts')) // contacts-2026-12-12.csv
+```
+
+## Columns
+
+Without columns, every key of the rows is written, in the order first seen. Otherwise pass keys
+(`['name', 'email']`) or column objects:
+
+- `key` reads a field, or `value(row, index)` computes one.
+- `header` sets the header text (default: the key).
+- `format(value, row)` writes the cell text yourself, for example currency with two decimals.
+
+## Options
+
+| Option      | Default             | What it does                                                                |
+| ----------- | ------------------- | --------------------------------------------------------------------------- |
+| `delimiter` | `','`               | `';'` for European Excel, `'\t'` for tab-separated                          |
+| `bom`       | `false`             | Starts the file with a byte-order mark so Excel shows accents correctly     |
+| `newline`   | `'\r\n'`            | `'\n'` if you prefer                                                        |
+| `quote`     | `'auto'`            | `auto` quotes only cells with a delimiter, quote, line break or edge spaces |
+| `header`    | `true`              | Write the header row                                                        |
+| `sanitize`  | `true`              | Formula protection (below)                                                  |
+| `dates`     | `'iso'`             | `iso` timestamps, `date` for the local calendar date, or a function         |
+| `nullValue` | `''`                | Text for `null` and `undefined`                                             |
+| `booleans`  | `['true', 'false']` | Text for true and false, such as `['Yes', 'No']`                            |
+
+Numbers are written as they are (`NaN` and infinities become empty), arrays are joined with `, `,
+and other objects are written as JSON. A column with a single empty cell is written as `""`, so
+the row isn't read back as a blank line.
+
+## Formula protection
+
+A cell such as `=HYPERLINK("http://evil.example")` runs as a formula when the file is opened in
+Excel or Google Sheets. That makes exporting text people typed (names, notes, comments) a known
+attack, called CSV injection. By default, text that starts with `=`, `+`, `-`, `@`, a tab or a
+carriage return gets a leading `'`, which spreadsheets show as plain text. Numbers are left alone,
+so `-5` stays a number. Turn it off with `sanitize: false` only for data you fully control.
+
+## Large exports and servers
+
+`toCsvStream(rows, columns, options)` returns a stream of UTF-8 bytes. Rows can come from an async
+source, such as a database cursor or paged API, and are written as they arrive:
+
+```ts
+import { exportFileName, toCsvStream } from '@/lib/export'
+
+export async function GET() {
+  return new Response(toCsvStream(db.contacts.iterate(), ['name', 'email']), {
+    headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${exportFileName('contacts')}"`,
+    },
+  })
+}
+```
+
+`csvLines(rows, columns, options)` gives the same output one line at a time, if you write the file
+yourself.
+
+## Helpers
+
+- `exportFileName(base, { date?, extension? })` makes a safe file name with today's date:
+  `exportFileName('Q4 report')` → `q4-report-2026-12-12.csv`. Pass `date: false` to leave it out.
+- `downloadFile(content, fileName, type?)` saves text or a Blob in the browser.
+- `formatCell(value, options)` returns the text a value is written as.

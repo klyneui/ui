@@ -19,6 +19,14 @@ export const fixtures = {
   duplicateHeaders: 'duplicate-headers.csv',
   /** Leading blank line, blank + whitespace-only lines between rows, a 3-line quoted field */
   lineNumbers: 'line-numbers.csv',
+  /** Export: plain rows, CRLF, no trailing newline */
+  exportBasic: 'export-basic.csv',
+  /** Export: commas, quotes, a newline, edge spaces and a lone empty cell, all quoted */
+  exportQuoting: 'export-quoting.csv',
+  /** Export for European Excel: BOM, `;` delimiter, accents, a cell containing `;` */
+  exportExcel: 'export-excel.csv',
+  /** Export: cells that would run as spreadsheet formulas, neutralised with a leading ' */
+  exportFormulas: 'export-formulas.csv',
 } as const
 
 export type FixtureName = keyof typeof fixtures
