@@ -139,6 +139,76 @@
       ]
     },
     {
+      "name": "scheduler-core",
+      "type": "registry:lib",
+      "title": "Scheduler core",
+      "description": "Framework-free scheduling maths: time zones with DST, repeating events, conflict detection, side-by-side lanes, working hours, time off and free slots.",
+      "files": [
+        {
+          "path": "registry/free/lib/scheduler/index.ts",
+          "type": "registry:lib",
+          "target": "lib/scheduler/index.ts"
+        },
+        {
+          "path": "registry/free/lib/scheduler/types.ts",
+          "type": "registry:lib",
+          "target": "lib/scheduler/types.ts"
+        },
+        {
+          "path": "registry/free/lib/scheduler/time.ts",
+          "type": "registry:lib",
+          "target": "lib/scheduler/time.ts"
+        },
+        {
+          "path": "registry/free/lib/scheduler/zone.ts",
+          "type": "registry:lib",
+          "target": "lib/scheduler/zone.ts"
+        },
+        {
+          "path": "registry/free/lib/scheduler/recurrence.ts",
+          "type": "registry:lib",
+          "target": "lib/scheduler/recurrence.ts"
+        },
+        {
+          "path": "registry/free/lib/scheduler/conflicts.ts",
+          "type": "registry:lib",
+          "target": "lib/scheduler/conflicts.ts"
+        },
+        {
+          "path": "registry/free/lib/scheduler/availability.ts",
+          "type": "registry:lib",
+          "target": "lib/scheduler/availability.ts"
+        }
+      ]
+    },
+    {
+      "name": "use-scheduler",
+      "type": "registry:hook",
+      "title": "useScheduler",
+      "description": "Headless scheduler state: day, week, month or n-day views with navigation, events with repeats expanded, conflict ids, and move, resize, add and remove that can refuse clashes.",
+      "registryDependencies": ["@verdeui/scheduler-core"],
+      "files": [
+        {
+          "path": "registry/free/hooks/use-scheduler.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "scheduler-timeline",
+      "type": "registry:component",
+      "title": "Timeline view",
+      "description": "Read-only schedule: resources down the side, time across, overlapping events side by side, clashes marked, visible hours, grouping, a now line, and slot and event clicks.",
+      "registryDependencies": ["scroll-area", "@verdeui/scheduler-core"],
+      "dependencies": ["cn"],
+      "files": [
+        {
+          "path": "registry/free/components/scheduler-timeline.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "use-bulk-edit",
       "type": "registry:hook",
       "title": "useBulkEdit",

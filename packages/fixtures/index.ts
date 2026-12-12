@@ -37,6 +37,10 @@ export const fixtures = {
   cleanupNames: 'cleanup-names.csv',
   /** Cleanup: dates in ISO, D/M/Y, M/D/Y, ambiguous, month names, compact, Excel serial, impossible */
   cleanupDates: 'cleanup-dates.csv',
+  /** Scheduler: touching, overlapping, zero-length, across-midnight and cross-resource events */
+  schedulerEvents: 'scheduler-events.csv',
+  /** Scheduler: recurrences across DST changes (London, New York), weekdays, intervals, month ends */
+  schedulerDst: 'scheduler-dst.csv',
 } as const
 
 export type FixtureName = keyof typeof fixtures

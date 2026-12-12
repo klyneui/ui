@@ -1,0 +1,87 @@
+---
+title: Scheduler core
+description: Plain TypeScript for scheduling - time zones with daylight saving, repeating events, clashes, side-by-side layout, working hours and free slots.
+---
+
+<ComponentPreview name="scheduler-timeline-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/scheduler-core
+```
+
+This installs `lib/scheduler`, with no dependencies. Time zones use the browser's built-in
+`Intl`, so `Europe/London`, `America/New_York` or `Asia/Dhaka` work everywhere.
+
+```ts
+import { expandRecurrence, findConflicts, freeSlots } from '@/lib/scheduler'
+
+const standup = {
+  id: 'standup',
+  resourceId: 'team',
+  start: new Date('2026-03-23T09:00:00Z'),
+  end: new Date('2026-03-23T09:15:00Z'),
+  timeZone: 'Europe/London',
+  recurrence: { freq: 'weekly', byWeekday: [1, 3, 5] },
+}
+
+// Still 09:00 in London after the clocks change on 29 March.
+expandRecurrence(standup, { start: monday, end: nextMonday })
+```
+
+## Events and resources
+
+An event has `id`, `resourceId`, `start` and `end` (both `Date`), and optionally `title`, `color`
+(a theme colour name such as `chart-2`), `timeZone` and `recurrence`. A resource has `id`, `name`,
+and optionally `group`, `timeZone` and `hours`.
+
+## Repeating events
+
+`recurrence` takes `freq` (`daily`, `weekly` or `monthly`), `interval` (every n), `byWeekday`
+(0 = Sunday … 6 = Saturday), `until`, `count` and `exceptions` (dates to skip, as `YYYY-MM-DD`).
+
+- `expandRecurrence(event, range)` returns the occurrences in a range, with ids like
+  `standup@2026-03-25` and `occurrenceOf: 'standup'`.
+- Repeats keep their wall-clock time in the event's `timeZone`, across daylight saving changes.
+- A monthly event on the 31st skips months without one.
+- `eventsInRange(events, range)` expands every event and sorts by start.
+
+## Clashes and layout
+
+- `findConflicts(events)` lists every pair of events on the same resource that share time.
+  Events that only touch (one ends at 10:00, the next starts at 10:00) don't clash, and neither do
+  events with no length.
+- `conflictsWith(event, events)` lists what a new or moved event would clash with.
+- `layoutLanes(events)` places overlapping events side by side and says how many lanes each group
+  of overlapping events needs.
+
+## Working hours and free slots
+
+```ts
+const hours = {
+  1: [
+    { start: '09:00', end: '12:00' },
+    { start: '13:00', end: '17:00' },
+  ],
+  2: [{ start: '09:00', end: '17:00' }],
+}
+
+isAvailable(start, end, { hours, timeZone: 'Europe/London', timeOff, events })
+
+freeSlots({
+  range: { start: monday, end: friday },
+  duration: 60, // minutes
+  step: 30, // a slot can start every 30 minutes
+  buffer: 15, // keep 15 minutes free around bookings
+  hours,
+  timeOff,
+  events,
+  timeZone: 'Europe/London',
+  notBefore: new Date(), // nothing in the past
+})
+```
+
+## Time helpers
+
+`toZonedParts(date, timeZone)`, `fromZonedTime(parts, timeZone)` (a time skipped by the clocks
+going forward moves forward), `startOfDay`, `startOfWeek` (`weekStartsOn` 0 or 1), `formatInZone`,
+`addMinutes`, `differenceInMinutes`, `overlaps` and `snapTo(date, minutes, 'round' | 'floor' | 'ceil')`.

@@ -20,6 +20,7 @@ apps/www/public/r
 apps/www/registry/free/lib/importer
 apps/www/registry/free/lib/export
 apps/www/registry/free/lib/cleanup
+apps/www/registry/free/lib/scheduler
 
 
 

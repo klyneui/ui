@@ -1,0 +1,54 @@
+---
+title: Availability picker (Pro)
+description: Set a person's or room's weekly working hours and time off, with overlap checks and a weekly total.
+---
+
+Each day can be on or off, with one or more ranges such as 09:00–12:00 and 13:00–17:00. Copy a day
+to every weekday, or start from a preset. Time off is a range of whole days with an optional reason.
+The value is the same shape the free [scheduler core](/docs/scheduler) uses, so you can pass it
+straight to `freeSlots`, `isAvailable` or the [booking flow](/docs/blocks/scheduler-booking).
+
+<ProEmbed path="/scheduler" title="Scheduler — live Pro preview" />
+
+Open the Availability tab in the preview.
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/scheduler-availability
+```
+
+## Usage
+
+```tsx
+import { AvailabilityEditor } from '@/components/scheduler-availability'
+
+export function WorkingHours({ person, save }: Props) {
+  const [value, setValue] = React.useState({ hours: person.hours, timeOff: person.timeOff })
+  return (
+    <>
+      <AvailabilityEditor value={value} onChange={setValue} timeZone={person.timeZone} />
+      <Button onClick={() => save(value)}>Save</Button>
+    </>
+  )
+}
+```
+
+## Props
+
+| Prop           | Default                        | What it does                                     |
+| -------------- | ------------------------------ | ------------------------------------------------ |
+| `value`        |                                | `{ hours, timeOff }`                             |
+| `onChange`     |                                | Called with the new value on every change        |
+| `timeZone`     | the viewer's                   | Time zone for time off dates                     |
+| `weekStartsOn` | `1`                            | `0` to start the week on Sunday                  |
+| `step`         | `15`                           | Minutes between choosable times                  |
+| `presets`      | weekdays 9–5, every day, clear | Buttons that set the whole week. `[]` hides them |
+| `showTimeOff`  | `true`                         | Show the time off section                        |
+| `locale`       | the browser's                  | Language for day names and dates                 |
+| `readOnly`     | `false`                        | Show only                                        |
+| `labels`       |                                | Replace any text                                 |
+
+`weeklyMinutes(hours)` and `availabilityProblems(hours)` are exported for checking on the server.

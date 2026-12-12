@@ -1,0 +1,64 @@
+---
+title: Scheduler board (Pro)
+description: A schedule people edit by dragging - move and resize bookings, create them from empty time, repeat them, and get told why a clash was refused.
+---
+
+Built on the free [timeline view](/docs/components/scheduler-timeline) and
+[useScheduler](/docs/hooks/use-scheduler). Drag a booking to another time or person, drag its right
+edge to change the end, or click empty time to add one. A focused booking moves with the arrow
+keys: left and right by the snap step, up and down to the person above or below, Shift with left
+and right to change the end, and Delete to remove it.
+
+<ProEmbed path="/scheduler" title="Scheduler — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/scheduler-board
+```
+
+## Usage
+
+```tsx
+import { SchedulerBoard } from '@/components/scheduler-board'
+import { useScheduler } from '@/hooks/use-scheduler'
+
+export function Rota({ staff, shifts, saveShifts }: Props) {
+  const scheduler = useScheduler({
+    resources: staff,
+    events: shifts,
+    onEventsChange: saveShifts,
+    allowConflicts: false,
+  })
+  return <SchedulerBoard scheduler={scheduler} dayStart={7} dayEnd={20} snapMinutes={15} />
+}
+```
+
+With `allowConflicts: false`, a move, resize or new booking that would clash is refused, and the
+board says what it would clash with.
+
+## Props
+
+| Prop             | Default           | What it does                                                    |
+| ---------------- | ----------------- | --------------------------------------------------------------- |
+| `scheduler`      |                   | The result of `useScheduler`                                    |
+| `snapMinutes`    | `15`              | Step for dragging and arrow keys                                |
+| `hourWidth`      | by view           | Pixels per hour: 64 for a day, 40 for a few days, 24 for a week |
+| `views`          | `['day', 'week']` | Views in the toolbar: `day`, `days`, `week`                     |
+| `dayStart`       | `0`               | First visible hour                                              |
+| `dayEnd`         | `24`              | Last visible hour                                               |
+| `createDuration` | `60`              | Minutes for a new booking                                       |
+| `createId`       | a random UUID     | Makes ids for new bookings                                      |
+| `prepareEvent`   |                   | Fill in more of a new booking, such as a colour                 |
+| `onEventCreate`  |                   | Called after a booking is added                                 |
+| `onEventDelete`  |                   | Called after a booking is removed                               |
+| `renderEvent`    | the title         | Your own content inside each booking                            |
+| `groupBy`        |                   | `'group'` puts people under headings                            |
+| `toolbar`        |                   | Extra controls at the end of the toolbar                        |
+| `readOnly`       | `false`           | Show only                                                       |
+| `labels`         |                   | Replace any text                                                |
+
+The booking dialog sets the title, person, start, end and repeat (every day, every weekday or
+every week). Editing one occurrence of a repeating booking changes the whole series.

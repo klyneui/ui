@@ -1,0 +1,58 @@
+---
+title: useScheduler
+description: Headless scheduler state - the visible range, navigation, events with repeats expanded, clashes, and moving, resizing, adding and removing events.
+---
+
+<ComponentPreview name="scheduler-timeline-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/use-scheduler
+```
+
+```tsx
+import { SchedulerTimeline } from '@/components/scheduler-timeline'
+import { useScheduler } from '@/hooks/use-scheduler'
+
+export function Rota({ staff, shifts, saveShifts }: Props) {
+  const scheduler = useScheduler({
+    resources: staff,
+    events: shifts,
+    onEventsChange: saveShifts,
+    defaultView: 'week',
+    timeZone: 'Europe/London',
+    allowConflicts: false,
+  })
+  return (
+    <>
+      <h2>{scheduler.title}</h2>
+      <button onClick={scheduler.previous}>Previous</button>
+      <button onClick={scheduler.next}>Next</button>
+      <SchedulerTimeline {...scheduler} />
+    </>
+  )
+}
+```
+
+## Options
+
+| Option                      | Default       | What it does                                                    |
+| --------------------------- | ------------- | --------------------------------------------------------------- |
+| `resources`                 |               | People, rooms or equipment                                      |
+| `events` / `onEventsChange` |               | Controlled events. Or `defaultEvents` to let the hook keep them |
+| `view` / `defaultView`      | `'week'`      | `day`, `week`, `month` or `days` (see `days`)                   |
+| `days`                      | `3`           | How many days the `days` view shows                             |
+| `defaultDate`               | today         | The date the view opens on                                      |
+| `timeZone`                  | the viewer's  | Time zone the calendar is drawn in                              |
+| `weekStartsOn`              | `1`           | `0` for Sunday                                                  |
+| `allowConflicts`            | `true`        | `false` refuses moves, resizes and adds that would clash        |
+| `locale`                    | the browser's | Language for `title`                                            |
+
+## What it returns
+
+- `events`: everything in the visible range, with repeats expanded. `eventsFor(resourceId)` for one row.
+- `conflictIds`: ids of visible events that clash.
+- `range`, `days`, `title`, `view`, `setView`, `date`, `goTo`, `next`, `previous`, `today`.
+- `moveEvent(id, { start, resourceId? })` keeps the length. Moving one occurrence of a repeat moves
+  the whole series by the same amount. Returns `false` when refused.
+- `resizeEvent(id, end)`, `addEvent(event)`, `updateEvent(id, patch)`, `removeEvent(id)`.
+- `conflictsFor(event)`: what an event would clash with, to warn before saving.

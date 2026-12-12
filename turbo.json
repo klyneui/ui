@@ -6,7 +6,8 @@
       "outputs": [
         "registry/free/lib/importer/**",
         "registry/free/lib/export/**",
-        "registry/free/lib/cleanup/**"
+        "registry/free/lib/cleanup/**",
+        "registry/free/lib/scheduler/**"
       ]
     },
     "registry:build": {

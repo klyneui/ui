@@ -1,0 +1,10 @@
+id,resourceId,start,end,note
+a1,alice,2026-12-14T09:00:00Z,2026-12-14T10:00:00Z,base
+a2,alice,2026-12-14T10:00:00Z,2026-12-14T11:00:00Z,touches a1 so no conflict
+a3,alice,2026-12-14T10:30:00Z,2026-12-14T12:00:00Z,overlaps a2
+a4,alice,2026-12-14T11:59:00Z,2026-12-14T11:59:00Z,zero length never conflicts
+a5,alice,2026-12-14T23:00:00Z,2026-12-15T01:00:00Z,crosses midnight
+a6,alice,2026-12-15T00:30:00Z,2026-12-15T00:45:00Z,inside a5 after midnight
+b1,bob,2026-12-14T09:00:00Z,2026-12-14T12:00:00Z,other resource never conflicts with alice
+b2,bob,2026-12-14T09:30:00Z,2026-12-14T09:45:00Z,inside b1
+b3,bob,2026-12-14T09:40:00Z,2026-12-14T10:00:00Z,overlaps b1 and b2

@@ -1,0 +1,69 @@
+---
+title: Booking flow (Pro)
+description: A step-by-step booking - pick a service, a person or anyone available, a free time, add details and confirm.
+---
+
+Free times come from each person's working hours, minus their bookings and time off, so nobody is
+double-booked. "Anyone available" shows every time someone is free and books the first person free
+at the time picked.
+
+<ProEmbed path="/scheduler" title="Scheduler — live Pro preview" />
+
+Open the Booking tab in the preview. A booking made there appears on the board.
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/scheduler-booking
+```
+
+## Usage
+
+```tsx
+import { BookingFlow } from '@/components/scheduler-booking'
+
+export function BookAppointment({ doctors, appointments, book }: Props) {
+  return (
+    <BookingFlow
+      services={[
+        { id: 'consult', name: 'Consultation', duration: 30, price: '£40' },
+        { id: 'scan', name: 'Scan', duration: 45, resourceIds: ['dr-rahman'] },
+      ]}
+      resources={doctors}
+      events={appointments}
+      timeZone="Europe/London"
+      buffer={10}
+      onBook={async (booking) => {
+        await book(booking) // throw if the time was taken meanwhile
+      }}
+    />
+  )
+}
+```
+
+Check the time again on the server when saving: someone else may have booked it after the page
+loaded. If `onBook` throws, the message is shown on the review step.
+
+## Props
+
+| Prop               | Default       | What it does                                                                       |
+| ------------------ | ------------- | ---------------------------------------------------------------------------------- |
+| `services`         |               | `id`, `name`, `duration` (minutes), optional `description`, `price`, `resourceIds` |
+| `resources`        |               | People or rooms, each with `hours`                                                 |
+| `events`           |               | Existing bookings                                                                  |
+| `timeOff`          |               | Time off; leave out `resourceId` to block everyone                                 |
+| `onBook`           |               | Saves `{ service, resource, start, end, details }`                                 |
+| `timeZone`         | the viewer's  | Time zone times are shown in                                                       |
+| `daysAhead`        | `14`          | How far ahead people can book                                                      |
+| `step`             | `30`          | Minutes between start times                                                        |
+| `buffer`           | `0`           | Minutes kept free around bookings                                                  |
+| `chooseResource`   | `true`        | `false` skips choosing who                                                         |
+| `allowAnyone`      | `true`        | Offer "Anyone available"                                                           |
+| `collectDetails`   | `true`        | Ask for name, email and notes                                                      |
+| `defaultServiceId` |               | Start on this service                                                              |
+| `locale`           | the browser's | Language for dates                                                                 |
+| `labels`           |               | Replace any text                                                                   |
+
+`bookableSlots(options)` gives the same slots without the interface, for an API.

@@ -1,6 +1,6 @@
 // Copies the free engines into the registry so `shadcn build` can ship them in users' projects:
 // packages/core/src → lib/importer/*, packages/export/src → lib/export/*,
-// packages/cleanup/src → lib/cleanup/*. The packages stay the
+// packages/cleanup/src → lib/cleanup/*, packages/scheduler/src → lib/scheduler/*. The packages stay the
 // single source of truth (and are where the tests live); these copies are generated and git-ignored.
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -11,6 +11,7 @@ const engines = [
   ['core', 'importer'],
   ['export', 'export'],
   ['cleanup', 'cleanup'],
+  ['scheduler', 'scheduler'],
 ]
 
 for (const [pkg, lib] of engines) {

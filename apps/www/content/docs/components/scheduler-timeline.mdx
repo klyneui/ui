@@ -1,0 +1,64 @@
+---
+title: Timeline view
+description: A read-only schedule with resources down the side and time across. Overlapping events sit side by side and clashes are marked.
+---
+
+<ComponentPreview name="scheduler-timeline-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/scheduler-timeline
+```
+
+Pass resources, events and the range to show. With [useScheduler](/docs/hooks/use-scheduler), spread
+its result: `<SchedulerTimeline {...scheduler} />`. For dragging, resizing and booking, see the Pro
+scheduler board.
+
+```tsx
+import { SchedulerTimeline } from '@/components/scheduler-timeline'
+
+export function Today({ rooms, bookings, open }: Props) {
+  return (
+    <SchedulerTimeline
+      resources={rooms}
+      events={bookings}
+      range={{ start: today, end: tomorrow }}
+      dayStart={8}
+      dayEnd={20}
+      onEventClick={open}
+      onSlotClick={(roomId, time) => startBooking(roomId, time)}
+    />
+  )
+}
+```
+
+## Props
+
+| Prop             | Default        | What it does                                               |
+| ---------------- | -------------- | ---------------------------------------------------------- |
+| `resources`      |                | Rows                                                       |
+| `events`         |                | Events to draw. Expand repeats first (`useScheduler` does) |
+| `range`          |                | `{ start, end }` to show                                   |
+| `timeZone`       | the viewer's   | Time zone for positions and labels                         |
+| `dayStart`       | `0`            | First visible hour of each day                             |
+| `dayEnd`         | `24`           | Last visible hour. Times outside are hidden                |
+| `hourWidth`      | `48`           | Pixels per hour. Smaller for week views                    |
+| `slotMinutes`    | `60`           | Grid lines and the step for `onSlotClick`                  |
+| `density`        | `'default'`    | `compact` (one line), `default` or `comfortable`           |
+| `conflictIds`    |                | Event ids to mark as clashing                              |
+| `onEventClick`   |                | Makes events buttons                                       |
+| `onSlotClick`    |                | Called with the resource and the slot's start time         |
+| `renderEvent`    | title and time | Your own content inside each event                         |
+| `eventClassName` |                | Extra classes per event                                    |
+| `eventProps`     |                | Extra attributes per event, such as drag handlers          |
+| `rowOverlay`     |                | Draw on top of a row, such as a drag preview               |
+| `groupBy`        |                | `'group'` puts rows under headings from `resource.group`   |
+| `nowIndicator`   | `true`         | A line at the current time                                 |
+| `resourceWidth`  | `'10rem'`      | Width of the name column                                   |
+| `locale`         | the browser's  | Language for day names                                     |
+| `labels`         |                | Replace any text                                           |
+
+Event colours come from `event.color`, a theme colour name such as `primary` or `chart-3`, so
+they follow light and dark mode.
+
+`timelineGeometry({ range, timeZone, dayStart, dayEnd, hourWidth })` turns times into pixels and
+back, if you build your own interactions.
