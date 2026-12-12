@@ -156,4 +156,47 @@ describe('useExport', () => {
     act(() => result.current.reset())
     expect(result.current.status).toBe('idle')
   })
+
+  it('narrows rows with prepare and writes another format with write', async () => {
+    const onExported = vi.fn()
+    const { result } = renderHook(() => useExport({ columns, fileName: 'contacts', onExported }))
+    const write = vi.fn((picked: Row[], cols) => ({
+      content: new Blob([picked.map((r) => r.name).join('|')]),
+      extension: 'xlsx',
+      type: 'application/test',
+      columns: cols,
+    }))
+    let out: Awaited<ReturnType<typeof result.current.run>>
+    await act(async () => {
+      out = await result.current.run(rows, {
+        prepare: (all) => all.filter((r) => r.id === 2),
+        write,
+      })
+    })
+    expect(write).toHaveBeenCalledTimes(1)
+    expect(write.mock.calls[0]![0]).toEqual([rows[1]])
+    expect(write.mock.calls[0]![1].map((c: { id: string }) => c.id)).toEqual(['id', 'name'])
+    expect(out!.rowCount).toBe(1)
+    expect(out!.fileName).toBe('contacts-2026-12-12.xlsx')
+    expect(out!.csv).toBe('')
+    expect(out!.content).toBeInstanceOf(Blob)
+    expect(downloadFile).toHaveBeenCalledWith(
+      out!.content,
+      'contacts-2026-12-12.xlsx',
+      'application/test',
+    )
+    expect(onExported).toHaveBeenCalledWith(out!)
+  })
+
+  it('reports errors thrown while writing', async () => {
+    const onError = vi.fn()
+    const { result } = renderHook(() => useExport({ columns, onError }))
+    await act(async () => {
+      await result.current.run(rows, {
+        write: () => Promise.reject(new Error('PDF failed')),
+      })
+    })
+    expect(result.current.status).toBe('error')
+    expect(result.current.error?.message).toBe('PDF failed')
+  })
 })

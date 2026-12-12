@@ -43,9 +43,35 @@ export type ExportSource<T> =
 export type ExportStatus = 'idle' | 'running' | 'done' | 'error' | 'cancelled'
 
 export interface ExportResult {
+  /** The CSV text. Empty when a `write` function made another format. */
   csv: string
+  /** What was saved: the CSV text, or what `write` returned. */
+  content: string | Blob
   fileName: string
   rowCount: number
+}
+
+/** A file made by a `write` function, such as an Excel or PDF writer. */
+export interface ExportFile {
+  content: string | Blob
+  /** File extension without the dot, such as `xlsx`. */
+  extension: string
+  /** MIME type for the download. */
+  type: string
+}
+
+export interface ExportRunOptions<T> {
+  fileName?: string
+  download?: boolean
+  options?: CsvOptions
+  /** Narrow or reorder the loaded rows before writing, e.g. to apply a filter. */
+  prepare?: (rows: T[]) => T[]
+  /** Write another format instead of CSV. Gets the rows, the visible columns and the CSV options. */
+  write?: (
+    rows: T[],
+    columns: ExportColumnDef<T>[] | undefined,
+    options: CsvOptions,
+  ) => ExportFile | Promise<ExportFile>
 }
 
 export interface UseExportOptions<T> {
@@ -99,7 +125,7 @@ export function useExport<T>({
 
   const run = async (
     source: ExportSource<T>,
-    overrides: { fileName?: string; download?: boolean; options?: CsvOptions } = {},
+    overrides: ExportRunOptions<T> = {},
   ): Promise<ExportResult | undefined> => {
     controller.current?.abort()
     const ac = new AbortController()
@@ -126,20 +152,38 @@ export function useExport<T>({
         setStatus('cancelled')
         return undefined
       }
+      if (overrides.prepare) rows = overrides.prepare(rows)
       const csvOptions = { ...options, ...overrides.options }
-      const csv = toCsv(rows, columns.length ? exportColumns : undefined, csvOptions)
-      const extension = csvOptions.delimiter === '\t' ? 'tsv' : 'csv'
+      const cols = columns.length ? exportColumns : undefined
+      let file: ExportFile
+      if (overrides.write) {
+        file = await overrides.write(rows, cols, csvOptions)
+        if (ac.signal.aborted) {
+          setStatus('cancelled')
+          return undefined
+        }
+      } else {
+        const tsv = csvOptions.delimiter === '\t'
+        file = {
+          content: toCsv(rows, cols, csvOptions),
+          extension: tsv ? 'tsv' : 'csv',
+          type: tsv ? 'text/tab-separated-values;charset=utf-8' : CSV_MIME,
+        }
+      }
       const name = exportFileName(overrides.fileName ?? fileName, {
         date: dateInFileName ? new Date() : false,
-        extension,
+        extension: file.extension,
       })
-      if (overrides.download ?? download)
-        downloadFile(
-          csv,
-          name,
-          extension === 'tsv' ? 'text/tab-separated-values;charset=utf-8' : CSV_MIME,
-        )
-      const result = { csv, fileName: name, rowCount: rows.length }
+      if (overrides.download ?? download) downloadFile(file.content, name, file.type)
+      const result: ExportResult = {
+        csv:
+          typeof file.content === 'string' && (file.extension === 'csv' || file.extension === 'tsv')
+            ? file.content
+            : '',
+        content: file.content,
+        fileName: name,
+        rowCount: rows.length,
+      }
       setStatus('done')
       onExported?.(result)
       return result

@@ -1,0 +1,134 @@
+---
+title: Excel & PDF export (Pro)
+description: Rows to real .xlsx workbooks and paged PDF tables, with the same columns as the CSV export.
+---
+
+Two more formats for the [CSV export](/docs/export) engine. They take the same rows and columns,
+so a column you defined once works for CSV, Excel and PDF.
+
+- **Excel (`toXlsx`)**: a real `.xlsx` file. Numbers, dates and true/false are stored as Excel
+  values, so people can sum, sort and filter them straight away. The header row is bold, stays in
+  view while scrolling and has filter buttons, and each column is sized to its text. Text is never
+  read as a formula.
+- **PDF (`toPdf`)**: a printable table with a title, a header row repeated on every page, page
+  numbers and a date stamp. Wide tables turn the page sideways.
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/export-xlsx-pdf
+```
+
+This adds `lib/export-xlsx-pdf` and the free `lib/export` it builds on, and installs `fflate`
+(zip, for .xlsx), `jspdf` and `jspdf-autotable`. jsPDF is loaded only when a PDF is made, so it
+doesn't add to your page's bundle.
+
+## Excel
+
+```ts
+import { downloadFile, exportFileName } from '@/lib/export'
+import { toXlsx, XLSX_MIME } from '@/lib/export-xlsx-pdf'
+
+const bytes = toXlsx(
+  orders,
+  [
+    { key: 'id', header: 'Order' },
+    { key: 'customer', header: 'Customer', width: 30 },
+    { key: 'total', header: 'Total' },
+    { key: 'placedAt', header: 'Placed' },
+  ],
+  { sheetName: 'Orders' },
+)
+downloadFile(
+  new Blob([bytes], { type: XLSX_MIME }),
+  exportFileName('orders', { extension: 'xlsx' }),
+)
+```
+
+Several tabs in one file:
+
+```ts
+import { toXlsxWorkbook } from '@/lib/export-xlsx-pdf'
+
+const bytes = toXlsxWorkbook([
+  { name: 'Orders', rows: orders },
+  { name: 'Refunds', rows: refunds, columns: ['id', 'amount'] },
+])
+```
+
+Tab names are made safe for Excel: at most 31 characters, without `\ / ? * : [ ]`, and a repeated
+name becomes "Orders (2)".
+
+### Excel options
+
+| Option           | Default              | What it does                                     |
+| ---------------- | -------------------- | ------------------------------------------------ |
+| `sheetName`      | `'Sheet1'`           | Tab name (`toXlsx` only)                         |
+| `header`         | `true`               | Write the bold header row                        |
+| `freezeHeader`   | `true`               | Keep the header in view while scrolling          |
+| `autoFilter`     | `true`               | Filter buttons on the header                     |
+| `widths`         | `'auto'`             | Size columns to their text, or one width for all |
+| `dateFormat`     | `'yyyy-mm-dd'`       | Excel format for dates without a time            |
+| `dateTimeFormat` | `'yyyy-mm-dd hh:mm'` | Excel format for dates with a time               |
+
+A column can also set its own `width` in characters. A column with `format` is written as text,
+exactly as the function returns it. Dates are read in the browser's time zone, the way Excel shows
+them.
+
+## PDF
+
+```ts
+import { downloadFile, exportFileName } from '@/lib/export'
+import { toPdf } from '@/lib/export-xlsx-pdf'
+
+const blob = await toPdf(orders, ['id', 'customer', 'total'], {
+  title: 'Orders',
+  subtitle: 'December 2026',
+})
+downloadFile(blob, exportFileName('orders', { extension: 'pdf' }))
+```
+
+### PDF options
+
+| Option              | Default         | What it does                                                    |
+| ------------------- | --------------- | --------------------------------------------------------------- |
+| `title`, `subtitle` | none            | Shown above the table                                           |
+| `orientation`       | `'auto'`        | Sideways for more than 6 columns, or `'portrait'`/`'landscape'` |
+| `pageSize`          | `'a4'`          | `'a4'`, `'letter'` or `'legal'`                                 |
+| `fontSize`          | `9`             | Table text size in points                                       |
+| `margin`            | `40`            | Page margin in points                                           |
+| `headerColor`       | `[29, 107, 79]` | Header fill (RGB); `headerTextColor` for its text               |
+| `striped`           | `true`          | Shade every other row                                           |
+| `repeatHeader`      | `true`          | Header row on every page                                        |
+| `pageNumbers`       | `true`          | "Page 1 of 3"                                                   |
+| `generatedAt`       | now             | "Generated 2026-12-12 14:05"; `false` to leave it out           |
+| `footer`            | none            | Text at the bottom centre, e.g. "Confidential"                  |
+| `font`              | Helvetica       | A TrueType font as base64, for text outside Western European    |
+| `onDocument`        | none            | Change the jsPDF document before it's saved                     |
+
+Columns can set `width` (in points) and `align`; number columns are right-aligned by default.
+
+The built-in Helvetica covers Western European letters only. For other alphabets pass a font that
+has them, such as Noto Sans:
+
+```ts
+const blob = await toPdf(rows, undefined, {
+  font: { name: 'NotoSans', data: notoSansBase64, bold: notoSansBoldBase64 },
+})
+```
+
+Scripts that join letters, such as Arabic, Bengali or Hindi, don't render correctly in jsPDF even
+with a font. Use Excel or CSV for those.
+
+`onDocument` is the way to add anything else, such as a logo or a totals line:
+
+```ts
+const blob = await toPdf(rows, undefined, {
+  onDocument: (doc) => {
+    doc.setPage(1)
+    doc.addImage(logoDataUrl, 'PNG', 480, 30, 72, 24)
+  },
+})
+```

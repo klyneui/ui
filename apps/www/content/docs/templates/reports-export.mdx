@@ -1,0 +1,78 @@
+---
+title: Reports export page (Pro template)
+description: A full reports page with one-off exports, presets, email schedules and recent files.
+---
+
+A complete page to drop into an admin area:
+
+- **Reports** down the side (orders, customers, refunds in the demo), each with a description,
+  row count and its first rows.
+- **Export now** opens the [export dialog with presets](/docs/blocks/export-presets): filter,
+  columns, Excel, CSV or PDF.
+- **Scheduled exports**: create, edit, pause and delete schedules that email a report every day,
+  week or month, with the next run shown for each.
+- **Recent exports**: the files made this session, to download again.
+
+<ProEmbed path="/template-reports-export" title="Reports export page — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/template-reports-export
+```
+
+This adds two files to `components/templates/reports-export/`:
+
+| File                      | What it is                                                       |
+| ------------------------- | ---------------------------------------------------------------- |
+| `reports-export-page.tsx` | The page. Render `<ReportsExportPage />` from any route.         |
+| `backend.ts`              | The data: types, schedule helpers and an in-memory demo backend. |
+
+## Using your own data
+
+The page reads and writes only through `ReportsBackend`, so `backend.ts` is the one file to
+change. Implement the five methods with your API, server actions or database, and pass it in:
+
+```tsx
+import type { ReportsBackend } from '@/components/templates/reports-export/backend'
+import { ReportsExportPage } from '@/components/templates/reports-export/reports-export-page'
+
+const backend: ReportsBackend = {
+  listReports: () => fetch('/api/reports').then((r) => r.json()),
+  loadRows: (reportId, { page, pageSize, signal }) =>
+    fetch(`/api/reports/${reportId}/rows?page=${page}&size=${pageSize}`, { signal }).then((r) =>
+      r.json(),
+    ),
+  listSchedules: () => fetch('/api/export-schedules').then((r) => r.json()),
+  saveSchedule: (s) =>
+    fetch('/api/export-schedules', { method: 'POST', body: JSON.stringify(s) }).then((r) =>
+      r.json(),
+    ),
+  deleteSchedule: async (id) => {
+    await fetch(`/api/export-schedules/${id}`, { method: 'DELETE' })
+  },
+}
+
+export function ReportsRoute() {
+  return <ReportsExportPage backend={backend} />
+}
+```
+
+A report describes its `columns` (the same `ExportColumnDef` as the export dialog) and its
+`filterFields`, so each report decides what can be exported and filtered.
+
+## Sending scheduled exports
+
+The page stores schedules; sending them is your server's job. Run a job every few minutes (a
+cron route, a queue, or your platform's scheduled functions) that:
+
+1. lists the enabled schedules,
+2. picks those whose `nextRun(schedule, lastCheck)` is before now,
+3. loads the report's rows, writes the file with `toXlsx`, `toCsv` or `toPdf`, and
+4. emails it to `recipients` with your mail provider.
+
+`nextRun` and `describeSchedule` are plain functions in `backend.ts`, so the server can use the
+same rules the page shows. Monthly schedules on the 29th to 31st run on the last day of shorter
+months.

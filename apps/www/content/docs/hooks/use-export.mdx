@@ -44,7 +44,7 @@ the [column picker](/docs/components/column-picker), so you can connect one dire
 
 ## Running an export
 
-`run(source, { fileName?, download? })` takes rows, or a function that loads a page at a time:
+`run(source, { fileName?, download?, prepare?, write? })` takes rows, or a function that loads a page at a time:
 
 ```ts
 exporter.run(async ({ page, signal }) => {
@@ -59,8 +59,27 @@ Pages are loaded until one says `done` or comes back empty. `progress` is `{ row
 stops, and `reset()` goes back to idle.
 
 When it finishes, the file is saved as `contacts-2026-12-12.csv` (or `.tsv` for tab-separated)
-and `run` resolves with `{ csv, fileName, rowCount }`. Pass `download: false` to get the text
-without saving, for example to upload it.
+and `run` resolves with `{ csv, content, fileName, rowCount }`. Pass `download: false` to get the
+text without saving, for example to upload it.
+
+### Filters and other formats
+
+`prepare` changes the loaded rows before they're written, for example to apply a filter.
+`write` replaces the CSV writer: it gets the rows, the visible columns and the CSV options, and
+returns the file. Use it for Excel, PDF or JSON:
+
+```ts
+exporter.run(contacts, {
+  prepare: (rows) => rows.filter((r) => r.status === 'active'),
+  write: (rows, columns) => ({
+    content: JSON.stringify(rows, null, 2),
+    extension: 'json',
+    type: 'application/json',
+  }),
+})
+```
+
+`content` in the result is what was saved; `csv` is empty when `write` made the file.
 
 For very large exports, stream the file from your server with
 [`toCsvStream`](/docs/export#large-exports-and-servers) instead.
@@ -74,5 +93,5 @@ For very large exports, stream the file from your server with
 | `dateInFileName` | `boolean`                               | `true`     |
 | `options`        | `CsvOptions` (change with `setOptions`) | `{}`       |
 | `download`       | `boolean`                               | `true`     |
-| `onExported`     | `({ csv, fileName, rowCount }) => void` |            |
+| `onExported`     | `(result: ExportResult) => void`        |            |
 | `onError`        | `(error) => void`                       |            |

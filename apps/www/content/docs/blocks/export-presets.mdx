@@ -1,0 +1,71 @@
+---
+title: Saved export presets (Pro)
+description: The export dialog with named presets people can pick, change, save and share.
+---
+
+People who export the same thing every week shouldn't rebuild it every time. This adds a preset
+picker to the top of the [export dialog](/docs/blocks/export-dialog): "Finance (Excel)" picks the
+paid orders, the five columns finance wants and Excel in one click. Change any choice and the
+preset shows **Modified**, with **Save**, **Save as new** and **Reset**. Presets can be renamed,
+copied and deleted from their menu.
+
+<ProEmbed path="/export-presets" title="Saved export presets — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/export-presets
+```
+
+## Usage
+
+It takes every [export dialog](/docs/blocks/export-dialog#props) prop, plus presets. Where the
+presets live is up to you.
+
+### In the browser
+
+```tsx
+import { ExportPresetsDialog } from '@/components/export-presets'
+
+export function OrdersExport({ orders }: { orders: Order[] }) {
+  return <ExportPresetsDialog rows={orders} columns={columns} storageKey="orders-export-presets" />
+}
+```
+
+### On your server, shared by a team
+
+```tsx
+import { ExportPresetsDialog, type ExportPreset } from '@/components/export-presets'
+
+export function OrdersExport({ orders, presets, savePresets }: Props) {
+  return (
+    <ExportPresetsDialog
+      rows={orders}
+      columns={columns}
+      presets={presets}
+      onPresetsChange={(next: ExportPreset[]) => savePresets(next)}
+    />
+  )
+}
+```
+
+A preset is `{ id, name, settings, locked? }`, and `settings` is the dialog's `ExportSettings`
+(scope, format, columns, filter, file name): plain JSON, safe to store. A `locked` preset can be
+used and copied but not changed or deleted, which suits presets your team sets up for everyone.
+
+## Props
+
+| Prop                         | Type                           | Default          |
+| ---------------------------- | ------------------------------ | ---------------- |
+| `presets`, `onPresetsChange` | controlled presets             |                  |
+| `defaultPresets`             | `ExportPreset[]`               | `[]`             |
+| `storageKey`                 | `string`                       | not stored       |
+| `defaultPresetId`            | `string`                       | the first preset |
+| `includeDefault`             | `boolean`                      | `true`           |
+| `presetVariant`              | `'select' \| 'tabs'`           | `'select'`       |
+| `presetLabels`               | `Partial<ExportPresetsLabels>` | English          |
+
+`includeDefault` adds a locked "Default" preset with the dialog's starting settings, so there's
+always a way back. `onPresetsChange` never includes it.

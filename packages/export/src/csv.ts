@@ -61,13 +61,15 @@ export function formatCell(value: unknown, options: CellOptions = {}): string {
 
 const FORMULA = /^[=+\-@\t\r]/
 
-interface ResolvedColumn<T> {
+/** A column ready to read: its header, how to read a row, and an optional formatter. */
+export interface ResolvedColumn<T> {
   header: string
   read: (row: T, index: number) => unknown
   format?: (value: unknown, row: T) => string
 }
 
-function resolveColumns<T>(columns: ColumnInput<T>[]): ResolvedColumn<T>[] {
+/** Turns column inputs (keys or column objects) into readers. Shared by every export format. */
+export function resolveColumns<T>(columns: ColumnInput<T>[]): ResolvedColumn<T>[] {
   return columns.map((c) => {
     const col: ExportColumn<T> = typeof c === 'string' ? { key: c } : c
     const key = col.key
@@ -79,8 +81,8 @@ function resolveColumns<T>(columns: ColumnInput<T>[]): ResolvedColumn<T>[] {
   })
 }
 
-/** Every key of the rows, in the order first seen. */
-function keysOf<T>(rows: Iterable<T>): ColumnInput<T>[] {
+/** Every key of the rows, in the order first seen: the default columns. */
+export function keysOf<T>(rows: Iterable<T>): ColumnInput<T>[] {
   const keys = new Set<string>()
   for (const row of rows) for (const key of Object.keys(row as object)) keys.add(key)
   return [...keys] as ColumnInput<T>[]

@@ -27,6 +27,8 @@ export const fixtures = {
   exportExcel: 'export-excel.csv',
   /** Export: cells that would run as spreadsheet formulas, neutralised with a leading ' */
   exportFormulas: 'export-formulas.csv',
+  /** Export to .xlsx/PDF: XML specials (&, <, "), edge spaces, Bengali, emoji, a formula, a newline, a tab */
+  exportXmlText: 'export-xml-text.csv',
 } as const
 
 export type FixtureName = keyof typeof fixtures

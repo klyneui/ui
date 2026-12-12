@@ -1,0 +1,123 @@
+---
+title: Export dialog (Pro)
+description: Pick rows, a filter, columns and Excel, CSV or PDF, see a preview, then export with progress.
+---
+
+An Export button that opens a dialog with the choices people expect from a real export:
+
+- **Rows**: all rows, the selected ones or the current view, narrowed further with a filter.
+- **Columns**: show, hide and reorder them, with a Reset.
+- **Format**: Excel (.xlsx), CSV, CSV for European Excel, tab-separated or PDF, a file name, and
+  a preview of the first rows.
+
+Then it exports with a progress bar and a Cancel button, and ends with a summary and Done.
+
+<ProEmbed path="/export-dialog" title="Export dialog — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/export-dialog
+```
+
+It brings the [Excel & PDF export](/docs/export-excel-pdf), the filter builder and the free
+column picker, stepper, task progress and `useExport` with it.
+
+## Usage
+
+```tsx
+import { ExportDialog } from '@/components/export-dialog'
+import type { ExportColumnDef } from '@/hooks/use-export'
+
+const columns: ExportColumnDef<Contact>[] = [
+  { id: 'name', key: 'name', header: 'Name', required: true },
+  { id: 'email', key: 'email', header: 'Email' },
+  { id: 'company', key: 'company', header: 'Company' },
+  { id: 'createdAt', key: 'createdAt', header: 'Added', defaultVisible: false },
+]
+
+export function ContactsExport({ contacts }: { contacts: Contact[] }) {
+  return <ExportDialog rows={contacts} columns={columns} fileName="contacts" />
+}
+```
+
+### Several sets of rows
+
+```tsx
+export function ContactsExport({ all, selected, view }: Props) {
+  return (
+    <ExportDialog
+      columns={columns}
+      scopes={[
+        { id: 'all', label: 'All contacts', rows: all },
+        { id: 'view', label: 'Current view', rows: view },
+        { id: 'selected', label: 'Selected', rows: selected },
+      ]}
+    />
+  )
+}
+```
+
+A scope can use `source` instead of `rows`, a function that loads a page at a time from your
+server (see [`useExport`](/docs/hooks/use-export#running-an-export)); give it a `count` to show.
+Filters and the preview need rows in memory, so they're applied after loading.
+
+### Filtering
+
+Pass `filterFields` to show the [filter builder](/docs/components/filter-builder). The row count
+on the Export button follows the filter.
+
+```tsx
+export function DealsExport({ deals }: { deals: Deal[] }) {
+  return (
+    <ExportDialog
+      rows={deals}
+      columns={columns}
+      filterFields={[
+        { key: 'stage', label: 'Stage', type: 'select', options: stages },
+        { key: 'amount', label: 'Amount', type: 'number' },
+      ]}
+    />
+  )
+}
+```
+
+### Layout and formats
+
+- `layout="steps"` (default) shows Rows, Columns and Format one at a time with Back and Next.
+  `layout="single"` shows them together on one scrolling page.
+- `formats` picks and orders the choices: `'xlsx'`, `'csv'`, `'excel-csv'`, `'tsv'`, `'pdf'`.
+  The default is Excel, CSV and PDF.
+- `csvOptions`, `xlsxOptions` and `pdfOptions` pass options to each writer. The PDF title
+  defaults to the dialog `title`.
+- `previewRows` sets the rows in the preview (default 5; `0` hides it).
+
+### Presets
+
+Everything people choose is an `ExportSettings` object: scope, format, columns, filter and file
+name. Make it controlled with `settings` and `onSettingsChange` to save and apply presets, and put
+a picker in the `toolbar` slot. [Saved export presets](/docs/blocks/export-presets) does this for
+you.
+
+## Props
+
+| Prop                                  | Type                                    | Default                  |
+| ------------------------------------- | --------------------------------------- | ------------------------ |
+| `rows`, `source` or `scopes`          | rows, a paged loader, or sets of either | —                        |
+| `columns`                             | `ExportColumnDef<T>[]`                  | —                        |
+| `title`, `description`                | `string`                                | `Export`                 |
+| `filterFields`                        | `FilterField[]`                         | no filter                |
+| `getValue`                            | `(row, key) => unknown`                 | `row[key]`               |
+| `formats`                             | `ExportDialogFormat[]`                  | `['xlsx', 'csv', 'pdf']` |
+| `defaultSettings`                     | `Partial<ExportSettings>`               |                          |
+| `settings`, `onSettingsChange`        | controlled settings                     |                          |
+| `fileName`                            | `string`                                | `'export'`               |
+| `layout`                              | `'steps' \| 'single'`                   | `'steps'`                |
+| `previewRows`                         | `number`                                | `5`                      |
+| `trigger`                             | `ReactNode \| null`                     | an outline Export button |
+| `open`, `defaultOpen`, `onOpenChange` | open state                              |                          |
+| `toolbar`                             | `ReactNode`                             | shown above the choices  |
+| `onExported`, `onError`               | callbacks                               |                          |
+| `labels`                              | `Partial<ExportDialogLabels>`           | English                  |
