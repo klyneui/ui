@@ -1,0 +1,9 @@
+raw,expected,note
+  Ada@Example.COM ,ada@example.com,trim and lowercase
+mailto:grace@example.org,grace@example.org,mailto prefix
+<alan@example.net>,alan@example.net,angle brackets
+katherine@gmial.com,katherine@gmail.com,domain typo
+margaret@hotmail.con,margaret@hotmail.com,tld typo
+tim @ example.com,tim@example.com,spaces inside
+not-an-email,not-an-email,invalid stays
+,,empty stays empty

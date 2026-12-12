@@ -1,0 +1,10 @@
+raw,expected,note
+  ada   lovelace ,Ada Lovelace,trim collapse title
+GRACE HOPPER,Grace Hopper,all caps
+mary-jane watson,Mary-Jane Watson,hyphen
+patrick o'brien,Patrick O'Brien,apostrophe
+ronald mcdonald,Ronald McDonald,Mc prefix
+ludwig van beethoven,Ludwig van Beethoven,particle stays lower
+DeShawn McKenzie,DeShawn McKenzie,mixed case kept
+martin luther king jr,Martin Luther King Jr,suffix
+henry viii,Henry VIII,roman numeral

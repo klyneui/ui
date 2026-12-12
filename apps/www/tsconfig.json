@@ -16,6 +16,7 @@
     "paths": {
       "@/lib/importer": ["./registry/free/lib/importer"],
       "@/lib/export": ["./registry/free/lib/export"],
+      "@/lib/cleanup": ["./registry/free/lib/cleanup"],
       "@/hooks/*": ["./registry/free/hooks/*"],
       "@/components/records-table": ["./registry/free/blocks/records-table/records-table"],
       "@/lib/query-records": ["./registry/free/lib/query-records"],

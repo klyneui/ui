@@ -90,6 +90,55 @@
       ]
     },
     {
+      "name": "cleanup-core",
+      "type": "registry:lib",
+      "title": "Data cleanup core",
+      "description": "Framework-free normalisers for emails, phone numbers, names, dates and whitespace, plus column kind detection. Each returns the cleaned value, whether it changed, and whether it was valid.",
+      "dependencies": ["libphonenumber-js"],
+      "files": [
+        {
+          "path": "registry/free/lib/cleanup/index.ts",
+          "type": "registry:lib",
+          "target": "lib/cleanup/index.ts"
+        },
+        {
+          "path": "registry/free/lib/cleanup/types.ts",
+          "type": "registry:lib",
+          "target": "lib/cleanup/types.ts"
+        },
+        {
+          "path": "registry/free/lib/cleanup/whitespace.ts",
+          "type": "registry:lib",
+          "target": "lib/cleanup/whitespace.ts"
+        },
+        {
+          "path": "registry/free/lib/cleanup/email.ts",
+          "type": "registry:lib",
+          "target": "lib/cleanup/email.ts"
+        },
+        {
+          "path": "registry/free/lib/cleanup/phone.ts",
+          "type": "registry:lib",
+          "target": "lib/cleanup/phone.ts"
+        },
+        {
+          "path": "registry/free/lib/cleanup/name.ts",
+          "type": "registry:lib",
+          "target": "lib/cleanup/name.ts"
+        },
+        {
+          "path": "registry/free/lib/cleanup/date.ts",
+          "type": "registry:lib",
+          "target": "lib/cleanup/date.ts"
+        },
+        {
+          "path": "registry/free/lib/cleanup/detect.ts",
+          "type": "registry:lib",
+          "target": "lib/cleanup/detect.ts"
+        }
+      ]
+    },
+    {
       "name": "use-bulk-edit",
       "type": "registry:hook",
       "title": "useBulkEdit",

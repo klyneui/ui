@@ -1,0 +1,97 @@
+---
+title: Data cleanup
+description: Normalisers that tidy the messy values people type and paste, such as emails, phone numbers, names and dates, and say what they changed and what they couldn't read.
+---
+
+<ComponentPreview name="cleanup-core-demo" />
+
+```bash
+npx shadcn@latest add @verdeui/cleanup-core
+```
+
+This installs `lib/cleanup`, plain TypeScript that runs in the browser, a server route or a
+worker. Phone numbers use `libphonenumber-js`, which the command installs for you.
+
+```ts
+import { normalizeEmail, normalizePhone, normalizeValues } from '@/lib/cleanup'
+
+normalizeEmail('  Katherine@GMIAL.com ')
+// { value: 'katherine@gmail.com', changed: true, valid: true, reason: 'Fixed gmial.com to gmail.com' }
+
+normalizePhone('07400 123456', { defaultCountry: 'GB' })
+// { value: '+447400123456', changed: true, valid: true, country: 'GB' }
+
+const { results, changed, invalid } = normalizeValues(column, 'date')
+```
+
+Every normaliser returns the same shape:
+
+| Field     | What it means                                                          |
+| --------- | ---------------------------------------------------------------------- |
+| `value`   | The cleaned value, or the original when it couldn't be read            |
+| `changed` | `value` differs from the input                                         |
+| `valid`   | The value could be read as this kind. Invalid values are never changed |
+| `reason`  | A short explanation of a fix or a guess, when there is one             |
+
+Empty values stay empty and count as valid, so a blank optional field isn't flagged.
+
+## Emails
+
+`normalizeEmail(value, options)` trims, removes `mailto:` and `<>`, removes spaces, lowercases,
+and fixes common domain typos (`gmial.com`, `hotmail.con`).
+
+| Option      | Default | What it does                                                        |
+| ----------- | ------- | ------------------------------------------------------------------- |
+| `lowercase` | `true`  | Lowercase the part before `@` too. The domain is always lowercased  |
+| `fixTypos`  | `true`  | Fix domain typos from `EMAIL_DOMAIN_TYPOS` and `.con`-style endings |
+| `typos`     |         | Your own fixes, such as `{ 'acme.cmo': 'acme.com' }`                |
+| `gmail`     | `false` | For Gmail, remove dots and `+tags` so duplicates match              |
+
+## Phone numbers
+
+`normalizePhone(value, options)` reads numbers written with spaces, brackets, dashes, a `00`
+prefix or a `(0)` after the country code, and writes them in one format. An extension such as
+`ext. 12` is returned separately as `extension`.
+
+| Option           | Default  | What it does                                                       |
+| ---------------- | -------- | ------------------------------------------------------------------ |
+| `defaultCountry` |          | Country for numbers without a `+` code, such as `'GB'` or `'BD'`   |
+| `format`         | `'e164'` | `e164` (`+447400123456`), `international`, `national` or `rfc3966` |
+
+A number that starts with `+` keeps its own country, whatever the default.
+
+## Names
+
+`normalizeName(value, options)` fixes spacing and capitalisation: `ronald mcdonald` becomes
+`Ronald McDonald`, `patrick o'brien` becomes `Patrick O'Brien`, and `henry viii` becomes
+`Henry VIII`. Particles such as `van` and `de` stay lowercase unless they come first.
+
+| Option          | Default          | What it does                                                           |
+| --------------- | ---------------- | ---------------------------------------------------------------------- |
+| `keepMixedCase` | `true`           | Leave words like `DeShawn` as written, since that's usually on purpose |
+| `particles`     | `NAME_PARTICLES` | Words kept lowercase in the middle of a name                           |
+
+## Dates
+
+`normalizeDate(value, options)` reads ISO dates, `25/12/2026`, `12/25/2026`, `12 Dec 2026`,
+`December 12, 2026`, `12-Dec-26`, `20261212` and Excel serial numbers, checks the date is real
+(`31/02/2026` is invalid), and writes `YYYY-MM-DD`.
+
+| Option         | Default | What it does                                                           |
+| -------------- | ------- | ---------------------------------------------------------------------- |
+| `order`        | `'DMY'` | How to read dates like `03/04/2026`. The `reason` says when it guessed |
+| `output`       | `'iso'` | `iso`, `dmy`, `mdy`, or a function that gets a `Date`                  |
+| `excelSerial`  | `true`  | Read plain numbers such as `46368` as Excel dates                      |
+| `centuryPivot` | `70`    | Two-digit years below this become 20xx, the rest 19xx                  |
+
+When one part is above 12, the order is clear and no guess is made.
+
+## Whole columns
+
+- `detectKind(header, values)` guesses `email`, `phone`, `name`, `date` or `text`, from the header
+  first (`E-mail`, `Mobile`, `Date of birth`) and then from the values.
+- `normalize(value, kind, options)` runs the right normaliser. `text` only tidies whitespace.
+- `normalizeValues(values, kind, options)` cleans a column and counts what changed and what's
+  invalid. `options` takes `{ email, phone, name, date }`.
+- `normalizeWhitespace(value)` trims, collapses spaces and removes invisible characters such as
+  zero-width spaces.

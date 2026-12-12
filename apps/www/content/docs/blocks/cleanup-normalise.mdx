@@ -1,0 +1,75 @@
+---
+title: Normalise panel (Pro)
+description: Finds messy emails, phone numbers, names, dates and spacing in a table, previews every fix, and applies them together.
+---
+
+Point it at your rows and it works out what each column holds, then shows every fix with the old
+value under the new one. People can untick a column, change what it holds, or correct a
+suggestion in the grid before applying. Values it can't read, such as a phone number that's too
+short, are flagged and left alone.
+
+<ProEmbed path="/cleanup" title="Data cleanup — live Pro preview" />
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/cleanup-normalise
+```
+
+This also installs [Data cleanup](/docs/cleanup), the free normalisers it uses.
+
+## Usage
+
+```tsx
+import { NormalisePanel } from '@/components/cleanup-normalise'
+
+export function TidyContacts({ contacts, save }: Props) {
+  return (
+    <NormalisePanel
+      rows={contacts}
+      getRowId={(c) => c.id}
+      columns={[
+        { key: 'name', label: 'Name' },
+        { key: 'email', label: 'Email' },
+        { key: 'phone', label: 'Phone', options: { phone: { format: 'international' } } },
+        { key: 'notes', label: 'Notes', kind: 'skip' },
+      ]}
+      options={{ phone: { defaultCountry: 'GB' }, date: { order: 'MDY' } }}
+      onApply={async ({ rows, changes }) => {
+        await save(rows.filter((r) => changes.some((c) => c.id === r.id)))
+      }}
+    />
+  )
+}
+```
+
+`onApply` gets every row with the fixes applied (unchanged rows are the same objects, so you can
+compare by reference) and the list of changes, each with `id`, `field`, `before`, `after` and a
+`reason` such as "Fixed gmial.com to gmail.com". If it throws, the message is shown and nothing
+is lost.
+
+## Props
+
+| Prop              | Default     | What it does                                                            |
+| ----------------- | ----------- | ----------------------------------------------------------------------- |
+| `rows`            |             | Your records                                                            |
+| `getRowId`        |             | A stable id for each record                                             |
+| `columns`         |             | `key`, `label`, and optionally `kind` and per-column `options`          |
+| `options`         |             | Normaliser options for every column (see [Data cleanup](/docs/cleanup)) |
+| `onApply`         |             | Saves the fixes. Without it, the panel only previews                    |
+| `show`            | `'changes'` | `changes` lists rows with a fix or a problem; `all` lists every row     |
+| `allowEdit`       | `true`      | Let people correct a suggestion in the grid                             |
+| `allowKindChange` | `true`      | Let people change what a column holds                                   |
+| `maxHeight`       | `'24rem'`   | Height of the preview grid                                              |
+| `readOnly`        | `false`     | Turn every control off                                                  |
+| `labels`          |             | Replace any text, for other languages                                   |
+
+A column's `kind` is `email`, `phone`, `name`, `date`, `text` (spacing only) or `skip`. Set it to
+fix the choice; leave it out to detect it and let people change it.
+
+## Without the panel
+
+`planNormalise(rows, columns, getRowId, { options, kinds, excluded, edits })` works out the same
+fixes without React, for a server job or a test.

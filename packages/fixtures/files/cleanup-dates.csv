@@ -1,0 +1,13 @@
+raw,expected,note
+2026-12-12,2026-12-12,ISO
+2026/12/12,2026-12-12,slashes year first
+25/12/2026,2026-12-25,day first because 25 > 12
+12/25/2026,2026-12-25,month first because 25 > 12
+03/04/2026,2026-04-03,ambiguous uses DMY by default
+12 Dec 2026,2026-12-12,day month name year
+"December 12, 2026",2026-12-12,month name first
+12-Dec-26,2026-12-12,two digit year
+20261212,2026-12-12,compact
+46368,2026-12-12,Excel serial
+31/02/2026,31/02/2026,impossible date stays and is invalid
+soon,soon,not a date

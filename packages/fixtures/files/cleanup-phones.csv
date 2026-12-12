@@ -1,0 +1,9 @@
+raw,country,expected,note
+07400 123456,GB,+447400123456,UK national number
++44 (0)7400 123456,GB,+447400123456,trunk zero in brackets
+0044 7400 123456,GB,+447400123456,00 international prefix
++1 415-555-2671,GB,+14155552671,international wins over the default
+(415) 555-2671,US,+14155552671,US national
+01711-234567,BD,+8801711234567,Bangladesh mobile
+12345,GB,12345,too short stays and is invalid
++44 7400 123456 ext. 12,GB,+447400123456,extension kept separately

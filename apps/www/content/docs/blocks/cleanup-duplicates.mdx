@@ -1,0 +1,87 @@
+---
+title: Duplicate finder (Pro)
+description: Finds duplicate records in the data you already have and merges each group, keeping the best values.
+---
+
+The importer catches duplicates in a file; this block finds them in your existing records. Match
+on one or more keys, such as the email address or a phone number compared by its last digits.
+Records linked through different keys form one group. For each group, choose the record to keep
+and, where the records disagree, click the value you want from another one. The Result row shows
+what will be saved.
+
+<ProEmbed path="/cleanup" title="Data cleanup — live Pro preview" />
+
+Open the Duplicates tab in the preview.
+
+## Installation
+
+Pro components install from the licensed registry. See [Pro](/docs/pro) for setup.
+
+```bash
+npx shadcn@latest add @verdeui-pro/cleanup-duplicates
+```
+
+## Usage
+
+```tsx
+import { DuplicateFinder } from '@/components/cleanup-duplicates'
+
+export function MergeContacts({ contacts, update, remove, ignored, ignore }: Props) {
+  return (
+    <DuplicateFinder
+      rows={contacts}
+      getRowId={(c) => c.id}
+      fields={[
+        { key: 'name', label: 'Name' },
+        { key: 'email', label: 'Email' },
+        { key: 'phone', label: 'Phone' },
+        { key: 'company', label: 'Company' },
+      ]}
+      keys={['email', { fields: ['phone'], match: 'digits', lastDigits: 9 }]}
+      chooseSurvivor="most-complete"
+      onMerge={async ({ merged, removed }) => {
+        await update(merged)
+        await remove(removed.map((c) => c.id))
+      }}
+      dismissed={ignored}
+      onDismiss={ignore}
+    />
+  )
+}
+```
+
+If `onMerge` throws, the group stays with the error under it. "Not duplicates" hides a group and
+calls `onDismiss` with its ids; store them and pass them back in `dismissed` so the group doesn't
+come back next time.
+
+## Props
+
+| Prop             | Default   | What it does                                                            |
+| ---------------- | --------- | ----------------------------------------------------------------------- |
+| `rows`           |           | Your records                                                            |
+| `getRowId`       |           | A stable id for each record                                             |
+| `fields`         |           | The fields shown and merged: `key`, `label`, optional `format`          |
+| `keys`           | 1st field | What makes records duplicates (below)                                   |
+| `onMerge`        |           | Saves a merge. Gets `survivor`, `merged`, `removed` and `group`         |
+| `onDismiss`      |           | Called with the ids of a group marked "Not duplicates"                  |
+| `dismissed`      |           | Groups marked before, as arrays of ids                                  |
+| `chooseSurvivor` | `'first'` | `first`, `last`, `most-complete`, or a function that picks a record     |
+| `emptyValues`    | `'fill'`  | `fill` takes fields the kept record leaves empty from the others        |
+| `pickValues`     | `true`    | Let people click a value from another record                            |
+| `layout`         | `'list'`  | `list` shows every group; `step` shows one at a time with Previous/Next |
+| `pageSize`       | `20`      | Groups shown before "Show more" in the list layout                      |
+| `allowMergeAll`  | `true`    | Show "Merge all" when there is more than one group                      |
+| `getRowLabel`    | 1st field | Text for a record in the Keep labels                                    |
+| `readOnly`       | `false`   | Turn every control off                                                  |
+| `labels`         |           | Replace any text, for other languages                                   |
+
+## Keys
+
+- `'email'`: records match when the field is the same, ignoring case and extra spaces.
+- `['firstName', 'lastName']`: every field must match.
+- `{ fields: ['phone'], match: 'digits', lastDigits: 9 }`: compare digits only, and only the last
+  nine, so `07400 123456` matches `+44 7400 123456`.
+
+Empty values never match. To tidy values first, run the [Normalise panel](/docs/blocks/cleanup-normalise).
+
+`findRecordDuplicates`, `mergeRecords` and `pickSurvivor` are exported too, for a server job.

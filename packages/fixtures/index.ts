@@ -29,6 +29,14 @@ export const fixtures = {
   exportFormulas: 'export-formulas.csv',
   /** Export to .xlsx/PDF: XML specials (&, <, "), edge spaces, Bengali, emoji, a formula, a newline, a tab */
   exportXmlText: 'export-xml-text.csv',
+  /** Cleanup: messy emails (case, mailto:, <>, domain typos, inner spaces) with expected values */
+  cleanupEmails: 'cleanup-emails.csv',
+  /** Cleanup: phones in national, international, 00 and extension forms, with a default country */
+  cleanupPhones: 'cleanup-phones.csv',
+  /** Cleanup: names in caps, hyphens, O', Mc, particles, mixed case, suffixes, roman numerals */
+  cleanupNames: 'cleanup-names.csv',
+  /** Cleanup: dates in ISO, D/M/Y, M/D/Y, ambiguous, month names, compact, Excel serial, impossible */
+  cleanupDates: 'cleanup-dates.csv',
 } as const
 
 export type FixtureName = keyof typeof fixtures
